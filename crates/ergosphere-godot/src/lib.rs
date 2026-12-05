@@ -7,6 +7,7 @@
 #![allow(clippy::needless_pass_by_value, clippy::unused_self)]
 
 use ergosphere_coeur::catalogue::{self, ASTRES, Astre, DESTINATIONS, Genre};
+use ergosphere_coeur::croisiere::Croisiere;
 use ergosphere_coeur::hote::Hote;
 use ergosphere_coeur::metrique::Kerr;
 use ergosphere_coeur::restreinte;
@@ -58,6 +59,8 @@ struct Partie {
     disque_interne: f64,
     /// Position de départ, pour la distance parcourue.
     x0: [f64; 4],
+    /// Voyage en ligne droite loin de toute masse : formules fermées (voir `croisiere.rs`).
+    croisiere: Option<Croisiere>,
 }
 
 #[godot_api]
@@ -144,8 +147,39 @@ impl ErgosphereSimulation {
             t0_vu: mes.t_loin_vu,
             disque_interne: m.isco(true),
             x0: etat.x,
+            croisiere: None,
         });
         true
+    }
+
+    /// Passe en croisière rectiligne : cap sur l'avant du vaisseau, départ à l'arrêt. À n'appeler que
+    /// loin de l'astre (r > 10⁸ GM/c²), là où l'espace-temps est plat à mieux que 10⁻⁸ près.
+    #[func]
+    fn croisiere_demarrer(&mut self) -> bool {
+        let Some(p) = &mut self.partie else { return false };
+        if p.metrique.r(&p.etat.x) < 1e8 {
+            return false;
+        }
+        let e = &p.etat.e;
+        let triade = [[e[0][1], e[0][2], e[0][3]], [e[1][1], e[1][2], e[1][3]], [e[2][1], e[2][2], e[2][3]]];
+        p.croisiere = Some(Croisiere::nouvelle(triade[2], triade));
+        true
+    }
+
+    /// Optique de la croisière pour le nuanceur : sens de la vitesse (3), droite, haut, avant (3 chacun,
+    /// orientation au repos), puis 1/γ, 1 − β et β. Vide hors croisière.
+    #[func]
+    fn croisiere_optique(&self) -> PackedFloat32Array {
+        let Some(c) = self.partie.as_ref().and_then(|p| p.croisiere.as_ref()) else {
+            return PackedFloat32Array::new();
+        };
+        let signe = if c.eta < 0.0 { -1.0 } else { 1.0 };
+        let mut t: Vec<f32> = c.axe.iter().map(|v| (signe * v) as f32).collect();
+        for v in &c.triade {
+            t.extend(v.iter().map(|x| *x as f32));
+        }
+        t.extend([(1.0 / c.gamma()) as f32, c.un_moins_beta() as f32, c.eta.abs().tanh() as f32]);
+        PackedFloat32Array::from(t.as_slice())
     }
 
     /// Caractéristiques fixes de la partie, pour le nuanceur et l'affichage.
@@ -176,6 +210,24 @@ impl ErgosphereSimulation {
         let Some(p) = &mut self.partie else { return 0 };
         if p.sort == Sort::EnVol && duree_s.is_finite() && duree_s > 0.0 {
             let ech = p.astre.echelle();
+            if let Some(c) = &mut p.croisiere {
+                // Pilote automatique : la poussée suit l'axe du trajet (z > 0 : accélérer, z < 0 : freiner).
+                let alpha = if acceleration.is_finite() && acceleration > 0.0 {
+                    f64::from(direction.z.signum()) * acceleration / ech.acceleration()
+                } else {
+                    0.0
+                };
+                c.avancer(if direction.z == 0.0 { 0.0 } else { alpha }, duree_s / ech.temps());
+                p.etat.x = [
+                    p.x0[0] + c.t,
+                    p.x0[1] + c.s * c.axe[0],
+                    p.x0[2] + c.s * c.axe[1],
+                    p.x0[3] + c.s * c.axe[2],
+                ];
+                p.etat.tau = c.tau;
+                p.etat.rapidite = c.rapidite;
+                return 0;
+            }
             let n = f64::from(direction.length());
             let commande = if n > 1e-6 && acceleration.is_finite() && acceleration > 0.0 {
                 Commande {
@@ -206,6 +258,9 @@ impl ErgosphereSimulation {
             && angle.is_finite()
         {
             p.etat.tourner(axe.clamp(0, 2) as usize, angle);
+            if let Some(c) = &mut p.croisiere {
+                c.tourner(axe.clamp(0, 2) as usize, angle);
+            }
         }
     }
 
@@ -272,7 +327,7 @@ impl ErgosphereSimulation {
         let distance = ((x[1] - p.x0[1]).powi(2) + (x[2] - p.x0[2]).powi(2) + (x[3] - p.x0[3]).powi(2))
             .sqrt()
             * ech.longueur();
-        vdict! {
+        let mut d = vdict! {
             "t_ks" => x[0], "ut" => u[0], "ur" => ur, "distance_m" => distance,
             "t_depart_s" => (x[0] - p.x0[0]) * ech.temps(),
             "r" => m.r, "r_m" => m.r * ech.longueur(),
@@ -295,6 +350,28 @@ impl ErgosphereSimulation {
             "depense_repere_fr" => rep_dep.nom_fr, "depense_repere_en" => rep_dep.nom_en, "depense_fois" => fois_dep,
             "doppler_avant" => doppler(moins_pt_avant), "doppler_arriere" => doppler(moins_pt_arriere),
             "c" => C,
+        };
+        d.set("rapport_masse", p.etat.rapidite.exp());
+        if let Some(c) = &p.croisiere {
+            // En croisière, tout ce qui dépend de la vitesse vient des formules fermées ; ce qui ne dépend
+            // que du lieu (r, poussée pour rester sur place, marées) reste lu sur la métrique.
+            let (g, av) = (c.gamma(), c.triade[2]);
+            let radial = (c.axe[0] * x[1] + c.axe[1] * x[2] + c.axe[2] * x[3]) / m.r.max(1e-300);
+            d.set("energie", g);
+            d.set("taux", 1.0 / g);
+            d.set("taux_vu", c.eta.exp());
+            d.set("ut", g);
+            d.set("ur", c.eta.sinh() * radial);
+            d.set("v_statique", c.eta.abs().tanh());
+            d.set("v_pluie", c.eta.abs().tanh());
+            d.set("un_moins_v", c.un_moins_beta());
+            d.set("distance_m", c.s * ech.longueur());
+            d.set("t_depart_s", c.t * ech.temps());
+            d.set("t_loin_s", c.t * ech.temps());
+            d.set("t_vu_s", (c.t + c.s) * ech.temps());
+            d.set("doppler_avant", c.doppler(av));
+            d.set("doppler_arriere", c.doppler([-av[0], -av[1], -av[2]]));
         }
+        d
     }
 }

@@ -56,3 +56,45 @@ r⁴ de la métrique dépasseraient 3·10³⁸. La trajectoire du vaisseau, elle
 avec la métrique complète. Les deux calottes polaires de la carte de la Voie lactée (à moins de 24° des pôles galactiques, plein effet
 sous 12°) sont lissées sur 0,7° pour supprimer les stries en étoile de la projection d'origine : on y perd le
 grain fin du fond diffus, pas les étoiles, qui viennent du catalogue.
+
+## Comparaison avec une vidéo de référence (05/12)
+
+Vidéo « A Realistic Trip to the Center of the Milky Way in Real Time – No Cuts (4K HDR) », chaîne
+*Physics - problems and solutions* (https://youtu.be/4R7VcBGVLH4). Voyage de 26 700 années-lumière à
+1,61 million de g d'accélération propre, retournement à mi-parcours, vu depuis le poste d'observation.
+Ses chiffres ont été refaits avec le cœur d'Ergosphère et recoupés avec SageMath :
+
+| Grandeur | Vidéo | Ergosphère / SageMath |
+|---|---|---|
+| Durée à bord | 15 min et demie | 15,52 min |
+| Durée au départ | 26 700 ans | 26 700,000 001 ans |
+| Facteur de Lorentz au retournement | (non donné) | 2,22·10¹⁰ |
+| Carburant d'une fusée à photons parfaite | 2 000 milliards de milliards de fois la masse | 1,97·10²¹ |
+
+Ce que la vidéo montre, et où en est Ergosphère :
+
+| Élément | Ergosphère |
+|---|---|
+| Mouvement hyperbolique, temps de bord et temps au départ | **Fait**, exact (formules fermées, `croisiere.rs`) |
+| Aberration : le ciel se resserre vers l'avant | **Fait**, exact à tout γ |
+| Décalage Doppler des étoiles (couleur et éclat) | **Fait** (corps noirs du catalogue) |
+| Fond cosmologique décalé jusqu'au visible | **Fait** (corps noir à 2,7255 K × Doppler) |
+| Carburant et énergie dépensée | **Fait** (énergie, et depuis le 05/12 le rapport de masse) |
+| Lueur thermique des poussières de la Galaxie (≈ 19 K, infrarouge lointain) | **Absent** |
+| Rayonnement radio synchrotron de la Galaxie, dominant aux très grands γ | **Absent** |
+| Gaz ionisé opaque aux ondes radio près du centre | **Absent** |
+| Structure du centre : disque circumnucléaire, mini-spirale, amas d'étoiles, étoiles S | **Absent** |
+| Galaxie en trois dimensions : les étoiles défilent, le ciel change à l'arrivée | **Absent** : le ciel est à l'infini, le même au départ et à l'arrivée |
+| Éclairement absolu (lux, comparaison au plein soleil) | **Absent** : exposition relative seulement |
+| Modèle de l'œil (pupille, adaptation, éblouissement, traînées, vision de nuit) | **Absent** : un filtre automatique et une courbe de rendu |
+| Vaisseau modélisé autour de l'observateur | **Absent** (hors sujet pour la physique) |
+
+Conséquence honnête : aux très grandes vitesses, la vidéo montre une tache de lumière devant (poussières,
+puis fond cosmologique, puis radio) dont l'éclat passe par plusieurs maximums ; Ergosphère ne rend que les
+étoiles et le fond cosmologique, donc une tache plus pâle et sans ces étapes.
+
+Défaut trouvé en refaisant ce voyage, et corrigé : au-delà de γ ≈ 10⁷ l'intégration pas à pas de la ligne
+d'univers perdait tous ses chiffres (distance, γ et Doppler faux ; le voyage vers 3C 273 à 1 g, γ ≈ 10⁹ à
+mi-parcours, était touché aussi). Un voyage se calcule désormais par les formules fermées du mouvement
+hyperbolique, et le nuanceur applique l'aberration et le Doppler sans soustraction de grands nombres.
+Trois tests le vérifient, dont le voyage de la vidéo.

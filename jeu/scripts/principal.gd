@@ -84,6 +84,7 @@ func _demarrer() -> void:
 		# Départ : immobile à mille unités astronomiques du Soleil, dos à lui. L'espace-temps y est plat.
 		ok = _sim.demarrer("soleil", -1.0, "immobile", 1.0e11, 0.0)
 		_sim.tourner(1, PI)
+		_sim.croisiere_demarrer()
 		for d in _sim.destinations():
 			if d["cle"] == _args["croisiere"]:
 				_voyage = d.duplicate()
@@ -357,6 +358,15 @@ func _envoyer_camera(m: Dictionary) -> void:
 	for i in 4:
 		_materiau.set_shader_parameter(noms[i], Vector4(c[3 + 4 * i], c[4 + 4 * i], c[5 + 4 * i], c[6 + 4 * i]))
 	_materiau.set_shader_parameter("vue_arriere", _arriere)
+	var o: PackedFloat32Array = _sim.croisiere_optique()
+	_materiau.set_shader_parameter("croisiere", o.size() == 15)
+	if o.size() == 15:
+		var noms_cr := ["cr_vitesse", "cr_droite", "cr_haut", "cr_avant"]
+		for i in 4:
+			_materiau.set_shader_parameter(noms_cr[i], Vector3(o[3 * i], o[3 * i + 1], o[3 * i + 2]))
+		_materiau.set_shader_parameter("cr_inv_gamma", o[12])
+		_materiau.set_shader_parameter("cr_un_moins_beta", o[13])
+		_materiau.set_shader_parameter("cr_beta", o[14])
 	_materiau.set_shader_parameter("phase_disque", m["tau_s"] / _par["temps_s"])
 	var t_disque: float = 9000.0 if _disque_froid else _par["disque_temperature"]
 	_materiau.set_shader_parameter("disque_t", t_disque)
@@ -444,9 +454,9 @@ func _afficher(m: Dictionary) -> void:
 		s += _ligne("loin", Textes.duree(m["t_loin_s"]) + "  (%s ×%s)" % [Textes.t("rythme"), Textes.nombre(1.0 / m["taux"])])
 	s += _ligne("vue", Textes.duree(m["t_vu_s"]) + "  (%s ×%s)" % [Textes.t("rythme"), Textes.nombre(m["taux_vu"])])
 	s += _titre("vitesses")
-	s += _ligne("v_statique", Textes.vitesse(m["v_statique"]))
+	s += _ligne("v_statique", Textes.vitesse(m["v_statique"], m.get("un_moins_v", -1.0)))
 	if not is_nan(m["v_pluie"]):
-		s += _ligne("v_pluie", Textes.vitesse(m["v_pluie"]))
+		s += _ligne("v_pluie", Textes.vitesse(m["v_pluie"], m.get("un_moins_v", -1.0)))
 	s += _ligne("v_lib", Textes.vitesse(m["v_liberation"]))
 	s += _titre("forces")
 	if _poussee_active == Vector3.ZERO:
@@ -470,6 +480,8 @@ func _afficher(m: Dictionary) -> void:
 	if m["rapidite_depensee"] > 0.0:
 		s += _ligne("depense", "%s J ≈ %s" % [Textes.nombre(m["energie_depensee_j"]),
 			Textes.t("fois") % [Textes.nombre(m["depense_fois"]), m["depense_repere_" + suffixe]]])
+		if m["rapport_masse"] > 1.01:
+			s += _ligne("carburant", "%s × %s" % [Textes.nombre(m["rapport_masse"] - 1.0), Textes.t("masse_vaisseau")])
 	s += _titre("lumiere")
 	s += _ligne("avant", "ν × %s" % Textes.nombre(m["doppler_avant"]))
 	s += _ligne("arriere", "ν × %s" % Textes.nombre(m["doppler_arriere"]))

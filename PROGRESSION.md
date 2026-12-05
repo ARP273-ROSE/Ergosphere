@@ -51,6 +51,16 @@ GitHub : créer le dépôt distant est une décision de l'utilisateur (privé d'
 - Reste à revoir par un œil humain : pilotage au clavier, le disque vu de très près (grand aplat bleu pâle
   strié), le panneau de gauche qui cache une partie de l'ombre.
 
+### Comparaison avec une vidéo de référence (05/12)
+
+Tableau complet dans `docs/AUDIT.md`. Ses chiffres (15,5 min de bord pour 26 700 années-lumière à
+1,61 million de g, carburant 2·10²¹ fois la masse) sont retrouvés par le cœur et par SageMath. En refaisant
+ce voyage : l'intégration pas à pas était fausse au-delà de γ ≈ 10⁷ → un voyage passe maintenant par
+`crates/ergosphere-coeur/src/croisiere.rs` (formules fermées) et par un chemin dédié du nuanceur.
+En croisière, les flèches tournent le regard ; la poussée reste sur l'axe du trajet (pilote automatique).
+Manquent par rapport à la vidéo : poussières et radio de la Galaxie décalées vers le visible, structure du
+centre galactique, Galaxie en trois dimensions, éclairement en lux, modèle de l'œil.
+
 ## PAS vérifié
 
 - **Pilotage au clavier** : jamais essayé à la main (seulement par arguments de départ).

@@ -36,6 +36,8 @@ const T := {
 	"libre": ["libre (peut s'éloigner à l'infini)", "unbound (can reach infinity)"],
 	"evasion": ["pour s'échapper", "to escape"],
 	"depense": ["dépensé depuis le départ", "spent since start"],
+	"carburant": ["carburant brûlé depuis le départ", "fuel burnt since start"],
+	"masse_vaisseau": ["la masse du vaisseau", "the ship's mass"],
 	"fois": ["%s × %s", "%s × %s"],
 	"lumiere": ["Lumière des étoiles lointaines", "Light from distant stars"],
 	"avant": ["vers l'avant", "ahead"],
@@ -143,11 +145,12 @@ static func longueur(m: float) -> String:
 			return "%s %s" % [nombre(m / e[0]), e[1][langue]]
 	return nombre(m) + " m"
 
-static func vitesse(beta: float) -> String:
+## `un_moins` : 1 − β quand on le connaît sans soustraction (croisière) ; sinon négatif.
+static func vitesse(beta: float, un_moins := -1.0) -> String:
 	if is_nan(beta):
 		return t("impossible")
 	if beta > 0.9999:
-		return "c × (1 − %s)" % nombre(1.0 - beta)
+		return "c × (1 − %s)" % nombre(un_moins if un_moins >= 0.0 else 1.0 - beta)
 	if beta < 0.001:
 		return "%s km/s" % nombre(beta * 299792.458)
 	return "%s c" % nombre(beta)

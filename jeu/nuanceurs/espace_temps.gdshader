@@ -37,6 +37,16 @@ uniform float aspect = 1.7778;
 uniform int pas_max = 220;
 uniform float t_fond = 2.7255;
 uniform bool vue_arriere = false;
+// Croisière rectiligne loin de toute masse : aberration et Doppler en formules fermées, valables à tout γ
+// (le chemin général soustrait des covecteurs de l'ordre de γ, ce qui n'a plus de sens en simple précision).
+uniform bool croisiere = false;
+uniform vec3 cr_vitesse = vec3(0.0, 0.0, 1.0);   // sens de la vitesse (unitaire)
+uniform vec3 cr_droite = vec3(1.0, 0.0, 0.0);    // orientation du vaisseau, telle qu'à l'arrêt
+uniform vec3 cr_haut = vec3(0.0, 1.0, 0.0);
+uniform vec3 cr_avant = vec3(0.0, 0.0, 1.0);
+uniform float cr_inv_gamma = 1.0;
+uniform float cr_un_moins_beta = 1.0;
+uniform float cr_beta = 0.0;
 
 const float LOG10 = 2.302585093;
 
@@ -220,6 +230,9 @@ void fragment() {
 	// Un photon d'énergie à l'infini négative ou nulle n'a pas pu venir du dehors : noir.
 	// (Cela n'arrive que sous l'horizon ou dans l'ergosphère.)
 	int pas = pc.x < 0.0 ? pas_max : 0;
+	if (croisiere) {
+		pas = 0;
+	}
 	float r_loin = max(200.0, 2.5 * r);
 	bool dehors = horizon > 0.0 && r > horizon + 0.03;
 	vec3 couleur = vec3(0.0);
@@ -310,6 +323,20 @@ void fragment() {
 		x = xn;
 		p = pn;
 		r = rn;
+	}
+
+	if (croisiere) {
+		// Direction d'où vient la lumière, vue à bord, exprimée dans l'orientation au repos.
+		vec3 vu = n.x * cr_droite + n.y * cr_haut + n.z * cr_avant;
+		vec3 ecart = vu - cr_vitesse;
+		float un_moins_cos = 0.5 * dot(ecart, ecart);                  // 1 − cos θ′, exact près de l'axe
+		float denom = cr_un_moins_beta + cr_beta * un_moins_cos;       // 1 − β cos θ′
+		g_inf = cr_inv_gamma / denom;                                  // Doppler D = 1/(γ(1 − β cos θ′))
+		// Aberration inverse : 1 − cos θ = (1 + β)(1 − cos θ′)/(1 − β cos θ′), sin θ = D sin θ′.
+		float cos_repos = 1.0 - (1.0 + cr_beta) * un_moins_cos / denom;
+		vec3 travers = vu - (1.0 - un_moins_cos) * cr_vitesse;
+		dir_ciel = normalize(cos_repos * cr_vitesse + g_inf * travers);
+		est_ciel = true;
 	}
 
 	// Hors de la boucle : les écarts entre pixels voisins y sont bien définis.

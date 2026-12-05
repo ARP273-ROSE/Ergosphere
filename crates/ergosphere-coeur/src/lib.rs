@@ -8,6 +8,7 @@
 
 pub mod catalogue;
 pub mod couleur;
+pub mod croisiere;
 pub mod energie;
 pub mod hote;
 pub mod integrateur;
