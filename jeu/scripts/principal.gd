@@ -164,10 +164,7 @@ func _construire_scene() -> void:
 	var image := Image.create_from_data(_table_n, 2, false, Image.FORMAT_RGBAF, octets.to_byte_array())
 	_materiau.set_shader_parameter("table", ImageTexture.create_from_image(image))
 	_materiau.set_shader_parameter("table_n", _table_n)
-	var ciel := Image.load_from_file(ProjectSettings.globalize_path("res://ciel/voie_lactee.jpg"))
-	if ciel == null:
-		ciel = (load("res://ciel/voie_lactee.jpg") as Texture2D).get_image()
-	_materiau.set_shader_parameter("ciel", ImageTexture.create_from_image(ciel))
+	_materiau.set_shader_parameter("ciel", load("res://ciel/voie_lactee.jpg") as Texture2D)
 	_materiau.set_shader_parameter("etoiles", _texture_etoiles())
 	_materiau.set_shader_parameter("etoiles_n", CASES_ETOILES)
 	# La Voie lactée est inclinée de 60° sur le plan équatorial de l'astre (choix de mise en scène).
