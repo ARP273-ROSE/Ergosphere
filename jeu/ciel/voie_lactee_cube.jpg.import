@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7258mt0xx3cq"
-path="res://.godot/imported/voie_lactee.jpg-872acc75ba1303812bd0ff6b4cb57b79.ctex"
+uid="uid://dqowdaxtonfqy"
+path="res://.godot/imported/voie_lactee_cube.jpg-b78b4b3b46afbe0d2c53cbe4bac56da0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ciel/voie_lactee.jpg"
-dest_files=["res://.godot/imported/voie_lactee.jpg-872acc75ba1303812bd0ff6b4cb57b79.ctex"]
+source_file="res://ciel/voie_lactee_cube.jpg"
+dest_files=["res://.godot/imported/voie_lactee_cube.jpg-b78b4b3b46afbe0d2c53cbe4bac56da0.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

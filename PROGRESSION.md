@@ -65,9 +65,8 @@ trois dimensions, reste du modèle de l'œil.
 
 Essais du 05/12 sur le PC (RTX 5070 Ti) après ces ajouts : voyage au centre galactique suivi jusqu'à
 γ = 4·10⁹ et au freinage, valeurs cohérentes avec les formules ; lumières diffuses et halo rendus comme ici ;
-voyage vers 3C 273 avec un ciel différent (plan galactique rejeté en arc). **Reste** : un léger motif en
-éventail au pôle de la carte du ciel, très atténué (lecture par niveaux), visible seulement en poussant la
-luminosité ; la vraie solution serait une carte en cube, sans pôle.
+voyage vers 3C 273 avec un ciel différent (plan galactique rejeté en arc). Le motif en éventail au pôle de la carte du ciel a demandé quatre essais ; solution retenue : carte en cube
+(`outils/ciel_cube.py`), vérifiée ici, à revoir une fois sur le PC.
 
 ## PAS vérifié
 

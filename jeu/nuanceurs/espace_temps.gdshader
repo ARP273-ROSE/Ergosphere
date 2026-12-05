@@ -21,7 +21,10 @@ uniform float disque_rin = 6.0;
 uniform float disque_rout = 26.0;
 uniform float disque_t = 1.0e7;
 uniform float phase_disque = 0.0;
-uniform sampler2D ciel : repeat_enable, filter_linear_mipmap;
+// Ciel diffus rangé en cube (six faces côte à côte, chacune avec sa marge) : pas de pôle, donc pas d'éventail.
+uniform sampler2D ciel : filter_linear;
+uniform float ciel_face = 1280.0;
+uniform float ciel_marge = 8.0;
 uniform mat3 ciel_rot = mat3(1.0);
 // Étoiles ponctuelles (catalogue) rangées dans les cases d'un cube : (u, v sur la face, flux, température).
 uniform sampler2D etoiles : filter_nearest;
@@ -130,14 +133,31 @@ float temperature_de_couleur(vec3 c) {
 	return pow(10.0, lt);
 }
 
+// Direction → face du cube et coordonnées sur la face (même convention que principal.gd).
+void face_uv(vec3 e, out int face, out vec2 uv) {
+	vec3 a = abs(e);
+	if (a.x >= a.y && a.x >= a.z) {
+		face = e.x > 0.0 ? 0 : 1;
+		uv = e.yz / a.x;
+	} else if (a.y >= a.z) {
+		face = e.y > 0.0 ? 2 : 3;
+		uv = e.xz / a.y;
+	} else {
+		face = e.z > 0.0 ? 4 : 5;
+		uv = e.xy / a.z;
+	}
+	uv = uv * 0.5 + 0.5;
+}
+
 // Ciel lointain dans la direction d, vu avec le décalage g = ν_reçue / ν_émise.
 vec3 couleur_ciel(vec3 d, float g) {
 	vec3 e = ciel_rot * d;
 	vec2 uv = vec2(0.5 - atan(e.y, e.x) / 6.283185307, 0.5 - asin(clamp(e.z, -1.0, 1.0)) / 3.141592654);
-	// Près des pôles de la carte, un texel devient un mince fuseau : on lit un niveau plus grossier, d'autant
-	// plus que la latitude est haute (un texel de ce niveau redevient à peu près carré sur le ciel).
-	float niveau = clamp(-log2(max(sqrt(1.0 - e.z * e.z), 1.0e-3)), 0.0, 7.0);
-	vec3 c = pow(textureLod(ciel, uv, niveau).rgb, vec3(2.2)) * expo_ciel;
+	int face;
+	vec2 fuv;
+	face_uv(e, face, fuv);
+	vec2 dans = (ciel_marge + fuv * ciel_face) / (ciel_face + 2.0 * ciel_marge);
+	vec3 c = pow(textureLod(ciel, vec2((float(face) + dans.x) / 6.0, dans.y), 0.0).rgb, vec3(2.2)) * expo_ciel;
 	// Chaque point est traité comme un corps noir : décalé de g, il reste un corps noir de température g·T.
 	float t0 = temperature_de_couleur(c);
 	vec4 avant = corps_noir(t0);
@@ -158,22 +178,6 @@ vec3 couleur_ciel(vec3 d, float g) {
 		c += r.rgb * pow(10.0, clamp(r.a - log_ref_diffus, -30.0, 4.0));
 	}
 	return c;
-}
-
-// Direction → face du cube et coordonnées sur la face (même convention que principal.gd).
-void face_uv(vec3 e, out int face, out vec2 uv) {
-	vec3 a = abs(e);
-	if (a.x >= a.y && a.x >= a.z) {
-		face = e.x > 0.0 ? 0 : 1;
-		uv = e.yz / a.x;
-	} else if (a.y >= a.z) {
-		face = e.y > 0.0 ? 2 : 3;
-		uv = e.xz / a.y;
-	} else {
-		face = e.z > 0.0 ? 4 : 5;
-		uv = e.xy / a.z;
-	}
-	uv = uv * 0.5 + 0.5;
 }
 
 vec3 direction_face(int face, vec2 uv) {

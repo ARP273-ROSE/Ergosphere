@@ -53,9 +53,10 @@ comme telle (voir `PROGRESSION.md`, étapes suivantes).
 Le nuanceur calcule en simple précision. Au-delà de r = 10⁶ GM/c², il traite l'espace comme plat : la
 déviation de la lumière y est inférieure à 4/r = 4·10⁻⁶ rad (moins d'un centième de pixel), et les termes en
 r⁴ de la métrique dépasseraient 3·10³⁸. La trajectoire du vaisseau, elle, reste calculée en double précision
-avec la métrique complète. Les deux calottes polaires de la carte de la Voie lactée (à moins de 24° des pôles galactiques, plein effet
-sous 12°) sont lissées sur 0,7° pour supprimer les stries en étoile de la projection d'origine : on y perd le
-grain fin du fond diffus, pas les étoiles, qui viennent du catalogue.
+avec la métrique complète. La carte de la Voie lactée (`outils/ciel/voie_lactee.jpg`, équirectangulaire) est convertie en cube par
+`outils/ciel_cube.py` : un cube n'a pas de pôle où les méridiens convergent. À moins de 18° des pôles
+galactiques (fondu jusqu'à 30°) le fond est lissé sur 0,5° puis regarni d'un grain sans direction, pour
+effacer les stries en éventail de la carte d'origine ; les étoiles, elles, viennent du catalogue.
 
 ## Comparaison avec une vidéo de référence (05/12)
 

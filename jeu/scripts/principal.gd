@@ -182,7 +182,7 @@ func _construire_scene() -> void:
 	_materiau.set_shader_parameter("diffus_n", _table_n)
 	_materiau.set_shader_parameter("poussiere", ImageTexture.create_from_image(
 		Image.create_from_data(360, 180, false, Image.FORMAT_RF, _sim.carte_poussiere().to_byte_array())))
-	_materiau.set_shader_parameter("ciel", load("res://ciel/voie_lactee.jpg") as Texture2D)
+	_materiau.set_shader_parameter("ciel", load("res://ciel/voie_lactee_cube.jpg") as Texture2D)
 	_materiau.set_shader_parameter("etoiles", _texture_etoiles())
 	_materiau.set_shader_parameter("etoiles_n", CASES_ETOILES)
 
