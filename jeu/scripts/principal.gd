@@ -234,7 +234,10 @@ func _construire_scene() -> void:
 	_aide.text = Textes.t("aide")
 	_aide.theme = theme_vol
 	_aide.add_theme_font_size_override("font_size", 13)
-	_aide.add_theme_color_override("font_color", Color(0.7, 0.76, 0.85, 0.85))
+	_aide.add_theme_color_override("font_color", Color(0.8, 0.85, 0.92, 0.95))
+	# Contour sombre : la ligne reste lisible devant un disque éblouissant.
+	_aide.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 0.6))
+	_aide.add_theme_constant_override("outline_size", 4)
 	_aide.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aide.position.y -= 28

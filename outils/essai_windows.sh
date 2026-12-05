@@ -20,3 +20,5 @@ cp "$cible/ergosphere_godot.dll" "$ici/jeu/bin/ergosphere_godot.windows.x86_64.d
 [ -d "$ici/jeu/.godot" ] || timeout 120 godot --headless --path "$ici/jeu" --import >/dev/null 2>&1 || true
 godot --headless --path "$ici/jeu" --export-release "Windows x86_64" >/dev/null 2>&1
 ls -l "$ici/bin" "$ici/jeu_exporte"
+# Le partage réseau refuse de lancer un fichier sans droit d'exécution.
+chmod 775 "$ici/bin/"*.exe "$ici/jeu_exporte/"*.exe "$ici/jeu_exporte/"*.dll

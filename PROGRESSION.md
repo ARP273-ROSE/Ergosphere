@@ -36,26 +36,42 @@ GitHub : créer le dépôt distant est une décision de l'utilisateur (privé d'
 | Scènes | captures sans carte graphique (rendu logiciel) : Sgr A*, M87*, Cygnus X-1 (a = 0,998), étoile à neutrons, Soleil, vol à γ = 10, chute sous l'horizon |
 | Valeurs SI | Soleil à 2,2 millions de km : 27,05 m/s², 245 km/s, horloge à 1 − 10⁻⁶ |
 
+### Essai sur PC Windows avec carte graphique (05/12, mené par une session sur le PC)
+
+- L'exécutable Windows démarre sans erreur (bibliothèque, nuanceur, OpenGL), lancé depuis le partage réseau.
+  Piège : le partage refuse de lancer un fichier sans droit d'exécution (`outils/essai_windows.sh` le pose).
+- Cadence en 3840 × 2130, pleine définition, sans synchronisation verticale, carte RTX 5070 Ti :
+  Sgr A* qualité 2 : 120 images/s (valeur ronde, sans doute un plafond) ; Cygnus X-1 a = 0,998 : 67 à 70 en
+  qualité 2, 106 en qualité 0. Le régulateur n'a jamais eu à réduire la définition.
+- Valeurs lues à l'écran recoupées : 0,3162 c = 1/√10 et rythme × 1,15 à r = 12.
+- Défauts trouvés et corrigés le jour même : **ciel entièrement noir pendant un voyage** (les puissances de r
+  dépassaient la capacité des nombres en simple précision à 10¹¹ GM/c² ; au-delà de 10⁶ GM/c² l'espace est
+  maintenant traité comme plat) ; stries au pôle de la carte de la Voie lactée (lignes proches des pôles
+  lissées en longitude) ; étiquettes des schémas qui sortaient du cadre ; graduations qui se chevauchaient ;
+  ligne d'aide illisible devant un disque brillant (contour sombre).
+- Reste à revoir par un œil humain : pilotage au clavier, le disque vu de très près (grand aplat bleu pâle
+  strié), le panneau de gauche qui cache une partie de l'ombre.
+
 ## PAS vérifié
 
-- **Aucune image vue sur une vraie carte graphique** : cadence, régulateur de définition et aspect à
-  l'écran restent à voir sur le PC. Mesure ici (rendu logiciel, 6 cœurs) : 14 images/s en 800 × 450.
 - **Pilotage au clavier** : jamais essayé à la main (seulement par arguments de départ).
 - Vue de l'intérieur de l'horizon : l'image n'a pas été comparée à une référence publiée
   (Hamilton, Riazuelo). Le noir vers l'avant et le ciel rougi vers l'arrière sont plausibles, sans plus.
-- Windows et macOS : rien de construit ni d'essayé. Export Godot : pas commencé.
+- macOS : rien de construit ni d'essayé. Paquets d'installation : pas construits.
 - Astres à surface : rotation négligée (Schwarzschild). Disque : profil non relativiste.
 
 ## Suite, dans l'ordre
 
-1. Essai sur le PC avec carte graphique ; régler les pas par rayon et la cible d'images par seconde.
+1. Essai sur le PC : fait le 05/12 (voir plus haut). Reste l'essai de pilotage à la main.
 2. Manuel PDF LaTeX (format maison, FR + EN, captures réelles) : exigé par le standard, **pas commencé**.
 3. Dépôt GitHub privé + contrôle continu **Linux seul** (dépôt privé : Windows ×2, macOS ×10 en minutes).
 4. Export Godot et construction des trois systèmes (workflow du kit), publication 0.1.0 en brouillon.
 5. Schémas : faits le 05/12 — vue de dessus, courbure de l'espace (Flamm), genres nommés sur le cône
    (touche G : deux vues puis masqué ; `--schema=1|2`). Tracé vectoriel lissé et police du lanceur (demande du 05/12 :
    « jolis, finesse »), courbe d'entraînement de l'espace quand le trou tourne. Reste : plongement pour
-   a ≠ 0, choix `--schema` dans le lanceur, mise à l'échelle sur écran très dense.
+   a ≠ 0, choix `--schema` dans le lanceur. Écran dense : l'interface s'étire déjà avec la fenêtre (réglage
+   du projet, base 1600 × 900) ; depuis le 05/12 le ciel est calculé en pixels réels de la fenêtre
+   (avant : plafonné à 1600 × 900 puis agrandi). Vérifié en 3840 × 2160 en rendu logiciel.
    Voyage : marquer le point de retournement, afficher l'horizon de Rindler, étoiles ponctuelles pour
    voir le ciel se comprimer plus longtemps. Cours : le relier aux pages des volumes de cours.
 5 bis. Pilotage : pilote automatique (tenir une orbite, sur-place), tracé de la trajectoire passée et

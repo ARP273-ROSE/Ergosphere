@@ -47,3 +47,11 @@ comme telle (voir `PROGRESSION.md`, étapes suivantes).
 - Étoiles : *Bright Star Catalogue*, 5e édition, Hoffleit et Warren 1991, http://tdc-www.harvard.edu/catalogs/bsc5.html
 - Rendu des étoiles en points (et non en image déformée) : A. Riazuelo, *Seeing relativity I*, https://arxiv.org/abs/1511.06025
 - Thèses de Weiskopf (2001) et Zahn (2008), Tübingen, sur la visualisation de la relativité.
+
+## Limite numérique du nuanceur (05/12)
+
+Le nuanceur calcule en simple précision. Au-delà de r = 10⁶ GM/c², il traite l'espace comme plat : la
+déviation de la lumière y est inférieure à 4/r = 4·10⁻⁶ rad (moins d'un centième de pixel), et les termes en
+r⁴ de la métrique dépasseraient 3·10³⁸. La trajectoire du vaisseau, elle, reste calculée en double précision
+avec la métrique complète. La carte de la Voie lactée est lissée en longitude près des pôles (largeur
+1/cos(latitude) pixels) pour supprimer les stries de la projection.

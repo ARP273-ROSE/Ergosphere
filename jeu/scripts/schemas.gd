@@ -19,6 +19,7 @@ const FOND := Color(0.03, 0.045, 0.08, 0.6)
 const FILET := Color(1.0, 1.0, 1.0, 0.09)
 
 var _m := {}
+var _zone := Rect2()               # cadre du schéma en cours de tracé
 var _par := {}
 var _histoire := PackedVector2Array()
 var _trace := PackedVector2Array()   # trajectoire vue de dessus (x, y de Kerr-Schild)
@@ -81,6 +82,9 @@ func _draw() -> void:
 
 func _texte(pos: Vector2, t: String, couleur := GRIS, taille := 12, titre := false) -> void:
 	var f := _police_titre if titre else _police
+	if _zone.size.x > 0.0:   # une étiquette ne sort jamais de son cadre
+		var large := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+		pos.x = clampf(pos.x, _zone.position.x + 4.0, maxf(_zone.position.x + 4.0, _zone.end.x - large - 4.0))
 	draw_string_outline(f, pos, t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, 4, Color(0.01, 0.02, 0.04, 0.7))
 	draw_string(f, pos, t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, couleur)
 
@@ -134,7 +138,9 @@ func _point(p: Vector2, couleur: Color) -> void:
 
 
 func _titre(z: Rect2, cle: String) -> void:
+	_zone = Rect2()
 	_texte(Vector2(z.position.x + 2, z.position.y - 9), Textes.t(cle), BLEU, 13, true)
+	_zone = z
 
 
 # ───────────────────────────── cadran ─────────────────────────────
@@ -197,10 +203,14 @@ func _diagramme(z: Rect2) -> void:
 	if rmax / pas > 10.0:
 		pas *= 2.0 if rmax / pas < 20.0 else 5.0
 	var g := pas
+	var libre := 0.0
 	while g < rmax:
 		var xg := z.position.x + g * ech
 		_trait(Vector2(xg, z.position.y + 1), Vector2(xg, z.end.y - 1), Color(1, 1, 1, 0.04))
-		_texte(Vector2(xg + 3, z.end.y - 5), Textes.nombre(g), Color(GRIS, 0.8), 10)
+		var large := _police.get_string_size(Textes.nombre(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		if xg + 3.0 > libre and xg + large + 8.0 < z.end.x - 66.0:   # ni chevauchement, ni sur le nom de l'axe
+			_texte(Vector2(xg + 3, z.end.y - 5), Textes.nombre(g), Color(GRIS, 0.8), 10)
+			libre = xg + large + 10.0
 		g += pas
 	# Horizon (ou surface) : la zone d'où rien ne ressort s'assombrit vers le centre.
 	var limite: float = _par["horizon"] if trou else _par["surface"]
@@ -236,9 +246,15 @@ func _diagramme(z: Rect2) -> void:
 	_point(ici, AMBRE)
 	# Les trois genres d'intervalle, vus depuis l'événement « ici, maintenant ».
 	var axe: Vector2 = (bords[0] + bords[1]).normalized()
-	_texte(ici + axe * 80.0 + Vector2(-28, 0), Textes.t("s_genre_temps"), AMBRE, 11)
-	_texte(ici + bords[0] * 70.0 + Vector2(-86, -2), Textes.t("s_genre_lumiere"), BLEU, 11)
-	_texte(ici + Vector2(46, 4), Textes.t("s_genre_espace"), GRIS, 11)
+	var p_temps: Vector2 = ici + axe * 80.0 + Vector2(-28, 0)
+	var p_lumiere: Vector2 = ici + bords[0] * 70.0 + Vector2(-86, -2)
+	p_temps.x = maxf(p_temps.x, z.position.x + 4.0)
+	p_lumiere.x = maxf(p_lumiere.x, z.position.x + 4.0)
+	if absf(p_temps.y - p_lumiere.y) < 13.0 and absf(p_temps.x - p_lumiere.x) < 80.0:
+		p_lumiere.y = p_temps.y + 14.0   # près du bord, les deux étiquettes se décalent au lieu de se couvrir
+	_texte(p_temps, Textes.t("s_genre_temps"), AMBRE, 11)
+	_texte(p_lumiere, Textes.t("s_genre_lumiere"), BLEU, 11)
+	_texte(ici + Vector2(46, 16), Textes.t("s_genre_espace"), GRIS, 11)
 	_texte(Vector2(z.end.x - 132, z.position.y + 15), Textes.t("s_axes"), GRIS, 10)
 	_texte(Vector2(z.end.x - 62, z.end.y - 5), "r (GM/c²)", GRIS, 10)
 

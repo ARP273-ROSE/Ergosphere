@@ -40,9 +40,17 @@ uniform bool vue_arriere = false;
 
 const float LOG10 = 2.302585093;
 
+// Au-delà de LOIN2 (r > 10⁶ GM/c²) l'espace est traité comme plat : la déviation de la lumière y est
+// inférieure à 4·10⁻⁶ rad, et les puissances de r dépasseraient la capacité des nombres de la carte graphique
+// (ciel entièrement noir pendant un voyage, départ à 10¹¹ GM/c²).
+const float LOIN2 = 1.0e12;
+
 float rayon_bl(vec3 x) {
 	float a2 = rot_a * rot_a;
 	float w = dot(x, x) - a2;
+	if (w > LOIN2) {
+		return sqrt(w);
+	}
 	return sqrt(0.5 * (w + sqrt(w * w + 4.0 * a2 * x.z * x.z)));
 }
 
@@ -50,6 +58,11 @@ void derivees(vec3 x, vec3 p, float pt, out vec3 dx, out vec3 dp) {
 	float a = rot_a;
 	float a2 = a * a;
 	float w = dot(x, x) - a2;
+	if (w > LOIN2) {
+		dx = p;
+		dp = vec3(0.0);
+		return;
+	}
 	float r2 = 0.5 * (w + sqrt(w * w + 4.0 * a2 * x.z * x.z));
 	float r = sqrt(r2);
 	float s = r2 * r2 + a2 * x.z * x.z;
