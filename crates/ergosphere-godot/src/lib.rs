@@ -13,7 +13,10 @@ use ergosphere_coeur::metrique::Kerr;
 use ergosphere_coeur::restreinte;
 use ergosphere_coeur::unites::{C, T_FOND_COSMOLOGIQUE};
 use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
-use ergosphere_coeur::{couleur, diffus, energie};
+use ergosphere_coeur::{couleur, diffus, disque, energie};
+
+/// Luminosité des disques d'accrétion, en fraction de celle d'Eddington (convention du simulateur).
+const TAUX_EDDINGTON: f64 = 0.1;
 use godot::prelude::*;
 
 /// Point d'entrée de l'extension : seul endroit de la liaison où `unsafe` apparaît.
@@ -114,6 +117,16 @@ impl ErgosphereSimulation {
         let n = n.clamp(2, 4096) as usize;
         let mut t: Vec<f32> = couleur::table(n).into_iter().flatten().collect();
         t.extend(couleur::table_inverse(n));
+        PackedFloat32Array::from(t.as_slice())
+    }
+
+    /// Températures (K) du disque d'accrétion, du bord interne au rayon `r_ext` (GM/c²) : `n` valeurs
+    /// régulières en √((r − r_int)/(r_ext − r_int)). Voir `disque.rs`.
+    #[func]
+    fn table_disque(&self, r_ext: f64, n: i64) -> PackedFloat32Array {
+        let Some(p) = &self.partie else { return PackedFloat32Array::new() };
+        let n = n.clamp(2, 4096) as usize;
+        let t = disque::table(p.astre.echelle().masse_kg, p.metrique.a(), TAUX_EDDINGTON, r_ext, n).0;
         PackedFloat32Array::from(t.as_slice())
     }
 
@@ -261,7 +274,8 @@ impl ErgosphereSimulation {
             "surface" => p.astre.rayon_geometrique(),
             "temperature_surface" => ou_nan(p.astre.temperature_k),
             "disque" => p.astre.disque, "disque_interne" => p.disque_interne,
-            "disque_temperature" => p.astre.temperature_disque(p.disque_interne, 0.1),
+            "disque_temperature" => disque::table(ech.masse_kg, p.metrique.a(), TAUX_EDDINGTON, 4.0 * p.disque_interne, 2048).1,
+            "disque_rendement" => disque::rendement(p.metrique.a()),
             "isco" => p.metrique.isco(true), "orbite_photons" => p.metrique.orbite_photons(true),
             "longueur_m" => ech.longueur(), "temps_s" => ech.temps(), "acceleration_ms2" => ech.acceleration(),
             "fond_cosmologique_k" => T_FOND_COSMOLOGIQUE,

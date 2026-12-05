@@ -157,7 +157,13 @@ func _demarrer() -> void:
 	_voie_lactee = _par["genre"] == "etoile" or not _voyage.is_empty() or _args.get("ciel", "") == "photo"
 	_materiau.set_shader_parameter("ciel_diffus", _voie_lactee)
 	_materiau.set_shader_parameter("disque_rin", _par["disque_interne"])
-	_materiau.set_shader_parameter("disque_rout", maxf(4.0 * _par["disque_interne"], 24.0))
+	var r_ext := maxf(4.0 * _par["disque_interne"], 24.0)
+	_materiau.set_shader_parameter("disque_rout", r_ext)
+	if _par["disque"]:
+		var profil: PackedFloat32Array = _sim.table_disque(r_ext, 1024)
+		_materiau.set_shader_parameter("disque_n", 1024)
+		_materiau.set_shader_parameter("disque_profil", ImageTexture.create_from_image(
+			Image.create_from_data(1024, 1, false, Image.FORMAT_RF, profil.to_byte_array())))
 	_materiau.set_shader_parameter("t_fond", _par["fond_cosmologique_k"])
 	if _args.has("echelle"):
 		_echelle = clampf(float(_args["echelle"]), 0.1, 1.0)
@@ -402,7 +408,7 @@ func _envoyer_camera(m: Dictionary) -> void:
 		_materiau.set_shader_parameter("cr_beta", o[14])
 	_materiau.set_shader_parameter("phase_disque", m["tau_s"] / _par["temps_s"])
 	var t_disque: float = 9000.0 if _disque_froid else _par["disque_temperature"]
-	_materiau.set_shader_parameter("disque_t", t_disque)
+	_materiau.set_shader_parameter("disque_facteur", t_disque / maxf(_par["disque_temperature"], 1.0))
 	# Exposition des corps lumineux : réglée sur le plus chaud de ceux qu'on peut avoir en vue.
 	var t_expo := 0.0
 	if _par["disque"]:

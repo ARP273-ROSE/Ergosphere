@@ -198,3 +198,7 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   Recherches lues : James et al. 2015 (rendu d'Interstellar : faisceaux de rayons, I_ν/ν³, Doppler omis dans le
   film), visualisation NASA SVS 13326 (2019). Approximations restantes, annoncées : disque mince sans correction
   de rotation dans le profil, rayon extérieur conventionnel, catalogue limité à la magnitude 6,5.
+- **Profil relativiste du disque** : `crates/ergosphere-coeur/src/disque.rs` (Page et Thorne 1974, forme fermée
+  vérifiée contre l'intégrale, rendement selon la rotation) ; table de températures passée au nuanceur
+  (`disque_profil`). Le disque est éteint à son bord interne et culmine un peu plus loin. Restent conventionnels :
+  10 % d'Eddington et le rayon extérieur.

@@ -1,6 +1,6 @@
 //! Les astres visitables et les destinations de voyage, avec l'origine de chaque valeur.
 
-use crate::unites::{ANNEE_LUMIERE, C, Echelle, G, SIGMA_SB};
+use crate::unites::{ANNEE_LUMIERE, Echelle};
 
 /// Nature de l'astre : décide de ce qui arrête le vaisseau et de ce qu'on voit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,17 +46,6 @@ impl Astre {
     /// Échelle de conversion vers le SI.
     pub fn echelle(&self) -> Echelle {
         Echelle::solaire(self.masse_solaire)
-    }
-    /// Température maximale (K) d'un disque d'accrétion mince (Shakura-Sunyaev 1973) de bord interne
-    /// `r_interne` (unités de GM/c²), nourri à la fraction `taux` du débit d'Eddington (rendement 10 %).
-    /// Ordre de grandeur : le modèle ignore les corrections relativistes du profil.
-    pub fn temperature_disque(&self, r_interne: f64, taux: f64) -> f64 {
-        let m = self.echelle().masse_kg;
-        // Luminosité d'Eddington 4πGM m_p c / σ_T.
-        let l_edd = 4.0 * std::f64::consts::PI * G * m * 1.672_621_925e-27 * C / 6.652_458_732e-29;
-        let debit = taux * l_edd / (0.1 * C * C);
-        let r = r_interne * self.echelle().longueur();
-        0.488 * (3.0 * G * m * debit / (8.0 * std::f64::consts::PI * SIGMA_SB * r * r * r)).powf(0.25)
     }
     /// Rayon de la surface en unités de GM/c² (0 pour un trou noir).
     pub fn rayon_geometrique(&self) -> f64 {

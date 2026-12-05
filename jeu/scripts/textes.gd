@@ -96,8 +96,8 @@ const T := {
 		"On screen — the body's shadow and the catalogue stars, each one bent by it: near the shadow they split and brighten. Nothing else is drawn. M: add the Milky Way photograph.",
 	],
 	"image_disque": [
-		"À l'image — le disque d'accrétion, opaque, à la température calculée en chaque point : si chaud qu'il paraît uniformément bleu-blanc. Sa partie arrière apparaît relevée au-dessus et au-dessous de l'ombre. T : le montrer à 9 000 K pour distinguer ses couleurs.",
-		"On screen — the accretion disc, opaque, at the temperature computed at each point: so hot it looks uniformly blue-white. Its far side appears lifted above and below the shadow. T: show it at 9,000 K to tell its colours apart.",
+		"À l'image — le disque d'accrétion, opaque, à la température calculée en chaque point : partout bleu-blanc tant il est chaud, éteint à son bord interne, le plus brillant un peu plus loin. Sa partie arrière apparaît relevée au-dessus et au-dessous de l'ombre. T : le montrer à 9 000 K pour distinguer ses couleurs.",
+		"On screen — the accretion disc, opaque, at the temperature computed at each point: blue-white everywhere because it is so hot, dark at its inner edge, brightest a little further out. Its far side appears lifted above and below the shadow. T: show it at 9,000 K to tell its colours apart.",
 	],
 	"aide": [
 		"Flèches : orienter · A/E : roulis · Espace : pousser · X : freiner · PgHaut/PgBas : poussée ×10 · , et . : temps · V : vue arrière · T : disque · M : Voie lactée · G : schémas · N : niveau du cours · H : instruments · R : recommencer · Échap : quitter",

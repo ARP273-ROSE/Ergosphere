@@ -19,7 +19,9 @@ uniform float t_surface = 0.0;
 uniform bool disque = false;
 uniform float disque_rin = 6.0;
 uniform float disque_rout = 26.0;
-uniform float disque_t = 1.0e7;
+uniform sampler2D disque_profil : filter_linear;   // température (K), régulière en √((r − rin)/(rout − rin))
+uniform int disque_n = 1024;
+uniform float disque_facteur = 1.0;   // 1 : température calculée ; moins : disque montré plus froid (touche T)
 uniform float phase_disque = 0.0;
 // Ciel diffus rangé en cube (six faces côte à côte, chacune avec sa marge) : pas de pôle, donc pas d'éventail.
 uniform sampler2D ciel : filter_linear;
@@ -310,7 +312,7 @@ void fragment() {
 			}
 		}
 
-		// Disque d'accrétion mince et opaque dans le plan équatorial (Novikov et Thorne 1973, sans rotation dans le profil).
+		// Disque d'accrétion mince et opaque dans le plan équatorial (Novikov et Thorne 1973).
 		if (disque && x.z * xn.z < 0.0) {
 			float t = x.z / (x.z - xn.z);
 			vec3 xc = mix(x, xn, t);
@@ -326,11 +328,12 @@ void fragment() {
 				float norme = -1.0 + dot(vit, vit) + (2.0 / rc) * lv * lv;
 				float ut = inversesqrt(max(-norme, 1.0e-6));
 				float g = -echelle / (ut * (pt + dot(ph, vit)));
-				float xr = rc / disque_rin;
-				float profil = pow(max((1.0 - inversesqrt(xr)) / (xr * xr * xr) / 0.0567, 0.0), 0.25);
+				// Température locale : flux relativiste de Page et Thorne (1974), tabulé par le cœur.
+				float u = sqrt((rc - disque_rin) / (disque_rout - disque_rin));
+				float temp = texture(disque_profil, vec2((u * float(disque_n - 1) + 0.5) / float(disque_n), 0.5)).r;
 				// Disque opaque : corps noir à la température locale, vu avec le décalage g (I_ν/ν³ invariant).
 				// Aucun habillage : ni grain, ni bord adouci.
-				couleur = emission(disque_t * profil * max(g, 0.0));
+				couleur = emission(disque_facteur * temp * max(g, 0.0));
 				break;
 			}
 		}
