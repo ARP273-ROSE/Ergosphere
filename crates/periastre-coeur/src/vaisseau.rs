@@ -1,0 +1,403 @@
+//! Le vaisseau : ligne d'univers avec poussée, repère de bord, horloges et mesures.
+//!
+//! L'état porte la position, la quadrivitesse et un repère orthonormé (droite, haut, avant)
+//! transporté à la Fermi-Walker : sans commande du pilote, le vaisseau ne tourne pas par
+//! rapport à ses gyroscopes. La poussée est une accélération propre, celle que l'équipage ressent.
+
+use crate::V4;
+use crate::integrateur;
+use crate::metrique::Kerr;
+
+/// Nombre de composantes de l'état intégré.
+const N: usize = 21;
+
+/// État du vaisseau.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Etat {
+    /// Position (t, x, y, z) en coordonnées de Kerr-Schild.
+    pub x: V4,
+    /// Quadrivitesse dx/dτ.
+    pub u: V4,
+    /// Repère de bord : droite, haut, avant.
+    pub e: [V4; 3],
+    /// Temps propre écoulé à bord.
+    pub tau: f64,
+    /// Rapidité dépensée ∫ a dτ (le « Δv » relativiste, en unités de c).
+    pub rapidite: f64,
+    /// Pas d'intégration proposé pour la suite.
+    pas: f64,
+}
+
+/// Commande du pilote pendant un pas.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Commande {
+    /// Accélération propre, en unités de c⁴/(GM).
+    pub acceleration: f64,
+    /// Direction de la poussée dans le repère de bord (droite, haut, avant), unitaire.
+    pub direction: [f64; 3],
+}
+
+impl Commande {
+    /// Moteurs coupés : chute libre.
+    pub const COUPEE: Self = Self { acceleration: 0.0, direction: [0.0, 0.0, 1.0] };
+}
+
+/// Ce qu'il est advenu du vaisseau.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Sort {
+    /// Toujours en vol.
+    EnVol,
+    /// A touché la surface de l'astre.
+    Surface,
+    /// A atteint la singularité.
+    Singularite,
+}
+
+/// Rayon en deçà duquel on arrête le calcul (la courbure y dépasse toute structure).
+pub const R_ARRET: f64 = 0.02;
+
+fn axpy(a: f64, x: &V4, y: &V4) -> V4 {
+    [a * x[0] + y[0], a * x[1] + y[1], a * x[2] + y[2], a * x[3] + y[3]]
+}
+
+impl Etat {
+    /// Vaisseau au point `pos` (x, y, z) animé de la vitesse coordonnée `v` = dx/dt.
+    /// Renvoie `None` si cette vitesse n'est pas de genre temps en ce point.
+    pub fn depuis_vitesse(m: &Kerr, pos: [f64; 3], v: [f64; 3]) -> Option<Self> {
+        let x = [0.0, pos[0], pos[1], pos[2]];
+        let w = [1.0, v[0], v[1], v[2]];
+        let n = m.produit(&x, &w, &w);
+        if n.is_nan() || n >= 0.0 {
+            return None;
+        }
+        let ut = 1.0 / (-n).sqrt();
+        let u = [ut, ut * v[0], ut * v[1], ut * v[2]];
+        let r = (pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2]).sqrt().max(1e-12);
+        // Repère de départ : avant vers l'astre, haut vers l'axe de rotation.
+        let avant = [0.0, -pos[0] / r, -pos[1] / r, -pos[2] / r];
+        let mut haut = [0.0, 0.0, 0.0, 1.0];
+        if (avant[3]).abs() > 0.99 {
+            haut = [0.0, 0.0, 1.0, 0.0];
+        }
+        let droite = [
+            0.0,
+            avant[2] * haut[3] - avant[3] * haut[2],
+            avant[3] * haut[1] - avant[1] * haut[3],
+            avant[1] * haut[2] - avant[2] * haut[1],
+        ];
+        let mut etat = Self { x, u, e: [droite, haut, avant], tau: 0.0, rapidite: 0.0, pas: 1e-3 * r };
+        etat.orthonormer(m);
+        Some(etat)
+    }
+
+    /// Vaisseau immobile par rapport aux étoiles lointaines (impossible dans l'ergosphère).
+    pub fn statique(m: &Kerr, pos: [f64; 3]) -> Option<Self> {
+        Self::depuis_vitesse(m, pos, [0.0; 3])
+    }
+
+    /// Orbite circulaire prograde de rayon `r` dans le plan équatorial.
+    pub fn orbite_circulaire(m: &Kerr, r: f64) -> Option<Self> {
+        let om = m.omega_kepler(r);
+        // En Kerr-Schild, x + iy = (r + ia) e^{iφ} : le point (r, 0) est en (r, −a)… on part de φ tel que y = 0.
+        let rho = (r * r + m.a() * m.a()).sqrt();
+        Self::depuis_vitesse(m, [rho, 0.0, 0.0], [0.0, om * rho, 0.0])
+    }
+
+    /// Chute libre radiale partie du repos à l'infini (« observateur de pluie »), pour a = 0.
+    pub fn pluie(m: &Kerr, pos: [f64; 3]) -> Option<Self> {
+        let r = (pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2]).sqrt();
+        let s = (2.0 / r).sqrt();
+        let drdt = -s * (1.0 + s) / (1.0 + s + s * s);
+        Self::depuis_vitesse(m, pos, [drdt * pos[0] / r, drdt * pos[1] / r, drdt * pos[2] / r])
+    }
+
+    /// Remet u unitaire et le repère orthonormé (Gram-Schmidt dans la métrique) : efface la dérive numérique.
+    pub fn orthonormer(&mut self, m: &Kerr) {
+        let x = self.x;
+        let n = -m.produit(&x, &self.u, &self.u);
+        if n > 0.0 {
+            let k = 1.0 / n.sqrt();
+            self.u = [self.u[0] * k, self.u[1] * k, self.u[2] * k, self.u[3] * k];
+        }
+        // Ordre : avant, haut, droite (l'avant est la référence du pilote).
+        for i in [2usize, 1, 0] {
+            let mut w = self.e[i];
+            w = axpy(m.produit(&x, &w, &self.u), &self.u, &w);
+            for j in [2usize, 1, 0] {
+                if j <= i {
+                    continue;
+                }
+                let ej = self.e[j];
+                w = axpy(-m.produit(&x, &w, &ej), &ej, &w);
+            }
+            let n = m.produit(&x, &w, &w);
+            if n > 0.0 {
+                let k = 1.0 / n.sqrt();
+                self.e[i] = [w[0] * k, w[1] * k, w[2] * k, w[3] * k];
+            }
+        }
+    }
+
+    /// Tourne le vaisseau de `angle` radians autour de l'axe de bord `axe`
+    /// (0 : droite = tangage, 1 : haut = lacet, 2 : avant = roulis).
+    pub fn tourner(&mut self, axe: usize, angle: f64) {
+        let (i, j) = match axe {
+            0 => (1, 2),
+            1 => (2, 0),
+            _ => (0, 1),
+        };
+        let (c, s) = (angle.cos(), angle.sin());
+        let (a, b) = (self.e[i], self.e[j]);
+        for k in 0..4 {
+            self.e[i][k] = c * a[k] + s * b[k];
+            self.e[j][k] = -s * a[k] + c * b[k];
+        }
+    }
+
+    /// Impulsion instantanée de rapidité `eta` dans la direction `n` du repère de bord (unitaire).
+    /// Le repère est entraîné sans rotation (transformation de Lorentz pure).
+    pub fn impulsion(&mut self, n: [f64; 3], eta: f64) {
+        let mut d = [0.0; 4];
+        for i in 0..3 {
+            for k in 0..4 {
+                d[k] += n[i] * self.e[i][k];
+            }
+        }
+        let (ch, sh) = (eta.cosh(), eta.sinh());
+        let u = self.u;
+        for k in 0..4 {
+            self.u[k] = ch * u[k] + sh * d[k];
+            for i in 0..3 {
+                self.e[i][k] += n[i] * ((ch - 1.0) * d[k] + sh * u[k]);
+            }
+        }
+        self.rapidite += eta.abs();
+    }
+
+    fn vers_tableau(&self) -> [f64; N] {
+        let mut y = [0.0; N];
+        y[..4].copy_from_slice(&self.x);
+        y[4..8].copy_from_slice(&self.u);
+        for i in 0..3 {
+            y[8 + 4 * i..12 + 4 * i].copy_from_slice(&self.e[i]);
+        }
+        y[20] = self.rapidite;
+        y
+    }
+
+    fn depuis_tableau(&mut self, y: &[f64; N]) {
+        self.x.copy_from_slice(&y[..4]);
+        self.u.copy_from_slice(&y[4..8]);
+        for i in 0..3 {
+            self.e[i].copy_from_slice(&y[8 + 4 * i..12 + 4 * i]);
+        }
+        self.rapidite = y[20];
+    }
+
+    /// Avance de `dtau` de temps propre sous la commande donnée.
+    /// `r_surface` : rayon de la surface de l'astre s'il en a une (0 pour un trou noir).
+    pub fn avancer(&mut self, m: &Kerr, commande: &Commande, dtau: f64, r_surface: f64) -> Sort {
+        let alpha = commande.acceleration;
+        let d = commande.direction;
+        let derivee = |y: &[f64; N]| -> [f64; N] {
+            let x = [y[0], y[1], y[2], y[3]];
+            let u = [y[4], y[5], y[6], y[7]];
+            let mut dy = [0.0; N];
+            let mut acc = [0.0; 4];
+            for i in 0..3 {
+                for k in 0..4 {
+                    acc[k] += alpha * d[i] * y[8 + 4 * i + k];
+                }
+            }
+            let guu = m.christoffel(&x, &u, &u);
+            for k in 0..4 {
+                dy[k] = u[k];
+                dy[4 + k] = acc[k] - guu[k];
+            }
+            for i in 0..3 {
+                let e = [y[8 + 4 * i], y[9 + 4 * i], y[10 + 4 * i], y[11 + 4 * i]];
+                let gue = m.christoffel(&x, &u, &e);
+                for k in 0..4 {
+                    // Fermi-Walker : De/dτ = (e·a) u, et e·a = α dᵢ dans un repère orthonormé.
+                    dy[8 + 4 * i + k] = alpha * d[i] * u[k] - gue[k];
+                }
+            }
+            dy[20] = alpha;
+            dy
+        };
+        let mut reste = dtau;
+        let mut essais = 0u32;
+        while reste > 0.0 && essais < 200_000 {
+            essais += 1;
+            let r = m.r(&self.x);
+            if r <= R_ARRET {
+                return Sort::Singularite;
+            }
+            if r <= r_surface {
+                return Sort::Surface;
+            }
+            let h = self.pas.min(reste).max(1e-14);
+            let p = integrateur::pas(&derivee, &self.vers_tableau(), h, 1e-10, 1e-12);
+            if p.erreur <= 1.0 || h <= 1e-13 {
+                self.depuis_tableau(&p.y);
+                self.tau += h;
+                reste -= h;
+                self.orthonormer(m);
+            }
+            self.pas = integrateur::pas_suivant(h, p.erreur).min(0.2 * r.max(0.05));
+        }
+        Sort::EnVol
+    }
+}
+
+/// Ce que les instruments de bord affichent. Tout est sans dimension (unités de M).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Mesures {
+    /// Coordonnée radiale r.
+    pub r: f64,
+    /// Énergie par unité de masse vue de l'infini, E = −u_t (1 = au repos à l'infini).
+    pub energie: f64,
+    /// Moment cinétique par unité de masse autour de l'axe de rotation.
+    pub moment: f64,
+    /// Vitesse mesurée par un observateur immobile sur place (fraction de c), s'il peut exister.
+    pub v_statique: Option<f64>,
+    /// Vitesse mesurée par un observateur en chute libre depuis l'infini (a = 0 seulement).
+    pub v_pluie: Option<f64>,
+    /// Accélération propre nécessaire pour rester immobile sur place, si c'est possible.
+    pub poussee_surplace: Option<f64>,
+    /// Vitesse de libération locale par rapport à l'observateur immobile.
+    pub v_liberation: Option<f64>,
+    /// Rapidité minimale à dépenser (impulsion idéale, bien orientée) pour atteindre E = 1.
+    /// Condition nécessaire, pas suffisante : il faut aussi viser hors du cône de capture.
+    pub rapidite_evasion: f64,
+    /// Vrai sous l'horizon : aucune dépense ne permet de ressortir.
+    pub sous_horizon: bool,
+    /// dτ/dt : temps de bord par seconde de l'horloge lointaine (temps de Boyer-Lindquist).
+    pub taux_bord_sur_loin: f64,
+    /// Rythme auquel on VOIT battre une horloge lointaine placée au-dessus de soi, par seconde de bord.
+    pub taux_loin_vu: f64,
+    /// Heure de l'horloge lointaine « comptable » (diverge à l'horizon).
+    pub t_loin: f64,
+    /// Heure lue au télescope sur l'horloge lointaine placée au-dessus de soi (finie à l'horizon).
+    pub t_loin_vu: f64,
+    /// Gradient d'accélération de marée dans le repère de bord (droite, haut, avant) ; positif = étirement.
+    pub marees: [[f64; 3]; 3],
+    /// Valeurs propres des marées, de la plus étirante à la plus comprimante.
+    pub marees_propres: [f64; 3],
+}
+
+/// Valeurs propres d'une matrice symétrique 3×3, décroissantes (méthode trigonométrique).
+pub fn valeurs_propres(a: &[[f64; 3]; 3]) -> [f64; 3] {
+    let p1 = a[0][1] * a[0][1] + a[0][2] * a[0][2] + a[1][2] * a[1][2];
+    let q = (a[0][0] + a[1][1] + a[2][2]) / 3.0;
+    let p2 = (a[0][0] - q).powi(2) + (a[1][1] - q).powi(2) + (a[2][2] - q).powi(2) + 2.0 * p1;
+    let p = (p2 / 6.0).sqrt();
+    if p < 1e-300 {
+        return [q, q, q];
+    }
+    let mut b = *a;
+    for i in 0..3 {
+        b[i][i] -= q;
+        for j in 0..3 {
+            b[i][j] /= p;
+        }
+    }
+    let det = b[0][0] * (b[1][1] * b[2][2] - b[1][2] * b[2][1])
+        - b[0][1] * (b[1][0] * b[2][2] - b[1][2] * b[2][0])
+        + b[0][2] * (b[1][0] * b[2][1] - b[1][1] * b[2][0]);
+    let phi = (det / 2.0).clamp(-1.0, 1.0).acos() / 3.0;
+    let l1 = q + 2.0 * p * phi.cos();
+    let l3 = q + 2.0 * p * (phi + 2.0 * std::f64::consts::FRAC_PI_3).cos();
+    [l1, 3.0 * q - l1 - l3, l3]
+}
+
+/// Rapidité minimale pour atteindre E = 1 à partir de l'énergie `e`, sachant ξ·ξ = −(1 − f).
+fn rapidite_evasion(e: f64, un_moins_f: f64) -> f64 {
+    if e >= 1.0 {
+        return 0.0;
+    }
+    let s2 = e * e - un_moins_f;
+    let s = s2.max(0.0).sqrt();
+    if un_moins_f > 1e-12 {
+        (1.0 / un_moins_f.sqrt()).acosh() - (s / e).atanh()
+    } else if un_moins_f < -1e-12 {
+        (1.0 / (-un_moins_f).sqrt()).asinh() - (e / s).atanh()
+    } else {
+        -(e.max(1e-300)).ln()
+    }
+}
+
+/// Relève les instruments.
+pub fn mesurer(m: &Kerr, etat: &Etat) -> Mesures {
+    let (x, u) = (etat.x, etat.u);
+    let r = m.r(&x);
+    let (f, _) = m.champs([x[1], x[2], x[3]]);
+    let u_bas = m.abaisse(&x, &u);
+    let energie = -u_bas[0];
+    let moment = x[1] * u_bas[2] - x[2] * u_bas[1];
+    let un_moins_f = 1.0 - f;
+    let sous_horizon = r <= m.horizon();
+
+    let mut v_statique = None;
+    let mut poussee_surplace = None;
+    let mut v_liberation = None;
+    if un_moins_f > 0.0 {
+        let gamma = energie / un_moins_f.sqrt();
+        // En deçà de 10⁻⁷ c, ce n'est plus que l'arrondi du calcul de γ.
+        let v = (1.0 - 1.0 / (gamma * gamma)).max(0.0).sqrt();
+        v_statique = Some(if v < 1e-7 { 0.0 } else { v });
+        let us = [1.0 / un_moins_f.sqrt(), 0.0, 0.0, 0.0];
+        let acc = m.christoffel(&x, &us, &us);
+        poussee_surplace = Some(m.produit(&x, &acc, &acc).max(0.0).sqrt());
+        v_liberation = Some(f.clamp(0.0, 1.0).sqrt());
+    }
+    let mut v_pluie = None;
+    if m.a() == 0.0
+        && let Some(p) = Etat::pluie(m, [x[1], x[2], x[3]])
+    {
+        let gamma = -m.produit(&x, &u, &p.u);
+        v_pluie = Some((1.0 - 1.0 / (gamma * gamma)).max(0.0).sqrt());
+    }
+
+    let gr = m.grad_r(&x);
+    let ur = gr[0] * u[1] + gr[1] * u[2] + gr[2] * u[3];
+    let delta = r * r - 2.0 * r + m.a() * m.a();
+    let ut_bl = u[0] - 2.0 * r / delta * ur;
+
+    let riemann = m.riemann(&x);
+    let mut marees = [[0.0; 3]; 3];
+    for i in 0..3 {
+        for j in i..3 {
+            let mut v = 0.0;
+            for mu in 0..4 {
+                for al in 0..4 {
+                    for nu in 0..4 {
+                        for be in 0..4 {
+                            v += riemann[mu][al][nu][be] * etat.e[i][mu] * u[al] * etat.e[j][nu] * u[be];
+                        }
+                    }
+                }
+            }
+            marees[i][j] = -v;
+            marees[j][i] = -v;
+        }
+    }
+
+    Mesures {
+        r,
+        energie,
+        moment,
+        v_statique,
+        v_pluie,
+        poussee_surplace,
+        v_liberation,
+        rapidite_evasion: rapidite_evasion(energie, un_moins_f),
+        sous_horizon,
+        taux_bord_sur_loin: 1.0 / ut_bl,
+        taux_loin_vu: u[0] + ur,
+        t_loin: x[0] + m.ecart_temps_bl(r),
+        t_loin_vu: x[0] + r,
+        marees,
+        marees_propres: valeurs_propres(&marees),
+    }
+}

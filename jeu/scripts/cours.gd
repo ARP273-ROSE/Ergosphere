@@ -1,0 +1,114 @@
+class_name Cours
+## Le cours qui accompagne le vol : une leçon courte par phase, sur trois niveaux
+## (1 : idée, 2 : formules de base, 3 : formulation covariante). Français puis anglais.
+
+const TITRES := {
+	"loin": ["Chute libre, loin de l'astre", "Free fall, far from the body"],
+	"immobile": ["Immobile dans l'espace", "At rest in space"],
+	"vitesse": ["Grande vitesse", "High speed"],
+	"proche": ["Près de l'astre", "Close to the body"],
+	"instable": ["Sous la dernière orbite stable", "Inside the last stable orbit"],
+	"ergosphere": ["Dans l'ergosphère", "Inside the ergosphere"],
+	"horizon": ["Sous l'horizon", "Below the horizon"],
+	"croisiere": ["Voyage à accélération constante", "Constant-acceleration trip"],
+}
+
+const LECONS := {
+	"loin": [[
+		"Loin de l'astre, l'espace-temps est presque plat. Moteurs coupés, vous êtes en chute libre : vous ne sentez rien, et votre trajectoire est la « ligne droite » de l'espace-temps, une géodésique.",
+		"Votre horloge mesure le temps propre τ, la longueur de votre ligne d'univers : dτ² = −ds²/c². Entre deux événements, la chute libre est le chemin de temps propre MAXIMAL.",
+		"Géodésiques : d²x^μ/dτ² + Γ^μ_αβ u^α u^β = 0, avec g_μν u^μ u^ν = −c². La poussée ajoute une quadri-accélération a^μ orthogonale à u^μ.",
+	], [
+		"Far from the body, spacetime is almost flat. Engines off, you are in free fall: you feel nothing, and your path is the \"straight line\" of spacetime, a geodesic.",
+		"Your clock measures proper time τ, the length of your worldline: dτ² = −ds²/c². Between two events, free fall is the path of MAXIMAL proper time.",
+		"Geodesics: d²x^μ/dτ² + Γ^μ_αβ u^α u^β = 0, with g_μν u^μ u^ν = −c². Thrust adds a four-acceleration a^μ orthogonal to u^μ.",
+	]],
+	"immobile": [[
+		"Immobile dans l'espace, vous avancez quand même : dans le temps. Votre « vitesse dans l'espace-temps » vaut toujours c ; ici elle est tout entière dirigée vers le futur (voir le cadran). Mais près d'un astre, rester immobile exige de pousser sans cesse.",
+		"La quadrivitesse a toujours la norme c. Pour un observateur local : (dτ/dt)² + (v/c)² = 1. Plus on va vite dans l'espace, moins on avance dans son temps propre par seconde de l'observateur.",
+		"u^μ = dx^μ/dτ, g_μν u^μ u^ν = −c². Observateur statique : u = (1/√(−g_tt), 0, 0, 0) ; son accélération propre GM/(r²√(1 − 2GM/rc²)) devient infinie à l'horizon.",
+	], [
+		"At rest in space, you still move: through time. Your \"speed through spacetime\" is always c; here it points entirely toward the future (see the dial). But near a body, staying at rest requires constant thrust.",
+		"The four-velocity always has norm c. For a local observer: (dτ/dt)² + (v/c)² = 1. The faster you go through space, the less proper time you gain per second of the observer.",
+		"u^μ = dx^μ/dτ, g_μν u^μ u^ν = −c². Static observer: u = (1/√(−g_tt), 0, 0, 0); its proper acceleration GM/(r²√(1 − 2GM/rc²)) diverges at the horizon.",
+	]],
+	"vitesse": [[
+		"À grande vitesse, le ciel se resserre vers l'avant (aberration) et bleuit (effet Doppler) ; derrière, il rougit et s'éteint. Votre horloge bat moins vite que celles restées au repos.",
+		"γ = 1/√(1 − v²/c²). Doppler droit devant : ν' = ν γ(1 + v/c). Aberration : cos θ' = (cos θ + β)/(1 + β cos θ).",
+		"L'intervalle ds² = −c²dt² + dx² est le même pour tous. Genre temps (ds² < 0) : l'intérieur du cône de lumière, où vit votre ligne d'univers. Genre lumière (ds² = 0) : le bord du cône. Genre espace (ds² > 0) : l'extérieur, qu'aucun signal ne peut relier.",
+	], [
+		"At high speed the sky crowds ahead (aberration) and turns blue (Doppler effect); behind, it reddens and fades. Your clock ticks slower than those left at rest.",
+		"γ = 1/√(1 − v²/c²). Doppler straight ahead: ν' = ν γ(1 + v/c). Aberration: cos θ' = (cos θ + β)/(1 + β cos θ).",
+		"The interval ds² = −c²dt² + dx² is the same for everyone. Timelike (ds² < 0): inside the light cone, where your worldline lives. Lightlike (ds² = 0): the edge of the cone. Spacelike (ds² > 0): outside, which no signal can connect.",
+	]],
+	"proche": [[
+		"Près de l'astre, le temps s'écoule moins vite que loin : comparez les deux horloges. Sur le schéma, les cônes de lumière penchent vers l'astre : l'avenir de toute chose s'incline vers lui.",
+		"Observateur immobile : dτ = dt √(1 − 2GM/rc²). Marée : étirement radial 2GM/r³ par mètre, compression transverse GM/r³.",
+		"Kerr-Schild : g = η + f l⊗l, l de genre lumière et entrant. Sur le schéma les rayons entrants sont à 45° ; les sortants suivent dr/dt = Δ/(r² + 2Mr + a²), nul à l'horizon.",
+	], [
+		"Close to the body, time runs slower than far away: compare the two clocks. On the diagram the light cones lean toward the body: the future of everything tilts toward it.",
+		"Hovering observer: dτ = dt √(1 − 2GM/rc²). Tide: radial stretch 2GM/r³ per metre, transverse squeeze GM/r³.",
+		"Kerr-Schild: g = η + f l⊗l, with l lightlike and ingoing. On the diagram ingoing rays are at 45°; outgoing ones follow dr/dt = Δ/(r² + 2Mr + a²), zero at the horizon.",
+	]],
+	"instable": [[
+		"Vous êtes sous la dernière orbite stable : ici aucune orbite circulaire ne tient, la moindre perturbation fait plonger. Plus bas, seule la lumière peut encore tourner en rond, sur l'orbite de photons.",
+		"Sans rotation : dernière orbite stable à 6 GM/c², orbite de photons à 3 GM/c², horizon à 2 GM/c². Avec rotation, les orbites qui tournent dans le sens du trou se rapprochent de l'horizon.",
+		"Potentiel effectif V² = (1 − 2M/r)(1 + L²/r²) : son minimum disparaît pour L² < 12 M². Kerr : rayons de Bardeen, Press et Teukolsky (1972).",
+	], [
+		"You are inside the last stable orbit: no circular orbit holds here, the slightest disturbance makes you plunge. Lower down only light can still circle, on the photon orbit.",
+		"Without spin: last stable orbit at 6 GM/c², photon orbit at 3 GM/c², horizon at 2 GM/c². With spin, orbits turning with the hole move closer to the horizon.",
+		"Effective potential V² = (1 − 2M/r)(1 + L²/r²): its minimum vanishes for L² < 12 M². Kerr: radii of Bardeen, Press and Teukolsky (1972).",
+	]],
+	"ergosphere": [[
+		"Vous êtes dans l'ergosphère : l'espace lui-même est entraîné par la rotation du trou noir. Rester immobile par rapport aux étoiles est impossible, quelle que soit la poussée ; mais on peut encore ressortir.",
+		"La limite statique est la surface où g_tt = 0. Entre elle et l'horizon, tout tourne avec le trou. On peut y prélever de l'énergie de rotation (processus de Penrose).",
+		"Le vecteur de Killing ∂_t y est de genre espace : l'énergie E = −p·∂_t peut être négative. Horizon en r₊ = M + √(M² − a²).",
+	], [
+		"You are inside the ergosphere: space itself is dragged by the spin of the black hole. Staying at rest relative to the stars is impossible whatever the thrust; but you can still get out.",
+		"The static limit is the surface where g_tt = 0. Between it and the horizon everything turns with the hole. Rotational energy can be extracted there (Penrose process).",
+		"The Killing vector ∂_t is spacelike there: the energy E = −p·∂_t can be negative. Horizon at r₊ = M + √(M² − a²).",
+	]],
+	"horizon": [[
+		"Vous avez franchi l'horizon sans rien sentir de particulier. Mais regardez le schéma : votre cône de lumière est entièrement tourné vers le centre. Ressortir demanderait de dépasser la lumière. Le centre n'est plus un lieu devant vous : c'est votre futur.",
+		"Sous l'horizon, r décroît aussi sûrement que le temps passe. Sans rotation, il reste au plus πGM/c³ de temps propre, obtenu en ne poussant PAS : toute poussée le raccourcit.",
+		"En coordonnées de Schwarzschild, r devient de genre temps (g_rr < 0). La singularité r = 0 est une surface de genre espace : un instant, pas un endroit.",
+	], [
+		"You crossed the horizon without feeling anything special. But look at the diagram: your light cone points entirely toward the centre. Getting out would mean outrunning light. The centre is no longer a place ahead of you: it is your future.",
+		"Below the horizon r decreases as surely as time passes. Without spin, at most πGM/c³ of proper time remains, obtained by NOT thrusting: any thrust shortens it.",
+		"In Schwarzschild coordinates r becomes timelike (g_rr < 0). The singularity r = 0 is a spacelike surface: a moment, not a place.",
+	]],
+	"croisiere": [[
+		"Voyage à accélération constante : à bord, un poids constant. Vue du départ, votre vitesse approche celle de la lumière sans l'atteindre ; à bord, le temps passe bien moins vite, ce qui met les galaxies à portée d'une vie… mais pas à portée d'énergie : regardez la dépense.",
+		"Mouvement hyperbolique : γ = 1 + ad/c², τ = (c/a) acosh γ. À 1 g, c/a ≈ 0,97 an. Fusée à photons parfaite : m₀/m₁ = e^{aτ/c}.",
+		"Ligne d'univers : x = (c²/a)(cosh(aτ/c) − 1), t = (c/a) sinh(aτ/c) : une hyperbole du diagramme de Minkowski, asymptote au cône de lumière. Derrière vous, à la distance c²/a, un horizon de Rindler.",
+	], [
+		"Constant-acceleration trip: on board, a constant weight. Seen from the start your speed approaches that of light without reaching it; on board time runs far slower, which puts galaxies within a lifetime… but not within an energy budget: watch the cost.",
+		"Hyperbolic motion: γ = 1 + ad/c², τ = (c/a) acosh γ. At 1 g, c/a ≈ 0.97 year. Perfect photon rocket: m₀/m₁ = e^{aτ/c}.",
+		"Worldline: x = (c²/a)(cosh(aτ/c) − 1), t = (c/a) sinh(aτ/c): a hyperbola of the Minkowski diagram, asymptotic to the light cone. Behind you, at distance c²/a, a Rindler horizon.",
+	]],
+}
+
+## Phase de vol d'après les instruments.
+static func phase(m: Dictionary, par: Dictionary, croisiere: bool) -> String:
+	if croisiere:
+		return "croisiere"
+	if m["sous_horizon"]:
+		return "horizon"
+	var trou: bool = par["genre"] == "trou_noir"
+	if is_nan(m["v_statique"]):
+		return "ergosphere"
+	if trou and m["r"] < par["isco"]:
+		return "instable"
+	if m["v_statique"] < 1.0e-3:
+		return "immobile"
+	if m["r"] > 50.0 and m["v_statique"] > 0.3:
+		return "vitesse"
+	if m["r"] <= 50.0:
+		return "proche"
+	return "loin"
+
+static func titre(cle: String, langue: int) -> String:
+	return TITRES[cle][langue]
+
+static func texte(cle: String, niveau: int, langue: int) -> String:
+	return LECONS[cle][langue][clampi(niveau, 0, 2)]

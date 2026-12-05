@@ -1,0 +1,11 @@
+# Journal
+
+## 0.1.0 — non publiée
+
+- Cœur de calcul en Rust : espace-temps de Kerr en coordonnées de Kerr-Schild, vaisseau avec poussée et repère de bord, horloges, vitesses locales, marées, énergie d'évasion, voyages à accélération constante, échelle des énergies, catalogue de neuf astres.
+- Scène de vol : un rayon lumineux par pixel sur la carte graphique, disque d'accrétion, surface des étoiles, ciel réel décalé par effet Doppler, fond diffus cosmologique.
+- Schémas en vol : cadran « vitesse totale : toujours c », diagramme d'espace-temps avec cônes de lumière ; cours par phase sur trois niveaux.
+- Mode voyage : accélération constante, retournement automatique, temps compressé, arrivée près de l'astre visé.
+- Ciel : étoiles ponctuelles d'un catalogue (elles restent des points près d'un trou noir, seul leur éclat change) sur une Voie lactée diffuse.
+- Outil en ligne de commande `periastre` (machine, astres, situation, voyage).
+- Lanceur bilingue au standard du kit.

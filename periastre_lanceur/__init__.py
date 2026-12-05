@@ -1,0 +1,7 @@
+"""Lanceur de Périastre : choix de l'astre et du départ, calculs de voyage, démarrage de la scène 3D."""
+from pathlib import Path
+
+try:
+    __version__ = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
+except OSError:
+    __version__ = "0.0.0"

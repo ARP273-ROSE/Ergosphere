@@ -1,0 +1,11 @@
+target/
+__pycache__/
+*.pyc
+.pytest_cache/
+jeu/bin/
+jeu/.godot/
+_rapports/
+dist/
+build/
+outils/local.env
+_donnees/

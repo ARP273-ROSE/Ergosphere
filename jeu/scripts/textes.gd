@@ -1,0 +1,140 @@
+class_name Textes
+## Textes de l'interface 3D, en français et en anglais. Une seule table : aucune chaîne en dur ailleurs.
+
+const T := {
+	"astre": ["Astre", "Body"],
+	"masse": ["masse", "mass"],
+	"rotation": ["rotation a/M", "spin a/M"],
+	"position": ["Position", "Position"],
+	"horizon": ["horizon", "horizon"],
+	"surface": ["surface", "surface"],
+	"sous_horizon": ["SOUS L'HORIZON : plus aucun retour possible", "BELOW THE HORIZON: no way back"],
+	"horloges": ["Horloges", "Clocks"],
+	"bord": ["à bord", "on board"],
+	"loin": ["au loin (calculée)", "far away (computed)"],
+	"vue": ["au loin (vue au télescope)", "far away (seen by telescope)"],
+	"jamais": ["∞ — vu de loin, l'horizon n'est jamais atteint", "∞ — seen from afar, the horizon is never reached"],
+	"rythme": ["rythme", "rate"],
+	"vitesses": ["Vitesses locales", "Local speeds"],
+	"v_statique": ["par rapport à un observateur immobile", "relative to a hovering observer"],
+	"v_pluie": ["par rapport à la chute libre", "relative to free fall"],
+	"v_lib": ["vitesse de libération", "escape speed"],
+	"impossible": ["impossible ici", "impossible here"],
+	"forces": ["Forces", "Forces"],
+	"poussee": ["poussée", "thrust"],
+	"coupee": ["moteurs coupés (chute libre)", "engines off (free fall)"],
+	"surplace": ["pour rester sur place", "to hover"],
+	"maree": ["marée tête-pieds (1,8 m)", "head-to-feet tide (1.8 m)"],
+	"m_ok": ["imperceptible", "imperceptible"],
+	"m_sensible": ["sensible", "noticeable"],
+	"m_dur": ["douloureux", "painful"],
+	"m_mortel": ["mortel", "lethal"],
+	"m_spaghetti": ["le corps est déchiré", "the body is torn apart"],
+	"energies": ["Énergies (vaisseau de %s t, fusée à photons parfaite)", "Energies (%s t ship, perfect photon rocket)"],
+	"etat": ["état", "state"],
+	"lie": ["lié à l'astre", "bound to the body"],
+	"libre": ["libre (peut s'éloigner à l'infini)", "unbound (can reach infinity)"],
+	"evasion": ["pour s'échapper", "to escape"],
+	"depense": ["dépensé depuis le départ", "spent since start"],
+	"fois": ["%s × %s", "%s × %s"],
+	"lumiere": ["Lumière des étoiles lointaines", "Light from distant stars"],
+	"avant": ["vers l'avant", "ahead"],
+	"arriere": ["vers l'arrière", "behind"],
+	"fond": ["fond cosmologique devant", "cosmic background ahead"],
+	"temps": ["écoulement", "time flow"],
+	"par_s": ["de bord par seconde réelle", "of ship time per real second"],
+	"filtre": ["filtre sur le ciel (éblouissement)", "sky filter (glare)"],
+	"s_temps": ["dans le temps", "through time"],
+	"s_espace": ["dans l'espace", "through space"],
+	"s_norme": ["Vitesse totale : toujours c", "Total speed: always c"],
+	"s_local": ["(vue par un observateur immobile ici)", "(seen by an observer hovering here)"],
+	"s_pas_immobile": ["ici, nul ne peut rester immobile", "here, nothing can stay at rest"],
+	"s_diagramme": ["Espace-temps : votre ligne d'univers et les cônes de lumière", "Spacetime: your worldline and the light cones"],
+	"s_axes": ["temps ↑ (unité GM/c³)", "time ↑ (unit GM/c³)"],
+	"cours": ["Cours", "Lesson"],
+	"niveau": ["niveau %d/3 — N pour changer", "level %d/3 — N to change"],
+	"voyage": ["Voyage", "Trip"],
+	"vers": ["vers", "to"],
+	"reste": ["reste à parcourir", "distance left"],
+	"gamma": ["facteur de Lorentz γ", "Lorentz factor γ"],
+	"cone": ["la moitié avant du ciel tient dans un cône de demi-angle", "the front half of the sky fits in a cone of half-angle"],
+	"phase_a": ["accélération", "accelerating"],
+	"phase_f": ["retourné : freinage", "flipped: braking"],
+	"au_depart": ["écoulé au point de départ", "elapsed at the starting point"],
+	"arrive": ["Arrivée : %s à bord, %s pour ceux restés au départ.", "Arrived: %s on board, %s for those left at the start."],
+	"expansion": ["⚠ si loin, l'expansion de l'univers compte : calcul en espace plat, sous-estimé", "⚠ this far, cosmic expansion matters: flat-space estimate, too low"],
+	"image": ["image", "frame"],
+	"vue_arriere": ["VUE ARRIÈRE", "REAR VIEW"],
+	"disque_froid": ["disque refroidi à 9 000 K (pédagogique)", "disc cooled to 9,000 K (educational)"],
+	"disque_reel": ["disque à sa température estimée", "disc at its estimated temperature"],
+	"fin_surface": ["Le vaisseau s'est écrasé sur la surface.", "The ship crashed on the surface."],
+	"fin_singularite": ["Le vaisseau a atteint la singularité.", "The ship reached the singularity."],
+	"recommencer": ["R : recommencer", "R: restart"],
+	"aide": [
+		"Flèches : orienter · A/E : roulis · Espace : pousser · X : freiner · PgHaut/PgBas : poussée ×10 · , et . : temps · V : vue arrière · T : disque · G : schémas · N : niveau du cours · H : instruments · R : recommencer · Échap : quitter",
+		"Arrows: turn · A/E: roll · Space: thrust · X: brake · PgUp/PgDn: thrust ×10 · , and . : time · V: rear view · T: disc · G: diagrams · N: lesson level · H: instruments · R: restart · Esc: quit",
+	],
+}
+
+static var langue := 0
+
+static func t(cle: String) -> String:
+	return T[cle][langue] if T.has(cle) else cle
+
+## Nombre à trois chiffres significatifs, avec puissance de dix lisible.
+static func nombre(v: float) -> String:
+	if is_nan(v):
+		return "—"
+	if is_inf(v):
+		return "∞"
+	var a := absf(v)
+	var s: String
+	if a == 0.0:
+		s = "0"
+	elif a >= 1.0e5 or a < 1.0e-3:
+		var e := int(floor(log(a) / log(10.0)))
+		s = "%.2f·10^%d" % [v / pow(10.0, e), e]
+	elif a >= 100.0:
+		s = "%.0f" % v
+	elif a >= 10.0:
+		s = "%.1f" % v
+	elif a >= 1.0:
+		s = "%.2f" % v
+	else:
+		s = "%.4f" % v
+	return s.replace(".", ",") if langue == 0 else s
+
+static func duree(s: float) -> String:
+	if is_nan(s) or is_inf(s):
+		return "—"
+	var a := absf(s)
+	var u := [[3.15576e16, ["milliards d'années", "billion years"]], [3.15576e13, ["millions d'années", "million years"]],
+		[3.15576e7, ["ans", "years"]], [86400.0, ["jours", "days"]], [3600.0, ["h", "h"]], [60.0, ["min", "min"]],
+		[1.0, ["s", "s"]], [1.0e-3, ["ms", "ms"]], [1.0e-6, ["µs", "µs"]], [1.0e-9, ["ns", "ns"]]]
+	for e in u:
+		if a >= e[0] or e[0] == 1.0e-9:
+			return "%s %s" % [nombre(s / e[0]), e[1][langue]]
+	return nombre(s) + " s"
+
+static func longueur(m: float) -> String:
+	var a := absf(m)
+	var u := [[9.4607304725808e15, ["années-lumière", "light-years"]], [1.495978707e11, ["ua", "au"]],
+		[1000.0, ["km", "km"]], [1.0, ["m", "m"]]]
+	for e in u:
+		if a >= e[0] or e[0] == 1.0:
+			return "%s %s" % [nombre(m / e[0]), e[1][langue]]
+	return nombre(m) + " m"
+
+static func vitesse(beta: float) -> String:
+	if is_nan(beta):
+		return t("impossible")
+	if beta > 0.9999:
+		return "c × (1 − %s)" % nombre(1.0 - beta)
+	if beta < 0.001:
+		return "%s km/s" % nombre(beta * 299792.458)
+	return "%s c" % nombre(beta)
+
+static func acceleration(ms2: float) -> String:
+	if is_nan(ms2):
+		return t("impossible")
+	return "%s g" % nombre(ms2 / 9.80665)

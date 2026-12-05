@@ -1,0 +1,299 @@
+//! Liaison entre le cœur de Périastre et Godot.
+//!
+//! Cette bibliothèque ne calcule rien : elle traduit. Le cœur travaille en unités géométriques
+//! et en double précision ; la liaison rend au moteur des grandeurs SI pour l'affichage, et le
+//! strict nécessaire en simple précision pour le nuanceur (position et repère de la caméra).
+// Les fonctions exposées au moteur sont des méthodes et reçoivent leurs arguments par valeur : c'est l'interface.
+#![allow(clippy::needless_pass_by_value, clippy::unused_self)]
+
+use godot::prelude::*;
+use periastre_coeur::catalogue::{self, ASTRES, Astre, DESTINATIONS, Genre};
+use periastre_coeur::hote::Hote;
+use periastre_coeur::metrique::Kerr;
+use periastre_coeur::restreinte;
+use periastre_coeur::unites::{C, T_FOND_COSMOLOGIQUE};
+use periastre_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
+use periastre_coeur::{couleur, energie};
+
+/// Point d'entrée de l'extension : seul endroit de la liaison où `unsafe` apparaît.
+#[allow(unsafe_code)]
+mod entree {
+    use godot::prelude::*;
+
+    struct Extension;
+
+    // SAFETY : déclaration exigée telle quelle par godot-rust ; aucune fonction redéfinie.
+    #[gdextension]
+    unsafe impl ExtensionLibrary for Extension {}
+}
+
+fn genre(g: Genre) -> &'static str {
+    match g {
+        Genre::Etoile => "etoile",
+        Genre::NaineBlanche => "naine_blanche",
+        Genre::EtoileNeutrons => "etoile_neutrons",
+        Genre::TrouNoir => "trou_noir",
+    }
+}
+
+fn ou_nan(v: Option<f64>) -> f64 {
+    v.unwrap_or(f64::NAN)
+}
+
+/// Une partie : un astre, un vaisseau.
+#[derive(GodotClass)]
+#[class(base = RefCounted, init)]
+struct PeriastreSimulation {
+    partie: Option<Partie>,
+}
+
+struct Partie {
+    astre: &'static Astre,
+    metrique: Kerr,
+    etat: Etat,
+    sort: Sort,
+    /// Heures des horloges lointaines au départ, pour les remettre à zéro.
+    t0_loin: f64,
+    t0_vu: f64,
+    disque_interne: f64,
+    /// Position de départ, pour la distance parcourue.
+    x0: [f64; 4],
+}
+
+#[godot_api]
+impl PeriastreSimulation {
+    /// Catalogue des astres.
+    #[func]
+    fn astres(&self) -> VarArray {
+        ASTRES
+            .iter()
+            .map(|a| {
+                vdict! {
+                    "cle" => a.cle, "nom_fr" => a.nom_fr, "nom_en" => a.nom_en, "genre" => genre(a.genre),
+                    "masse_solaire" => a.masse_solaire, "rotation" => a.rotation, "source" => a.source,
+                }
+                .to_variant()
+            })
+            .collect()
+    }
+
+    /// Destinations de voyage (distances en mètres).
+    #[func]
+    fn destinations(&self) -> VarArray {
+        DESTINATIONS
+            .iter()
+            .map(|d| {
+                vdict! {
+                    "cle" => d.cle, "nom_fr" => d.nom_fr, "nom_en" => d.nom_en,
+                    "distance_m" => d.distance_m, "expansion" => d.expansion, "source" => d.source,
+                }
+                .to_variant()
+            })
+            .collect()
+    }
+
+    /// Machine hôte et réglage de départ.
+    #[func]
+    fn hote(&self) -> VarDictionary {
+        let h = Hote::detecter();
+        let r = h.reglage(None);
+        vdict! {
+            "systeme" => h.systeme, "architecture" => h.architecture,
+            "fils" => h.fils_disponibles as i64, "classe" => i64::from(r.classe),
+        }
+    }
+
+    /// Table des couleurs du corps noir : `n` × (r, v, b, log₁₀ luminance), puis `n` × log₁₀ T
+    /// de la table inverse (indice de couleur → température).
+    #[func]
+    fn table_couleur(&self, n: i64) -> PackedFloat32Array {
+        let n = n.clamp(2, 4096) as usize;
+        let mut t: Vec<f32> = couleur::table(n).into_iter().flatten().collect();
+        t.extend(couleur::table_inverse(n));
+        PackedFloat32Array::from(t.as_slice())
+    }
+
+    /// Commence une partie. `rotation` négative : celle du catalogue. `depart` : `orbite`,
+    /// `immobile` ou `chute` ; `r0` en unités de GM/c² ; `inclinaison` en radians au-dessus du plan équatorial.
+    #[func]
+    fn demarrer(&mut self, cle: GString, rotation: f64, depart: GString, r0: f64, inclinaison: f64) -> bool {
+        let Some(astre) = catalogue::astre(&cle.to_string()) else { return false };
+        let a = if astre.genre == Genre::TrouNoir && rotation >= 0.0 { rotation } else { astre.rotation };
+        let m = Kerr::new(a);
+        let surface = astre.rayon_geometrique();
+        let r0 = if r0.is_finite() { r0.max(1.05 * surface).max(0.1) } else { 10.0 };
+        let (ci, si) = (inclinaison.cos(), inclinaison.sin());
+        let rho = (r0 * r0 + a * a).sqrt();
+        let pos = [rho * ci, 0.0, r0 * si];
+        let etat = match depart.to_string().as_str() {
+            "orbite" => {
+                let v = m.omega_kepler(r0) * rho;
+                Etat::depuis_vitesse(&m, [rho, 0.0, 0.0], [0.0, v * ci, v * si])
+            }
+            "chute" => Etat::pluie(&m, pos),
+            _ => Etat::statique(&m, pos),
+        };
+        let Some(etat) = etat else { return false };
+        let mes = mesurer(&m, &etat);
+        self.partie = Some(Partie {
+            astre,
+            metrique: m,
+            etat,
+            sort: Sort::EnVol,
+            t0_loin: mes.t_loin,
+            t0_vu: mes.t_loin_vu,
+            disque_interne: m.isco(true),
+            x0: etat.x,
+        });
+        true
+    }
+
+    /// Caractéristiques fixes de la partie, pour le nuanceur et l'affichage.
+    #[func]
+    fn parametres(&self) -> VarDictionary {
+        let Some(p) = &self.partie else { return VarDictionary::new() };
+        let ech = p.astre.echelle();
+        vdict! {
+            "cle" => p.astre.cle, "nom_fr" => p.astre.nom_fr, "nom_en" => p.astre.nom_en,
+            "genre" => genre(p.astre.genre), "source" => p.astre.source,
+            "masse_solaire" => p.astre.masse_solaire,
+            "rotation" => p.metrique.a(), "horizon" => p.metrique.horizon(),
+            "surface" => p.astre.rayon_geometrique(),
+            "temperature_surface" => ou_nan(p.astre.temperature_k),
+            "disque" => p.astre.disque, "disque_interne" => p.disque_interne,
+            "disque_temperature" => p.astre.temperature_disque(p.disque_interne, 0.1),
+            "isco" => p.metrique.isco(true), "orbite_photons" => p.metrique.orbite_photons(true),
+            "longueur_m" => ech.longueur(), "temps_s" => ech.temps(), "acceleration_ms2" => ech.acceleration(),
+            "fond_cosmologique_k" => T_FOND_COSMOLOGIQUE,
+        }
+    }
+
+    /// Avance de `duree_s` secondes de temps de bord, sous une poussée de `acceleration` m/s²
+    /// dans la direction `direction` du repère de bord (x droite, y haut, z avant).
+    /// Renvoie 0 en vol, 1 à la surface, 2 à la singularité.
+    #[func]
+    fn avancer(&mut self, duree_s: f64, acceleration: f64, direction: Vector3) -> i64 {
+        let Some(p) = &mut self.partie else { return 0 };
+        if p.sort == Sort::EnVol && duree_s.is_finite() && duree_s > 0.0 {
+            let ech = p.astre.echelle();
+            let n = f64::from(direction.length());
+            let commande = if n > 1e-6 && acceleration.is_finite() && acceleration > 0.0 {
+                Commande {
+                    acceleration: acceleration / ech.acceleration(),
+                    direction: [
+                        f64::from(direction.x) / n,
+                        f64::from(direction.y) / n,
+                        f64::from(direction.z) / n,
+                    ],
+                }
+            } else {
+                Commande::COUPEE
+            };
+            p.sort =
+                p.etat.avancer(&p.metrique, &commande, duree_s / ech.temps(), p.astre.rayon_geometrique());
+        }
+        match p.sort {
+            Sort::EnVol => 0,
+            Sort::Surface => 1,
+            Sort::Singularite => 2,
+        }
+    }
+
+    /// Tourne le vaisseau autour d'un axe de bord (0 tangage, 1 lacet, 2 roulis).
+    #[func]
+    fn tourner(&mut self, axe: i64, angle: f64) {
+        if let Some(p) = &mut self.partie
+            && angle.is_finite()
+        {
+            p.etat.tourner(axe.clamp(0, 2) as usize, angle);
+        }
+    }
+
+    /// Impulsion instantanée vers l'avant : `beta` est la vitesse acquise (fraction de c) vue du
+    /// vaisseau avant l'impulsion. Négatif : vers l'arrière.
+    #[func]
+    fn impulsion(&mut self, beta: f64) {
+        if let Some(p) = &mut self.partie
+            && beta.is_finite()
+            && beta.abs() < 1.0
+        {
+            p.etat.impulsion([0.0, 0.0, 1.0], beta.atanh());
+            p.etat.orthonormer(&p.metrique);
+        }
+    }
+
+    /// Impulsion donnée par sa rapidité (pour les vitesses si proches de c que β ne se distingue plus de 1).
+    #[func]
+    fn impulsion_rapidite(&mut self, eta: f64) {
+        if let Some(p) = &mut self.partie
+            && eta.is_finite()
+            && eta.abs() < 40.0
+        {
+            p.etat.impulsion([0.0, 0.0, 1.0], eta);
+            p.etat.orthonormer(&p.metrique);
+        }
+    }
+
+    /// Caméra pour le nuanceur : position (3), puis les covecteurs u, droite, haut, avant (4 chacun).
+    #[func]
+    fn camera(&self) -> PackedFloat32Array {
+        let Some(p) = &self.partie else { return PackedFloat32Array::new() };
+        let e = &p.etat;
+        let mut t = vec![e.x[1] as f32, e.x[2] as f32, e.x[3] as f32];
+        for v in [&e.u, &e.e[0], &e.e[1], &e.e[2]] {
+            t.extend(p.metrique.abaisse(&e.x, v).iter().map(|c| *c as f32));
+        }
+        PackedFloat32Array::from(t.as_slice())
+    }
+
+    /// Instruments de bord, en unités SI. `masse_kg` : masse utile du vaisseau.
+    #[func]
+    fn mesures(&self, masse_kg: f64) -> VarDictionary {
+        let Some(p) = &self.partie else { return VarDictionary::new() };
+        let ech = p.astre.echelle();
+        let m = mesurer(&p.metrique, &p.etat);
+        // Décalage Doppler droit devant et droit derrière, pour une source immobile à l'infini.
+        // −p_t = E ± e_t (e : covecteur « avant », négatif quand on avance). Aux très grands γ la différence E − e_t perd tous
+        // ses chiffres ; on l'obtient par (E² − e_t²)/(E + e_t), avec E² − e_t² = (1 − f) + e_droite,t² + e_haut,t².
+        let cov: Vec<f64> = p.etat.e.iter().map(|e| p.metrique.abaisse(&p.etat.x, e)[0]).collect();
+        let (f, _) = p.metrique.champs([p.etat.x[1], p.etat.x[2], p.etat.x[3]]);
+        let reste = (1.0 - f) + cov[0] * cov[0] + cov[1] * cov[1];
+        let (grand, petit) = (m.energie + cov[2].abs(), reste / (m.energie + cov[2].abs()));
+        // Photon venu de l'avant : −p_t = E + e_t.
+        let (moins_pt_avant, moins_pt_arriere) = if cov[2] >= 0.0 { (grand, petit) } else { (petit, grand) };
+        let doppler = |moins_pt: f64| if moins_pt > 0.0 { 1.0 / moins_pt } else { f64::NAN };
+        let e_evasion = restreinte::energie_carburant(masse_kg, m.rapidite_evasion.exp());
+        let e_depense = restreinte::energie_carburant(masse_kg, p.etat.rapidite.exp());
+        let (rep_ev, fois_ev) = energie::comparer(e_evasion);
+        let (rep_dep, fois_dep) = energie::comparer(e_depense);
+        let (x, u) = (p.etat.x, p.etat.u);
+        let gr = p.metrique.grad_r(&x);
+        let ur = gr[0] * u[1] + gr[1] * u[2] + gr[2] * u[3];
+        let distance =
+            ((x[1] - p.x0[1]).powi(2) + (x[2] - p.x0[2]).powi(2) + (x[3] - p.x0[3]).powi(2)).sqrt() * ech.longueur();
+        vdict! {
+            "t_ks" => x[0], "ut" => u[0], "ur" => ur, "distance_m" => distance,
+            "t_depart_s" => (x[0] - p.x0[0]) * ech.temps(),
+            "r" => m.r, "r_m" => m.r * ech.longueur(),
+            "tau_s" => p.etat.tau * ech.temps(),
+            "t_loin_s" => (m.t_loin - p.t0_loin) * ech.temps(),
+            "t_vu_s" => (m.t_loin_vu - p.t0_vu) * ech.temps(),
+            "taux" => m.taux_bord_sur_loin, "taux_vu" => m.taux_loin_vu,
+            "energie" => m.energie, "moment" => m.moment,
+            "v_statique" => ou_nan(m.v_statique), "v_pluie" => ou_nan(m.v_pluie),
+            "v_liberation" => ou_nan(m.v_liberation),
+            "poussee_surplace_ms2" => ou_nan(m.poussee_surplace) * ech.acceleration(),
+            "maree_etirement_s2" => m.marees_propres[0] * ech.maree(),
+            "maree_compression_s2" => m.marees_propres[2] * ech.maree(),
+            "sous_horizon" => m.sous_horizon,
+            "rapidite_evasion" => m.rapidite_evasion,
+            "energie_evasion_j" => e_evasion,
+            "evasion_repere_fr" => rep_ev.nom_fr, "evasion_repere_en" => rep_ev.nom_en, "evasion_fois" => fois_ev,
+            "rapidite_depensee" => p.etat.rapidite,
+            "energie_depensee_j" => e_depense,
+            "depense_repere_fr" => rep_dep.nom_fr, "depense_repere_en" => rep_dep.nom_en, "depense_fois" => fois_dep,
+            "doppler_avant" => doppler(moins_pt_avant), "doppler_arriere" => doppler(moins_pt_arriere),
+            "c" => C,
+        }
+    }
+}

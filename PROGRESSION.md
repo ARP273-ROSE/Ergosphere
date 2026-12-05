@@ -1,0 +1,118 @@
+# Progression de Périastre
+
+**REPRENDRE ICI (05/12/2026)** : première journée. Dépôt **local seulement** (branche `main`), rien sur
+GitHub : créer le dépôt distant est une décision de l'utilisateur (privé d'abord, comme l'application sœur).
+
+## Où on en est
+
+- **Cœur Rust** (`crates/periastre-coeur`) : Kerr en Kerr-Schild, vaisseau avec poussée et repère de
+  Fermi-Walker, instruments (horloges, vitesses, marées, évasion), voyages à accélération constante,
+  énergies comparées, catalogue (9 astres, 7 destinations), couleur du corps noir, rayons lumineux.
+  **19 tests verts**, clippy sans avertissement, `cargo deny` et `cargo audit` sans alerte.
+- **Outil** `periastre` : `hote`, `astres`, `situation`, `voyage` (JSON).
+- **Scène de vol** (`jeu/`, Godot 4.6, rendu compatibilité) : nuanceur à un rayon par pixel, disque,
+  surface, ciel NASA décalé, fond cosmologique, instruments bilingues, régulateur de définition.
+- **Schémas en vol** (demande du 05/12 : « la physique doit s'afficher ») : cadran « vitesse totale :
+  toujours c » et diagramme d'espace-temps avec cônes de lumière qui basculent (`jeu/scripts/schemas.gd`) ;
+  **cours par phase** sur trois niveaux, FR/EN (`jeu/scripts/cours.gd`, touche N).
+- **Mode voyage** (`--croisiere=CLE --g=G`) : accélération, retournement automatique, temps compressé
+  (trajet ≈ 40 s réelles), arrivée près de l'astre s'il est au catalogue. Essayé : 3C 273 à 1 g
+  (γ = 5,5 millions), Sirius à 1000 g jusqu'à l'arrivée sur Sirius B.
+- **Ciel en deux couches** (remarque du 05/12, méthode Riazuelo) : étoiles ponctuelles du Bright Star
+  Catalogue (`outils/etoiles.py` → `jeu/ciel/etoiles.bin`), éclat amplifié sans étirement ; Voie lactée
+  diffuse NASA sans étoiles (`jeu/ciel/voie_lactee.jpg`, lissée). L'ancienne photo du ciel entier est retirée.
+- **Contrôle de l'image** : `outils/controle_rendu.sh` → ombre de 174 px pour 174,6 attendus.
+- **Contrôle indépendant** : `verif/verif.sage` (voyages à 12 chiffres, orbites de photons de Kerr).
+- **Lanceur PyQt6 et kit** : voir la section « Lanceur » plus bas.
+- Documents : `docs/AUDIT.md` (existant, PC ou supercalculateur), `docs/DECISIONS.md`,
+  `docs/PHYSIQUE.md` (exact / approché / contrôles), `docs/captures/`.
+
+## Vérifié, et comment
+
+| Quoi | Comment |
+|---|---|
+| Physique du cœur | `outils/cargo.sh test` : 19 contrôles contre des formules fermées (liste dans `docs/PHYSIQUE.md`) |
+| Équations du nuanceur | même formules que `rayon_lumiere.rs`, lui-même contrôlé contre la dérivation automatique ; ombre mesurée dans l'image |
+| Scènes | captures sans carte graphique (rendu logiciel) : Sgr A*, M87*, Cygnus X-1 (a = 0,998), étoile à neutrons, Soleil, vol à γ = 10, chute sous l'horizon |
+| Valeurs SI | Soleil à 2,2 millions de km : 27,05 m/s², 245 km/s, horloge à 1 − 10⁻⁶ |
+
+## PAS vérifié
+
+- **Aucune image vue sur une vraie carte graphique** : cadence, régulateur de définition et aspect à
+  l'écran restent à voir sur le PC. Mesure ici (rendu logiciel, 6 cœurs) : 14 images/s en 800 × 450.
+- **Pilotage au clavier** : jamais essayé à la main (seulement par arguments de départ).
+- Vue de l'intérieur de l'horizon : l'image n'a pas été comparée à une référence publiée
+  (Hamilton, Riazuelo). Le noir vers l'avant et le ciel rougi vers l'arrière sont plausibles, sans plus.
+- Windows et macOS : rien de construit ni d'essayé. Export Godot : pas commencé.
+- Astres à surface : rotation négligée (Schwarzschild). Disque : profil non relativiste.
+
+## Suite, dans l'ordre
+
+1. Essai sur le PC avec carte graphique ; régler les pas par rayon et la cible d'images par seconde.
+2. Manuel PDF LaTeX (format maison, FR + EN, captures réelles) : exigé par le standard, **pas commencé**.
+3. Dépôt GitHub privé + contrôle continu **Linux seul** (dépôt privé : Windows ×2, macOS ×10 en minutes).
+4. Export Godot et construction des trois systèmes (workflow du kit), publication 0.1.0 en brouillon.
+5. Schémas : diagramme de plongement (courbure de l'espace), vue de dessus de la trajectoire avec
+   horizon / orbite de photons / dernière orbite stable, entraînement de l'espace en Kerr ; genre
+   temps / lumière / espace à montrer par un événement que l'on vise sur le diagramme.
+   Voyage : marquer le point de retournement, afficher l'horizon de Rindler, étoiles ponctuelles pour
+   voir le ciel se comprimer plus longtemps. Cours : le relier aux pages des volumes de cours.
+5 bis. Pilotage : pilote automatique (tenir une orbite, sur-place), tracé de la trajectoire passée et
+   prévue (carte en coupe avec horizon, ISCO, orbite de photons), poussée dans les six directions.
+6. Physique : observateurs de moment cinétique nul pour Kerr ; profil de disque de Novikov-Thorne ;
+   étoiles ponctuelles du catalogue (flux en g² × amplification) ; rotation des étoiles à neutrons.
+7. Voyage au long cours : mode « croisière » (espace plat) entre deux astres, puis expansion de
+   l'univers (ΛCDM : horizon des événements cosmologique, galaxies inatteignables).
+8. Ondes gravitationnelles et fusion : rejouer GW150914 (catalogue public SXS ou modèle de
+   substitution), géométrie approchée et étiquetée ; voir `docs/AUDIT.md` § 2.
+9. Visualisation de l'espace-temps lui-même : cônes de lumière locaux, grille de l'espace entraîné
+   (Kerr), diagramme de plongement.
+
+## Commandes
+
+```sh
+chown -R 3000:3000 .                       # avant tout cargo (fichiers créés en root)
+outils/cargo.sh test                       # physique
+outils/cargo.sh clippy --workspace --all-targets
+outils/cargo.sh deny check && outils/cargo.sh audit
+outils/construire_jeu.sh                   # liaison Rust → jeu/bin
+outils/controle_rendu.sh                   # ombre mesurée dans l'image
+outils/captures.sh                         # refait docs/captures
+godot --path jeu -- --astre=cygnus_x1 --depart=orbite --r0=10 --disque=froid
+```
+
+`outils/local.env` (non versionné) donne à `cargo.sh` les chemins de l'hôte quand Docker est piloté
+depuis un conteneur. L'image Docker `cimes-rust` est partagée avec l'application sœur.
+
+## Pièges rencontrés
+
+- Rayons remontés vers l'horizon : l'impulsion diverge, un pas fixé en paramètre affine saute
+  par-dessus le trou et ressort de l'autre côté (points parasites dans l'ombre, pire en Kerr
+  extrême). Remède : pas mesuré en longueur parcourue, arrêt sur |p|² > 10⁶ et sur p_t ≥ 0.
+- Un disque à sa vraie température est bleu-blanc partout (régime de Rayleigh-Jeans) : l'asymétrie
+  Doppler n'y vaut que g, pas g⁴. D'où l'option « refroidi », étiquetée pédagogique.
+- Ciel et corps brillants ne peuvent pas partager une exposition (douze ordres de grandeur).
+- À grande vitesse, la bande de la Voie lactée devient un **anneau** devant soi : c'est exact
+  (l'aberration envoie un grand cercle sur un cercle), pas un défaut.
+- Calcul symbolique du Ricci sous SageMath : plus de dix minutes, abandonné ; fait en Rust.
+- Aux γ de plusieurs millions, E − e_t perd tous ses chiffres (l'orthonormalité du repère n'est tenue
+  qu'à ε·γ² près) : le Doppler avant sortait négatif. Forme sans soustraction dans la liaison.
+- Retournement d'un voyage : le décider sur la distance fait manquer l'arrivée de plusieurs pour cent
+  (la moitié du trajet se parcourt dans la dernière unité de rapidité) ; le décider sur le temps de bord.
+- `γ` proche de 1 : la vitesse tirée de γ n'a que 8 chiffres ; affichée nulle sous 10⁻⁷ c.
+
+## Lanceur
+
+Fenêtre PyQt6 au kit (`run.py`, `periastre_lanceur/`), trois onglets : Vol (astre, départ, rayon,
+rotation, qualité, niveau du cours), Voyage (calcul + bouton « Partir » qui lance `--croisiere`),
+Énergies. Tests : `python -m pytest -q tests` (environnement Python 3.12 + PyQt6) (97 verts, 1 sauté, une fois les
+fichiers suivis par git) ; `run.py --check` : OK.
+
+À reprendre :
+- **Publication impossible en l'état** : `kit.json` attend un artefact `periastre-binaires` qu'aucun
+  workflow ne produit (il faut l'équivalent du `binaires.yml` de Cimes) ; pas d'`export_presets.cfg`,
+  les noms `jeu_exporte/periastre_3d*` sont provisoires.
+- Jamais essayé : Windows, macOS, construction des paquets, mise à jour, envoi d'un rapport.
+- Manuel PDF absent (le menu Aide le dit). `source` des astres seulement en français.
+- Seuils du verdict de marée (0,01 / 1 / 10 g) : ordres de grandeur, à valider.
+- La scène Godot ne tourne pas en `--headless` : passer par Xvfb pour tout essai automatique.

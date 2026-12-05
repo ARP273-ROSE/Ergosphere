@@ -1,0 +1,126 @@
+{
+  "nom_technique": "periastre",
+  "nom_fichier": "Periastre",
+  "nom_affiche": "Périastre",
+  "depot_distribution": "ARP273-ROSE/Periastre",
+  "point_entree": "run.py",
+  "fichier_version": "VERSION",
+  "icone": "logo.ico",
+  "appid": "{{32A4F6DE-CF71-428F-95FD-A68BE554B2EF}",
+  "modules": [
+    "run.py",
+    "reporting.py",
+    "updater.py",
+    "signature_maj.py",
+    "interface_kit.py"
+  ],
+  "paquets": [
+    "periastre_lanceur"
+  ],
+  "assets": [
+    "VERSION",
+    "README.md",
+    "README.en.md",
+    "JOURNAL.md",
+    "LICENSE",
+    "logo.svg",
+    "logo.ico",
+    "logo.png",
+    "logo_16.png",
+    "logo_32.png",
+    "logo_64.png",
+    "logo_128.png",
+    "logo_256.png",
+    "logo_512.png",
+    "logo_1024.png"
+  ],
+  "requirements": "requirements.txt",
+  "pip": [],
+  "binaires": [],
+  "fichiers_proteges": [
+    "_rapports",
+    "reglages_rapports.json",
+    "_crash_natif.log",
+    "periastre-erreur.log",
+    "reglages.ini"
+  ],
+  "icone_png": "logo_256.png",
+  "icone_grande": "logo_512.png",
+  "nom_affiche_fr": "Périastre",
+  "nom_affiche_en": "Périastre",
+  "description_fr": "Simulateur de vol relativiste : étoiles, trous noirs et voyages à vitesse proche de celle de la lumière",
+  "description_en": "Relativistic flight simulator: stars, black holes and journeys close to the speed of light",
+  "categories_linux": "Education;Science;Astronomy;",
+  "icone_icns": "logo.icns",
+  "cle_publique_maj": "kHjUuLfq9BPw5+cmaBXwqFGMR4J9Jq5r0wBQLybZN0s=",
+  "verification_import": [
+    "periastre_lanceur",
+    "periastre_lanceur.coeur",
+    "periastre_lanceur.i18n",
+    "periastre_lanceur.style",
+    "periastre_lanceur.fenetre",
+    "interface_kit"
+  ],
+  "tests_ci": [
+    "tests",
+    "tests/test_signature_maj.py"
+  ],
+  "journal_technique": "JOURNAL.md",
+  "langue_principale": "fr",
+  "release_unique": true,
+  "rapports": {
+    "poste": "installation"
+  },
+  "archive_par_systeme": true,
+  "artefact_prealable": "periastre-binaires",
+  "artefact_dossier": "binaires",
+  "copies": [
+    {
+      "de": "binaires/linux-x86_64",
+      "vers": ".",
+      "motifs": [
+        "bin/periastre",
+        "jeu_exporte/*"
+      ],
+      "systemes": [
+        "linux-x86_64"
+      ],
+      "executable": true
+    },
+    {
+      "de": "binaires/linux-arm64",
+      "vers": ".",
+      "motifs": [
+        "bin/periastre",
+        "jeu_exporte/*"
+      ],
+      "systemes": [
+        "linux-arm64"
+      ],
+      "executable": true
+    },
+    {
+      "de": "binaires/windows",
+      "vers": ".",
+      "motifs": [
+        "bin/periastre.exe",
+        "jeu_exporte/*"
+      ],
+      "systemes": [
+        "windows"
+      ]
+    },
+    {
+      "de": "binaires/macos",
+      "vers": ".",
+      "motifs": [
+        "bin/periastre",
+        "jeu_exporte/*"
+      ],
+      "systemes": [
+        "macos"
+      ],
+      "executable": true
+    }
+  ]
+}
