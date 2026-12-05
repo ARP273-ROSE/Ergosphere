@@ -11,6 +11,7 @@ const TITRES := {
 	"ergosphere": ["Dans l'ergosphère", "Inside the ergosphere"],
 	"horizon": ["Sous l'horizon", "Below the horizon"],
 	"croisiere": ["Voyage à accélération constante", "Constant-acceleration trip"],
+	"lueurs": ["Les lumières invisibles du ciel", "The invisible lights of the sky"],
 }
 
 const LECONS := {
@@ -86,12 +87,21 @@ const LECONS := {
 		"Hyperbolic motion: γ = 1 + ad/c², τ = (c/a) acosh γ. At 1 g, c/a ≈ 0.97 year. Perfect photon rocket: m₀/m₁ = e^{aτ/c}.",
 		"Worldline: x = (c²/a)(cosh(aτ/c) − 1), t = (c/a) sinh(aτ/c): a hyperbola of the Minkowski diagram, asymptotic to the light cone. Behind you, at distance c²/a, a Rindler horizon.",
 	]],
+	"lueurs": [[
+		"À cette vitesse les étoiles ont quitté le visible : leur lumière est devenue rayons X ou gamma. Ce qui brille devant vous était invisible au départ : d'abord la lueur infrarouge des poussières de la Galaxie, puis le fond cosmologique (le reste du Big Bang), enfin les ondes radio. Suivez l'éclairement en lux : il finit par dépasser le plein soleil.",
+		"Décalage D = ν_reçue/ν_émise = 1/(γ(1 − β cos θ′)), jusqu'à e^η droit devant. Un corps noir de température T devient un corps noir à D·T : le fond à 2,7 K atteint 6 000 K pour D ≈ 2 200. Les poussières (20 K) s'allument dès D ≈ 100, la radio domine au-delà de D ≈ 10⁶.",
+		"Invariant de Lorentz : I_ν/ν³. L'intensité reçue vaut D³ I(ν/D), et l'angle solide se contracte en D⁻². Éclairement d'une surface tournée vers l'avant : E = ∫ L(D) cos θ′ dΩ′ = (2π/γβ) ∫ L(D) cos θ′ dD/D². Voile d'éblouissement de l'œil : 10·E/θ² (E en lux, θ en degrés).",
+	], [
+		"At this speed the stars have left the visible: their light is now X-rays or gamma rays. What shines ahead was invisible at departure: first the infrared glow of the Galaxy's dust, then the cosmic background (the afterglow of the Big Bang), finally radio waves. Watch the illuminance in lux: it ends up exceeding full sunlight.",
+		"Shift D = ν_received/ν_emitted = 1/(γ(1 − β cos θ′)), up to e^η straight ahead. A black body at temperature T becomes a black body at D·T: the 2.7 K background reaches 6,000 K for D ≈ 2,200. Dust (20 K) lights up from D ≈ 100, radio dominates beyond D ≈ 10⁶.",
+		"Lorentz invariant: I_ν/ν³. Received intensity is D³ I(ν/D), and solid angle contracts as D⁻². Illuminance of a forward-facing surface: E = ∫ L(D) cos θ′ dΩ′ = (2π/γβ) ∫ L(D) cos θ′ dD/D². Veiling glare of the eye: 10·E/θ² (E in lux, θ in degrees).",
+	]],
 }
 
 ## Phase de vol d'après les instruments.
 static func phase(m: Dictionary, par: Dictionary, croisiere: bool) -> String:
 	if croisiere:
-		return "croisiere"
+		return "lueurs" if m["energie"] > 50.0 else "croisiere"
 	if m["sous_horizon"]:
 		return "horizon"
 	var trou: bool = par["genre"] == "trou_noir"

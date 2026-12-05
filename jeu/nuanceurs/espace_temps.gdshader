@@ -21,7 +21,7 @@ uniform float disque_rin = 6.0;
 uniform float disque_rout = 26.0;
 uniform float disque_t = 1.0e7;
 uniform float phase_disque = 0.0;
-uniform sampler2D ciel : repeat_enable, filter_linear;
+uniform sampler2D ciel : repeat_enable, filter_linear_mipmap;
 uniform mat3 ciel_rot = mat3(1.0);
 // Étoiles ponctuelles (catalogue) rangées dans les cases d'un cube : (u, v sur la face, flux, température).
 uniform sampler2D etoiles : filter_nearest;
@@ -134,7 +134,10 @@ float temperature_de_couleur(vec3 c) {
 vec3 couleur_ciel(vec3 d, float g) {
 	vec3 e = ciel_rot * d;
 	vec2 uv = vec2(0.5 - atan(e.y, e.x) / 6.283185307, 0.5 - asin(clamp(e.z, -1.0, 1.0)) / 3.141592654);
-	vec3 c = pow(textureLod(ciel, uv, 0.0).rgb, vec3(2.2)) * expo_ciel;
+	// Près des pôles de la carte, un texel devient un mince fuseau : on lit un niveau plus grossier, d'autant
+	// plus que la latitude est haute (un texel de ce niveau redevient à peu près carré sur le ciel).
+	float niveau = clamp(-log2(max(sqrt(1.0 - e.z * e.z), 1.0e-3)), 0.0, 7.0);
+	vec3 c = pow(textureLod(ciel, uv, niveau).rgb, vec3(2.2)) * expo_ciel;
 	// Chaque point est traité comme un corps noir : décalé de g, il reste un corps noir de température g·T.
 	float t0 = temperature_de_couleur(c);
 	vec4 avant = corps_noir(t0);
