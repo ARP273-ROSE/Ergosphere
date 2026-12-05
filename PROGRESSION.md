@@ -155,3 +155,13 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - Manuel PDF absent (le menu Aide le dit). `source` des astres seulement en français.
 - Seuils du verdict de marée (0,01 / 1 / 10 g) : ordres de grandeur, à valider.
 - La scène Godot ne tourne pas en `--headless` : passer par Xvfb pour tout essai automatique.
+
+## Manuel et ciel en cube (05/12/2026)
+
+- **Manuel** : `docs/manuel-fr.pdf` (13 pages, format maison), sources dans `docs/src`, compilation par
+  `docs/src/compiler.sh fr`. Reprend le cours des trois niveaux phase par phase. **Reste : la version anglaise**
+  (`manuel-en.tex`, le script la compile dès qu'elle existe).
+- **Ciel en cube contrôlé sur le PC en 4K** : l'éventail du pôle a disparu. Restent, visibles seulement en
+  poussant le contraste ×4 à ×6 : une couture entre deux faces (bord gauche d'une vue de pôle) et de petits
+  blocs clairs de 10 à 40 px (compression de la texture ?). Pistes : importer le cube sans compression,
+  élargir la marge des faces. Cadence relevée : 104 images/s (112 à 117 avant le cube).
