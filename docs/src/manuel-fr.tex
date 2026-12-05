@@ -1,0 +1,452 @@
+\input{preambule}
+\usepackage[french]{babel}
+\usepackage[colorlinks=true,linkcolor=sky,urlcolor=sky]{hyperref}
+\hypersetup{pdftitle={Ergosphère — manuel d'utilisation},pdfauthor={},pdfcreator={Ergosphère}}
+\encadre{astuce}{sapinl}{sapin}{\faLightbulb}{Bon à savoir}
+\encadre{info}{skyl}{sky}{\faInfoCircle}{Pour comprendre}
+\encadre{attention}{alertl}{alert}{\faExclamationTriangle}{Attention}
+\fancyhead[L]{\sffamily\small\color{sky}\textbf{ERGOSPHÈRE — MANUEL}}
+\fancyhead[R]{\sffamily\small\color{summit}\leftmark}
+\input{version}
+\newcommand{\GM}{GM/c^2}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{0.8cm}
+\includegraphics[width=3.2cm]{../../logo_1024.png}\par
+\vspace{5mm}
+{\sffamily\Huge\bfseries\color{nuit} ERGOSPHÈRE\par}
+\vspace{3mm}
+{\sffamily\LARGE\color{ink} Simulateur de vol relativiste\par}
+\vspace{2mm}
+{\sffamily\large\color{summit} Manuel d'utilisation et cours \textbullet{} version \versionapp\par}
+\vspace{7mm}
+\setlength{\fboxsep}{0pt}\fcolorbox{summit!50}{white}{\includegraphics[width=0.9\textwidth]{vol_sgr_a.jpg}}\par
+\vspace{6mm}
+\begin{tcolorbox}[enhanced,width=0.9\linewidth,colback=ambrel,colframe=ambre,arc=4pt,boxrule=1.1pt,left=5mm,right=5mm,top=2.5mm,bottom=2.5mm]
+\sffamily\centering
+Piloter un vaisseau autour d'un trou noir ou vers une autre galaxie :\\
+ce qu'on voit par le hublot et ce qu'affichent les instruments sort\\
+\textbf{des équations de la relativité}, calculées en direct.
+\end{tcolorbox}
+\vfill
+{\footnotesize\color{summit}\sffamily Métrique de Kerr \textbullet{} géodésiques \textbullet{} temps propre \textbullet{} Doppler et aberration \textbullet{} marées \textbullet{} voyages accélérés\\[1mm]
+Windows \textbullet{} macOS \textbullet{} Linux\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Ce que fait le programme}
+
+Ergosphère met le pilote dans un vaisseau, près d'une étoile, d'une étoile à neutrons ou d'un
+trou noir, ou en route vers une étoile ou une galaxie lointaine. Deux choses sont calculées en
+permanence :
+
+\begin{itemize}
+\item \textbf{l'image} : chaque point de l'écran est un rayon de lumière suivi à travers
+l'espace-temps courbe. On voit donc les mirages gravitationnels, l'ombre du trou noir, le disque
+de gaz déformé, le ciel qui se resserre et bleuit vers l'avant quand on va vite ;
+\item \textbf{les instruments} : horloge de bord et horloge lointaine, vitesses, poussée
+nécessaire pour rester sur place, forces de marée, énergie dépensée, comparée à des repères
+connus (consommation mondiale, Soleil).
+\end{itemize}
+
+Pendant le vol, un panneau affiche des \textbf{schémas} tenus à jour et un \textbf{cours} en trois
+niveaux qui explique ce qui se passe à l'endroit où l'on se trouve. Ce manuel reprend ce cours en
+entier (section~\ref{sec:cours}).
+
+\begin{info}[La règle du programme]
+La physique passe avant le spectacle. Chaque grandeur est soit \textbf{exacte} (aux erreurs de
+calcul près, contrôlées par des tests), soit \textbf{approchée et annoncée comme telle}. La
+section~\ref{sec:limites} dit laquelle est laquelle.
+\end{info}
+
+% =====================================================================
+\section{Démarrer}
+
+\subsection{Le lanceur}
+
+Le programme s'ouvre sur une fenêtre de réglages à trois onglets.
+
+\capture[0.82]{lanceur_0.png}{Onglet \menu{Vol} : choisir l'astre, la situation de départ, puis \menu{Lancer}.}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Onglet} & \textbf{À quoi il sert} \\
+\midrule
+\menu{Vol} & Choisir l'astre, la distance et la situation de départ (en orbite, immobile, en chute
+libre), la rotation du trou noir, la masse du vaisseau, la qualité de l'image et le niveau du
+cours, puis ouvrir la scène en trois dimensions. \\
+\menu{Voyage} & Calculer un trajet à accélération constante vers une destination de la liste ou
+une distance libre : durée à bord, durée pour ceux restés au départ, carburant. Le bouton
+\menu{Partir} fait le voyage dans la scène. \\
+\menu{Situation} & Sans voler : ce qu'on subit, immobile, à une distance donnée d'un astre
+(rythme des horloges, poussée pour tenir, marées). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capture[0.82]{lanceur_1.png}{Onglet \menu{Voyage} : Proxima du Centaure à 1~g, 3,54 ans à bord, 5,87 ans au départ.}
+
+Le menu \menu{Langue} bascule entre français et anglais. Le menu \menu{Aide} ouvre ce manuel,
+recherche une mise à jour et permet de signaler un problème.
+
+\subsection{Les astres proposés}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}p{2.6cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Astre} & \textbf{Masse (Soleil = 1)} & \textbf{Remarque} \\
+\midrule
+Terre, Soleil & $3\cdot10^{-6}$ ; 1 & espace-temps presque plat : pour comparer \\
+Sirius B (naine blanche) & 1,02 & une masse solaire dans la taille de la Terre \\
+PSR J0740+6620 (étoile à neutrons) & 2,08 & surface à quelques rayons de l'horizon qu'elle aurait \\
+Cygnus X-1 (trou noir stellaire) & 21,2 & rotation presque maximale ; marées mortelles \\
+Sagittarius A* (centre de la Galaxie) & $4{,}3\cdot10^{6}$ & rotation non mesurée, réglable \\
+M87* & $6{,}5\cdot10^{9}$ & le trou noir photographié en 2019 \\
+3C 273, TON 618 (quasars) & $2{,}6\cdot10^{8}$ ; $4\cdot10^{10}$ & rotations inconnues, valeurs d'illustration \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{astuce}[L'unité de longueur]
+Près d'un astre, les distances s'expriment en $\GM$ : la moitié du rayon de l'horizon d'un trou
+noir sans rotation de même masse. Pour le Soleil, $\GM$ vaut 1,48~km ; pour Sagittarius A*,
+6,3 millions de kilomètres. Avec cette unité, l'horizon est toujours à 2, la dernière orbite
+stable à 6 (sans rotation), quel que soit l'astre.
+\end{astuce}
+
+% =====================================================================
+\section{En vol}
+
+\subsection{L'écran}
+
+\capture{vol_cygnus.jpg}{Autour de Cygnus X-1 en rotation rapide. À gauche les instruments, à droite les schémas et le cours, en bas le rappel des touches.}
+
+\subsection{Les commandes}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Touche} & \textbf{Effet} \\
+\midrule
+\touche{$\leftarrow$} \touche{$\rightarrow$} \touche{$\uparrow$} \touche{$\downarrow$} & orienter le vaisseau (lacet et tangage) \\
+\touche{A} \touche{E} & roulis \\
+\touche{Espace} / \touche{X} & pousser vers l'avant / freiner \\
+\touche{Page haut} \touche{Page bas} & multiplier ou diviser la poussée par dix \\
+\touche{,} \touche{.} & ralentir ou accélérer l'écoulement du temps \\
+\touche{V} & regarder vers l'arrière \\
+\touche{T} & disque de gaz à sa température estimée, ou refroidi pour en voir la forme \\
+\touche{G} & schémas : espace-temps, puis vue de dessus, puis masqués \\
+\touche{N} & niveau du cours (1, 2 ou 3) \\
+\touche{H} & afficher ou masquer les instruments \\
+\touche{R} / \touche{Échap} & recommencer / quitter \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{info}[Le vaisseau ne tourne pas tout seul]
+Sans commande, le vaisseau garde la direction de ses gyroscopes. En orbite, l'astre sort donc
+peu à peu du champ : ce n'est pas un défaut, il faut tourner le vaisseau pour le retrouver.
+\end{info}
+
+\subsection{Lire les instruments}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Bloc} & \textbf{Ce qu'il dit} \\
+\midrule
+\textbf{Position} & distance au centre, en $\GM$ et en kilomètres ; rayon de l'horizon ou de la surface \\
+\textbf{Horloges} & \emph{à bord} : votre temps. \emph{Au loin (calculée)} : le temps d'un observateur
+très éloigné, et le rapport entre les deux. \emph{Au loin (vue au télescope)} : ce que vous liriez
+réellement en regardant cette horloge, lumière en retard comprise \\
+\textbf{Vitesses locales} & votre vitesse mesurée par quelqu'un d'immobile sur place, et par
+quelqu'un en chute libre ; la vitesse de libération \\
+\textbf{Forces} & la poussée en cours ; celle qu'il faudrait pour rester sur place ; la marée
+entre la tête et les pieds, avec son effet (imperceptible, pénible, mortelle) \\
+\textbf{Énergies} & si le vaisseau est lié à l'astre ou libre ; ce qu'il faut dépenser pour
+s'échapper ; ce qui a été dépensé, et le carburant brûlé par une fusée à photons parfaite \\
+\textbf{Lumière des étoiles} & de combien la lumière est décalée devant et derrière ; la
+température apparente du fond cosmologique ; en voyage, l'éclairement en lux \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Les schémas}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Schéma} & \textbf{Ce qu'il montre} \\
+\midrule
+\textbf{Vitesse totale} & un quart de cercle : votre vitesse dans l'espace-temps vaut toujours
+$c$ ; ce que vous prenez dans l'espace, vous le perdez dans le temps \\
+\textbf{Espace-temps} & votre ligne d'univers et les cônes de lumière, qui basculent vers l'astre
+et se referment à l'horizon \\
+\textbf{Vue de dessus} & la trajectoire, l'horizon, l'ergosphère, l'orbite de la lumière et la
+dernière orbite stable \\
+\textbf{Courbure de l'espace} & l'entonnoir de Flamm (trou noir sans rotation) : les distances
+radiales s'allongent près de l'astre \\
+\textbf{Entraînement de l'espace} & pour un trou noir en rotation : à quelle vitesse l'espace
+lui-même tourne, selon la distance \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capture{vol_chute.jpg}{Chute dans Sagittarius A*, sous l'horizon : le cône de lumière du vaisseau est tout entier tourné vers le centre.}
+
+% =====================================================================
+\section{Le cours, phase par phase}\label{sec:cours}
+
+Le cours affiché en vol change avec la situation. Trois niveaux, repérés par un chiffre :
+\textcolor{sapin}{\sffamily\bfseries 1} l'idée, en mots simples ;
+\textcolor{sky}{\sffamily\bfseries 2} les formules, niveau classes préparatoires ;
+\textcolor{violet}{\sffamily\bfseries 3} la formulation complète, niveau master.
+
+\begin{niveaux}{Loin de l'astre : la chute libre}
+\nivun Loin de l'astre, l'espace-temps est presque plat. Moteurs coupés, vous êtes en chute libre :
+vous ne sentez rien, et votre trajectoire est la « ligne droite » de l'espace-temps, une géodésique.
+\nivdeux Votre horloge mesure le temps propre $\tau$, la longueur de votre ligne d'univers :
+$d\tau^2 = -ds^2/c^2$. Entre deux événements, la chute libre est le chemin de temps propre
+\textbf{maximal}.
+\nivtrois Géodésiques : $\dfrac{d^2x^\mu}{d\tau^2} + \Gamma^\mu_{\alpha\beta}\,u^\alpha u^\beta = 0$, avec
+$g_{\mu\nu}u^\mu u^\nu = -c^2$. La poussée ajoute une quadri-accélération $a^\mu$ orthogonale à $u^\mu$.
+\end{niveaux}
+
+\begin{niveaux}{Immobile : avancer dans le temps}
+\nivun Immobile dans l'espace, vous avancez quand même : dans le temps. Votre « vitesse dans
+l'espace-temps » vaut toujours $c$ ; ici elle est tout entière dirigée vers le futur (voir le
+cadran). Mais près d'un astre, rester immobile exige de pousser sans cesse.
+\nivdeux Pour un observateur local : $\left(\dfrac{d\tau}{dt}\right)^2 + \left(\dfrac{v}{c}\right)^2 = 1$.
+Plus on va vite dans l'espace, moins on avance dans son temps propre par seconde de l'observateur.
+\nivtrois $u^\mu = dx^\mu/d\tau$. Observateur statique : $u = (1/\sqrt{-g_{tt}},0,0,0)$ ; son accélération
+propre $\dfrac{GM}{r^2\sqrt{1-2GM/rc^2}}$ devient infinie à l'horizon.
+\end{niveaux}
+
+\begin{niveaux}{À grande vitesse : Doppler et aberration}
+\nivun À grande vitesse, le ciel se resserre vers l'avant (aberration) et bleuit (effet Doppler) ;
+derrière, il rougit et s'éteint. Votre horloge bat moins vite que celles restées au repos.
+\nivdeux $\gamma = 1/\sqrt{1-v^2/c^2}$. Doppler droit devant : $\nu' = \nu\,\gamma\,(1+v/c)$.
+Aberration : $\cos\theta' = \dfrac{\cos\theta+\beta}{1+\beta\cos\theta}$.
+\nivtrois L'intervalle $ds^2 = -c^2dt^2 + dx^2$ est le même pour tous. Genre temps ($ds^2<0$) :
+l'intérieur du cône de lumière, où vit votre ligne d'univers. Genre lumière ($ds^2=0$) : le bord du
+cône. Genre espace ($ds^2>0$) : l'extérieur, qu'aucun signal ne peut relier.
+\end{niveaux}
+
+\begin{niveaux}{Près de l'astre : le temps ralentit, les cônes penchent}
+\nivun Près de l'astre, le temps s'écoule moins vite que loin : comparez les deux horloges. Sur le
+schéma, les cônes de lumière penchent vers l'astre : l'avenir de toute chose s'incline vers lui.
+\nivdeux Observateur immobile : $d\tau = dt\,\sqrt{1-2GM/rc^2}$. Marée : étirement radial
+$2GM/r^3$ par mètre, compression transverse $GM/r^3$.
+\nivtrois Forme de Kerr-Schild : $g = \eta + f\,l\otimes l$, avec $l$ de genre lumière et entrant.
+Sur le schéma les rayons entrants sont à 45° ; les sortants suivent
+$dr/dt = \Delta/(r^2+2Mr+a^2)$, nul à l'horizon.
+\end{niveaux}
+
+\begin{niveaux}{Sous la dernière orbite stable}
+\nivun Ici aucune orbite circulaire ne tient : la moindre perturbation fait plonger. Plus bas,
+seule la lumière peut encore tourner en rond, sur l'orbite de photons.
+\nivdeux Sans rotation : dernière orbite stable à $6\,\GM$, orbite de photons à $3\,\GM$, horizon à
+$2\,\GM$. Avec rotation, les orbites qui tournent dans le sens du trou se rapprochent de l'horizon.
+\nivtrois Potentiel effectif $V^2 = (1-2M/r)(1+L^2/r^2)$ : son minimum disparaît pour $L^2<12M^2$.
+En Kerr : rayons de Bardeen, Press et Teukolsky (1972).
+\end{niveaux}
+
+\begin{niveaux}{Dans l'ergosphère}
+\nivun L'espace lui-même est entraîné par la rotation du trou noir. Rester immobile par rapport
+aux étoiles est impossible, quelle que soit la poussée ; mais on peut encore ressortir.
+\nivdeux La limite statique est la surface où $g_{tt}=0$. Entre elle et l'horizon, tout tourne
+avec le trou. On peut y prélever de l'énergie de rotation (processus de Penrose).
+\nivtrois Le vecteur de Killing $\partial_t$ y est de genre espace : l'énergie
+$E = -p\cdot\partial_t$ peut être négative. Horizon en $r_+ = M + \sqrt{M^2-a^2}$ ; vitesse
+d'entraînement $\omega = 2Mar/\big((r^2+a^2)^2 - a^2\Delta\sin^2\theta\big)$.
+\end{niveaux}
+
+\begin{niveaux}{Sous l'horizon}
+\nivun Vous avez franchi l'horizon sans rien sentir de particulier. Mais votre cône de lumière est
+entièrement tourné vers le centre. Ressortir demanderait de dépasser la lumière. Le centre n'est
+plus un lieu devant vous : c'est votre futur.
+\nivdeux Sous l'horizon, $r$ décroît aussi sûrement que le temps passe. Sans rotation, il reste au
+plus $\pi GM/c^3$ de temps propre, obtenu en ne poussant \textbf{pas} : toute poussée le raccourcit.
+\nivtrois En coordonnées de Schwarzschild, $r$ devient de genre temps ($g_{rr}<0$). La singularité
+$r=0$ est une surface de genre espace : un instant, pas un endroit.
+\end{niveaux}
+
+\capture{vol_neutrons.jpg}{Au-dessus d'une étoile à neutrons : sa surface entière, face cachée comprise, est visible par mirage gravitationnel.}
+
+% =====================================================================
+\section{Les voyages à accélération constante}
+
+\subsection{Le principe}
+
+Le vaisseau accélère sans cesse jusqu'à mi-chemin, puis freine de même pour s'arrêter à
+l'arrivée. À bord, on ressent un poids constant. Vue du départ, la vitesse approche celle de la
+lumière sans l'atteindre ; à bord, le temps passe bien moins vite.
+
+\begin{niveaux}{Voyage à accélération constante}
+\nivun À bord, le temps ralentit tant que les galaxies sont à portée d'une vie humaine… mais pas à
+portée d'énergie : regardez la dépense.
+\nivdeux Mouvement hyperbolique : $\gamma = 1 + ad/c^2$, $\tau = (c/a)\,\mathrm{acosh}\,\gamma$ sur
+chaque moitié. À 1~g, $c/a\approx 0{,}97$ an. Fusée à photons parfaite :
+$m_0/m_1 = e^{a\tau/c}$.
+\nivtrois Ligne d'univers : $x = \dfrac{c^2}{a}\big(\cosh\dfrac{a\tau}{c}-1\big)$,
+$t = \dfrac{c}{a}\sinh\dfrac{a\tau}{c}$ : une hyperbole du diagramme de Minkowski, asymptote au cône
+de lumière. Derrière vous, à la distance $c^2/a$, un horizon de Rindler.
+\end{niveaux}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Destination, à 1~g avec arrêt} & \textbf{Distance (al)} & \textbf{À bord} & \textbf{Au départ} \\
+\midrule
+Proxima du Centaure & 4,25 & 3,54 ans & 5,87 ans \\
+Sirius & 8,6 & 4,61 ans & 10,4 ans \\
+Cygnus X-1 & 7\,200 & 17,3 ans & 7\,202 ans \\
+Centre de la Galaxie & 26\,996 & 19,8 ans & 26\,998 ans \\
+Galaxie d'Andromède & $2{,}5\cdot10^{6}$ & 28,6 ans & $2{,}5\cdot10^{6}$ ans \\
+Galaxie M87 & $5{,}5\cdot10^{7}$ & 34,6 ans & $5{,}5\cdot10^{7}$ ans \\
+Quasar 3C 273 & $2{,}4\cdot10^{9}$ & 41,9 ans & $2{,}4\cdot10^{9}$ ans \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{attention}[Deux réserves]
+Pour 3C 273, l'expansion de l'univers n'est pas prise en compte : le calcul, fait en espace plat,
+sous-estime le trajet. Et le prix est hors de portée : pour Proxima seulement, une fusée parfaite
+part avec 38,7 tonnes par tonne à l'arrivée.
+\end{attention}
+
+\capture{voyage_sirius.jpg}{En route vers Sirius à 1~g : le ciel se resserre vers l'avant et bleuit.}
+
+\subsection{Les lumières invisibles du ciel}
+
+Aux vitesses extrêmes, les étoiles quittent le visible : leur lumière devient rayons X ou gamma.
+Ce qui brille alors droit devant était invisible au départ.
+
+\begin{niveaux}{Les lumières invisibles du ciel}
+\nivun D'abord la lueur infrarouge des poussières de la Galaxie, puis le fond cosmologique (le
+reste du Big Bang), enfin les ondes radio. L'éclairement, en lux, finit par dépasser le plein soleil.
+\nivdeux Décalage $D = \nu_{\text{reçue}}/\nu_{\text{émise}} = \dfrac{1}{\gamma(1-\beta\cos\theta')}$,
+jusqu'à $e^{\eta}$ droit devant. Un corps noir de température $T$ devient un corps noir à $D\,T$ :
+le fond à 2,7~K atteint 6\,000~K pour $D\approx 2\,200$. Les poussières (20~K) s'allument dès
+$D\approx100$, la radio domine au-delà de $D\approx10^6$.
+\nivtrois Invariant de Lorentz : $I_\nu/\nu^3$. L'intensité reçue vaut $D^3 I(\nu/D)$, et l'angle
+solide se contracte en $D^{-2}$. Éclairement d'une surface tournée vers l'avant :
+$E = \displaystyle\int L(D)\cos\theta'\,d\Omega' = \frac{2\pi}{\gamma\beta}\int L(D)\cos\theta'\,\frac{dD}{D^2}$.
+Voile d'éblouissement de l'œil : $10\,E/\theta^2$ ($E$ en lux, $\theta$ en degrés).
+\end{niveaux}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}Xrrl@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Source} & \textbf{Maximum} & \textbf{Vers $\gamma$} & \textbf{Comparable à} \\
+\midrule
+Poussières de la Galaxie & 50 lux & 300 & un salon éclairé \\
+Fond cosmologique & 11\,000 lux & 7\,000 & un jour couvert \\
+Rayonnement radio & $2\cdot10^{6}$ lux & $4\cdot10^{8}$ & vingt fois le plein soleil \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capture{voyage_lueurs.jpg}{Vers le centre de la Galaxie à 1,61 million de g : la tache du fond cosmologique et son halo d'éblouissement.}
+
+\begin{info}[Un voyage de référence]
+Rejoindre le centre de la Galaxie (26\,700 années-lumière) à 1,61 million de g prend 15,5 minutes
+à bord et 26\,700 ans au départ ; le facteur de Lorentz atteint $2{,}2\cdot10^{10}$ et une fusée à
+photons parfaite brûlerait $2\cdot10^{21}$ fois la masse du vaisseau. Ces valeurs, recalculées
+avec SageMath, servent de test au programme.
+\end{info}
+
+% =====================================================================
+\section{Ce qui est exact, ce qui est approché}\label{sec:limites}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Exact (contrôlé par des tests)} & \textbf{Comment} \\
+\midrule
+Trajectoire du vaisseau, horloges & géodésiques de Kerr avec poussée, double précision ; énergie
+et moment cinétique conservés à $10^{-10}$ près \\
+Trajet de la lumière, ombre du trou noir & un rayon par point de l'écran ; diamètre de l'ombre
+vérifié au pixel ($\sqrt{27}\,\GM$ sans rotation) \\
+Doppler, aberration, marées & formules fermées, recoupées par deux méthodes \\
+Voyages accélérés & formules fermées du mouvement hyperbolique, justes à toute vitesse \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}X@{}}
+\toprule
+\rowcolor{alertl}\textbf{Approché, et annoncé} & \textbf{En quoi} \\
+\midrule
+Disque de gaz & mince, profil de température classique ; ni turbulence ni épaisseur \\
+Étoiles à surface & rotation négligée ; température de surface estimée \\
+Ciel & celui du voisinage du Soleil, placé à l'infini : il ne change pas à l'arrivée \\
+Poussières et radio & modèles moyens (disque exponentiel, spectre des pôles), pas des cartes
+mesurées ; le plan de la Galaxie en radio est sous-estimé \\
+Éclairement en lux & sans les étoiles ; valeur 1 de l'image de la Voie lactée fixée par
+convention à $2{,}5\cdot10^{-3}$~cd/m$^2$ \\
+Univers lointain & expansion ignorée \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section{En cas de difficulté}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Ce qu'on constate} & \textbf{Que faire} \\
+\midrule
+L'image saccade & baisser la \menu{Qualité de l'image} dans le lanceur ; le programme réduit
+aussi de lui-même la définition pour tenir la cadence \\
+L'astre a disparu de l'écran & le vaisseau garde son orientation : tourner avec les flèches, ou
+\touche{R} pour recommencer \\
+Tout est noir en voyage & normal aux très grandes vitesses : la lumière est concentrée en un
+point droit devant ; regarder la ligne « éclairement » \\
+Le temps passe trop vite ou trop lentement & touches \touche{,} et \touche{.} \\
+La scène ne s'ouvre pas & menu \menu{Aide}, \menu{Signaler un problème} : le rapport joint les
+informations utiles \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Sources et crédits}
+
+Métrique de Kerr sous forme de Kerr-Schild ; rayons des orbites : Bardeen, Press et Teukolsky
+(1972). Masses et distances : GRAVITY (2018, 2022), Event Horizon Telescope (2019), Miller-Jones
+\textit{et al.} (2021), Gaia DR3. Ciel : Voie lactée du Scientific Visualization Studio de la NASA
+(domaine public) ; étoiles du Bright Star Catalogue, 5\ieme{} édition (Hoffleit et Warren, 1991) ;
+méthode de rendu d'après A.~Riazuelo (arXiv:1511.06025). Poussières : Planck 2013, résultats XI.
+Radio : Cane (1979). Fond cosmologique : Fixsen (2009). Éblouissement : formule de
+Stiles-Holladay reprise par la CIE.
+
+Le programme est libre, sous licence MIT. Le détail des contrôles figure dans deux fichiers du dépôt :
+\fichier{docs/PHYSIQUE.md} et \fichier{docs/AUDIT.md}.
+
+\end{document}
