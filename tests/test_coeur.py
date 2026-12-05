@@ -214,6 +214,19 @@ def test_commande_du_voyage(monkeypatch):
     assert coeur.commande_croisiere("proxima") is None
 
 
+def test_commande_de_la_lentille(monkeypatch):
+    """La scène « lentille » : une figure de la liste, la langue, le niveau du cours."""
+    monkeypatch.setattr(coeur, "trouver_jeu", lambda: ["/chemin/jeu"])
+    assert coeur.commande_lentille("anneau", langue="en", niveau=3) == [
+        "/chemin/jeu", "--", "--lentille=anneau", "--langue=en", "--niveau=3"]
+    assert coeur.commande_lentille() == ["/chemin/jeu", "--", "--lentille=croix", "--langue=fr"]
+    for arguments, options in ((("--aide",), {}), (("croix",), {"langue": "de"}), (("croix",), {"niveau": 5})):
+        with pytest.raises(ValueError):
+            coeur.commande_lentille(*arguments, **options)
+    monkeypatch.setattr(coeur, "trouver_jeu", lambda: None)
+    assert coeur.commande_lentille() is None
+
+
 def test_destinations_du_voyage_connues_de_la_scene():
     """Les clés passées à --croisiere sont celles du catalogue du cœur, que la scène relit."""
     for d in coeur.catalogue()["destinations"]:

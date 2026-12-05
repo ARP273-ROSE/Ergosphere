@@ -109,3 +109,17 @@ voile d'éblouissement de luminance 10·E/θ² (E en lux, θ en degrés ; Stiles
 **Limites.** Pas de carte mesurée des poussières ni du ciel radio ; pas de raies du gaz ; l'éclairement
 ne compte pas les étoiles ; le reste du modèle de l'œil (pupille, adaptation lente, images rémanentes)
 n'est pas fait ; le ciel reste celui du voisinage du Soleil pendant tout le trajet.
+
+## Lentille gravitationnelle (scène à part)
+
+Lentille mince en champ faible : chaque point θ de l'écran est relié au point β du plan de la source par
+β = θ − α(θ), et la brillance de surface est conservée, I(θ) = I_source(β). Angles en rayons d'Einstein.
+
+- **Lentille** : ellipsoïde isotherme singulier de rapport d'axes q (Kormann, Schneider et Bartelmann 1994),
+  α = (√q/√(1−q²)) · (atan(√(1−q²)·x/ψ), atanh(√(1−q²)·y/ψ)), ψ = √(q²x² + y²). Contrôle numérique :
+  div α = 2κ avec κ = √q/(2ψ) à 10⁻¹⁰ près, rotationnel nul.
+- **Courbe critique** : κ = 1/2, soit l'ellipse q²x² + y² = q ; son image est la caustique (astroïde). La coupure
+  est l'image de θ → 0. Nombre d'images : 1 dehors, 2 dans la coupure, 4 dans la caustique.
+- **Approché** : profil de masse idéalisé (ni cœur, ni cisaillement extérieur réglable, ni microlentilles) ;
+  quasar, galaxie hôte et champ de galaxies sont dessinés, pas des données. Référence réelle citée :
+  Q2237+0305 (Huchra et al. 1985), z = 0,039 et 1,695, images dans 1,8″.

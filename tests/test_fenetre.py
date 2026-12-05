@@ -1,4 +1,4 @@
-"""La fenêtre du lanceur, hors écran : les trois onglets, les bornes du départ, le lancement
+"""La fenêtre du lanceur, hors écran : les quatre onglets, les bornes du départ, le lancement
 de la scène, les phrases de résultat, les deux langues."""
 import subprocess
 import sys
@@ -72,7 +72,7 @@ def test_style_fige(app):
 def test_ouverture(app, prete, tmp_path):
     w = prete
     assert w.windowTitle() == "Ergosphère"
-    assert [w.onglets.tabText(i) for i in range(w.onglets.count())] == ["Vol", "Voyage", "Situation"]
+    assert [w.onglets.tabText(i) for i in range(w.onglets.count())] == ["Vol", "Voyage", "Situation", "Lentille"]
     assert w.liste.count() == len(w.astres) == 9
     assert w.astre_choisi()["genre"] == "trou_noir"              # premier choix : un trou noir
     assert w.btn_lancer.isEnabled() and w.btn_lancer.text() == "Lancer"

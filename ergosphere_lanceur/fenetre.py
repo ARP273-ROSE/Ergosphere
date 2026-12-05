@@ -278,7 +278,7 @@ class Fenetre(QtWidgets.QMainWindow):
 
         self.onglets = QtWidgets.QTabWidget()
         self.onglets.setDocumentMode(True)
-        for page in (self._page_vol(), self._page_voyage(), self._page_situation()):
+        for page in (self._page_vol(), self._page_voyage(), self._page_situation(), self._page_lentille()):
             self.onglets.addTab(page, "")
         racine.addWidget(self.onglets, 1)
         self.statusBar().setSizeGripEnabled(False)
@@ -435,6 +435,31 @@ class Fenetre(QtWidgets.QMainWindow):
         page, self.texte_situation = self._page_calcul("situation.reglages", "situation.resultat", formulaire)
         return page
 
+    def _page_lentille(self) -> QtWidgets.QWidget:
+        formulaire = self._formulaire()
+        self.figure = QtWidgets.QComboBox()
+        for figure in coeur.FIGURES_LENTILLE:
+            self.figure.addItem("", figure)
+        formulaire.addRow(self._etiquette("lentille.figure"), self.figure)
+        self.btn_observer = QtWidgets.QPushButton()
+        self.btn_observer.setObjectName("principal")
+        self.btn_observer.clicked.connect(self.observer)
+        page, self.texte_lentille = self._page_calcul("lentille.reglages", "lentille.resultat", formulaire,
+                                                      pied=[self.btn_observer])
+        return page
+
+    def observer(self):
+        """Ouvre la scène « lentille gravitationnelle » sur la figure choisie."""
+        if self._jeu is not None:
+            return
+        try:
+            commande = coeur.commande_lentille(self.figure.currentData(), langue=langue(),
+                                               niveau=self.niveau.currentData())
+        except ValueError:
+            QtWidgets.QMessageBox.warning(self, "Ergosphère", tr("erreur.reglage"))
+            return
+        self._demarrer_jeu(commande, tr("etat.lentille_lancee"))
+
     def _construire_menus(self):
         barre = self.menuBar()
         barre.clear()
@@ -483,8 +508,12 @@ class Fenetre(QtWidgets.QMainWindow):
     def _traduire(self):
         for etiquette, cle, majuscules in self._etiquettes:
             etiquette.setText(tr(cle).upper() if majuscules else tr(cle))
-        for i, cle in enumerate(("onglet.vol", "onglet.voyage", "onglet.situation")):
+        for i, cle in enumerate(("onglet.vol", "onglet.voyage", "onglet.situation", "onglet.lentille")):
             self.onglets.setTabText(i, tr(cle))
+        for i, figure in enumerate(coeur.FIGURES_LENTILLE):
+            self.figure.setItemText(i, tr(f"lentille.figure.{figure}"))
+        self.btn_observer.setText(tr("bouton.observer"))
+        self.texte_lentille.setText(tr("lentille.texte"))
         # Virgule décimale en français, point en anglais, quelle que soit la langue du système.
         locale = QtCore.QLocale(QtCore.QLocale.Language.French if langue() == "fr" else QtCore.QLocale.Language.English)
         locale.setNumberOptions(QtCore.QLocale.NumberOption.OmitGroupSeparator)

@@ -60,6 +60,15 @@ func _ready() -> void:
 			_args[morceaux[0]] = morceaux[1] if morceaux.size() > 1 else ""
 	var langue: String = _args.get("langue", OS.get_locale_language())
 	Textes.langue = 0 if langue == "fr" else 1
+	if _args.has("lentille"):
+		# Scène à part : lentille mince, sans vaisseau ni instruments de vol.
+		var scene := Lentille.new()
+		scene.args = _args
+		get_parent().add_child.call_deferred(scene)
+		set_process(false)
+		set_process_unhandled_key_input(false)
+		queue_free()
+		return
 	_masse_kg = float(_args.get("masse", "1000")) * 1000.0
 	_disque_froid = _args.get("disque", "") == "froid"
 	_arriere = _args.has("arriere")
@@ -533,6 +542,8 @@ func _afficher_cours(m: Dictionary) -> void:
 	var cle := Cours.phase(m, _par, not _voyage.is_empty())
 	_lecon.text = "[color=#8ab4ff][b]%s — %s[/b][/color]  [color=#8a93a3]%s[/color]\n%s" % [Textes.t("cours"),
 		Cours.titre(cle, Textes.langue), Textes.t("niveau") % (_niveau + 1), Cours.texte(cle, _niveau, Textes.langue)]
+	if _voyage.is_empty() and _par["genre"] != "etoile" and float(m["r"]) < 60.0:
+		_lecon.text += "\n[color=#b9c2d0]%s[/color]" % Textes.t("image_disque" if _par["disque"] else "image_sans_disque")
 
 
 ## Fin du voyage : bilan des deux horloges, puis mise en place près de l'astre d'arrivée s'il est au catalogue.

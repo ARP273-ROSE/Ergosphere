@@ -70,9 +70,9 @@ section~\ref{sec:limites} dit laquelle est laquelle.
 
 \subsection{Le lanceur}
 
-Le programme s'ouvre sur une fenêtre de réglages à trois onglets.
+Le programme s'ouvre sur une fenêtre de réglages à quatre onglets.
 
-\capture[0.82]{lanceur_0.png}{Onglet \menu{Vol} : choisir l'astre, la situation de départ, puis \menu{Lancer}.}
+\capture[0.78]{lanceur_0.png}{Onglet \menu{Vol} : choisir l'astre, la situation de départ, puis \menu{Lancer}.}
 
 \begin{center}
 \small
@@ -89,11 +89,13 @@ une distance libre : durée à bord, durée pour ceux restés au départ, carbur
 \menu{Partir} fait le voyage dans la scène. \\
 \menu{Situation} & Sans voler : ce qu'on subit, immobile, à une distance donnée d'un astre
 (rythme des horloges, poussée pour tenir, marées). \\
+\menu{Lentille} & Ouvrir la scène de la lentille gravitationnelle : anneau, croix d'Einstein, arcs
+(section~\ref{sec:lentille}). \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\capture[0.82]{lanceur_1.png}{Onglet \menu{Voyage} : Proxima du Centaure à 1~g, 3,54 ans à bord, 5,87 ans au départ.}
+\capture[0.78]{lanceur_1.png}{Onglet \menu{Voyage} : Proxima du Centaure à 1~g, 3,54 ans à bord, 5,87 ans au départ.}
 
 Le menu \menu{Langue} bascule entre français et anglais. Le menu \menu{Aide} ouvre ce manuel,
 recherche une mise à jour et permet de signaler un problème.
@@ -131,6 +133,32 @@ stable à 6 (sans rotation), quel que soit l'astre.
 \subsection{L'écran}
 
 \capture{vol_cygnus.jpg}{Autour de Cygnus X-1 en rotation rapide. À gauche les instruments, à droite les schémas et le cours, en bas le rappel des touches.}
+
+\subsection{Ce qu'on voit autour de l'astre}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{À l'image} & \textbf{Ce que c'est} \\
+\midrule
+Le disque noir & l'ombre du trou noir : les directions d'où aucune lumière ne peut venir \\
+Le fin liseré clair autour de l'ombre & l'anneau de photons : de la lumière qui a fait un ou
+plusieurs tours avant de repartir \\
+Les arcs et traînées grises ou brunes & la Voie lactée et les étoiles du fond : leur lumière,
+déviée par l'astre, est étirée en anneaux (mirage gravitationnel). Ce n'est pas de la matière \\
+L'anneau lumineux (s'il y en a un) & le disque d'accrétion, du gaz chaud en orbite ; sa partie
+arrière apparaît relevée au-dessus et au-dessous de l'ombre \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{attention}[Tous les astres n'ont pas de disque]
+Sagittarius A* et l'étoile à neutrons n'ont pas de disque brillant : on n'y voit que le ciel
+déformé. Pour un disque d'accrétion, choisir Cygnus X-1, M87*, 3C 273 ou TON 618. En vol, le
+programme rappelle sous le cours ce qui est à l'image.
+\end{attention}
 
 \subsection{Les commandes}
 
@@ -241,7 +269,8 @@ propre $\dfrac{GM}{r^2\sqrt{1-2GM/rc^2}}$ devient infinie à l'horizon.
 
 \begin{niveaux}{À grande vitesse : Doppler et aberration}
 \nivun À grande vitesse, le ciel se resserre vers l'avant (aberration) et bleuit (effet Doppler) ;
-derrière, il rougit et s'éteint. Votre horloge bat moins vite que celles restées au repos.
+derrière, il rougit et s'éteint. Comparée à celles restées au repos, votre horloge compte moins de
+secondes.
 \nivdeux $\gamma = 1/\sqrt{1-v^2/c^2}$. Doppler droit devant : $\nu' = \nu\,\gamma\,(1+v/c)$.
 Aberration : $\cos\theta' = \dfrac{\cos\theta+\beta}{1+\beta\cos\theta}$.
 \nivtrois L'intervalle $ds^2 = -c^2dt^2 + dx^2$ est le même pour tous. Genre temps ($ds^2<0$) :
@@ -249,9 +278,10 @@ l'intérieur du cône de lumière, où vit votre ligne d'univers. Genre lumière
 cône. Genre espace ($ds^2>0$) : l'extérieur, qu'aucun signal ne peut relier.
 \end{niveaux}
 
-\begin{niveaux}{Près de l'astre : le temps ralentit, les cônes penchent}
-\nivun Près de l'astre, le temps s'écoule moins vite que loin : comparez les deux horloges. Sur le
-schéma, les cônes de lumière penchent vers l'astre : l'avenir de toute chose s'incline vers lui.
+\begin{niveaux}{Près de l'astre : les horloges s'écartent, les cônes penchent}
+\nivun Le temps n'a pas de « vitesse » en soi : seul compte l'écart entre deux horloges que l'on
+compare. Ici, pendant que la vôtre avance d'une seconde, une horloge restée au loin avance de plus
+d'une seconde. Sur le schéma, les cônes de lumière penchent vers l'astre : l'avenir de toute chose s'incline vers lui.
 \nivdeux Observateur immobile : $d\tau = dt\,\sqrt{1-2GM/rc^2}$. Marée : étirement radial
 $2GM/r^3$ par mètre, compression transverse $GM/r^3$.
 \nivtrois Forme de Kerr-Schild : $g = \eta + f\,l\otimes l$, avec $l$ de genre lumière et entrant.
@@ -297,11 +327,11 @@ $r=0$ est une surface de genre espace : un instant, pas un endroit.
 
 Le vaisseau accélère sans cesse jusqu'à mi-chemin, puis freine de même pour s'arrêter à
 l'arrivée. À bord, on ressent un poids constant. Vue du départ, la vitesse approche celle de la
-lumière sans l'atteindre ; à bord, le temps passe bien moins vite.
+lumière sans l'atteindre ; à bord, il s'écoule bien moins de temps qu'au départ.
 
 \begin{niveaux}{Voyage à accélération constante}
-\nivun À bord, le temps ralentit tant que les galaxies sont à portée d'une vie humaine… mais pas à
-portée d'énergie : regardez la dépense.
+\nivun À bord, il s'écoule si peu de temps, comparé au départ, que les galaxies sont à portée d'une
+vie humaine… mais pas à portée d'énergie : regardez la dépense.
 \nivdeux Mouvement hyperbolique : $\gamma = 1 + ad/c^2$, $\tau = (c/a)\,\mathrm{acosh}\,\gamma$ sur
 chaque moitié. À 1~g, $c/a\approx 0{,}97$ an. Fusée à photons parfaite :
 $m_0/m_1 = e^{a\tau/c}$.
@@ -378,6 +408,61 @@ avec SageMath, servent de test au programme.
 \end{info}
 
 % =====================================================================
+\section{La lentille gravitationnelle}\label{sec:lentille}
+
+Une galaxie placée devant un quasar lointain dévie sa lumière. Selon l'alignement et la forme de
+la galaxie, le quasar apparaît en anneau, en croix de quatre images, en arc ou en image double.
+L'onglet \menu{Lentille} du lanceur ouvre cette scène.
+
+\capture{lentille_croix.jpg}{La croix d'Einstein : quatre images du même quasar autour de la galaxie. En haut à droite, le plan de la source et sa caustique.}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Touche} & \textbf{Effet} \\
+\midrule
+\touche{$\leftarrow$} \touche{$\rightarrow$} \touche{$\uparrow$} \touche{$\downarrow$} & déplacer le quasar derrière la galaxie \\
+\touche{A} \touche{E} & aplatir ou arrondir la galaxie \\
+\touche{1} à \touche{5} & figures toutes faites : anneau, croix, arc, image double, image simple \\
+\touche{L} & afficher ou masquer la lumière propre de la galaxie \\
+\touche{C} & tracer la courbe critique sur l'image \\
+\touche{S} & retirer la lentille, pour voir le ciel tel qu'il serait sans elle \\
+\touche{N} / \touche{R} / \touche{Échap} & niveau du cours / recommencer / quitter \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capture{lentille_figures.jpg}{Anneau d'Einstein (alignement parfait, galaxie ronde), arc géant (trois images qui fusionnent), image double.}
+
+\begin{niveaux}{Lentille gravitationnelle}
+\nivun Une masse courbe l'espace-temps, et la lumière qui passe à côté est déviée. La galaxie agit
+comme une loupe déformante : alignement parfait, la lumière arrive de tous les côtés et dessine un
+anneau ; galaxie allongée, il reste quatre images en croix. En déplaçant la source, les images
+glissent, fusionnent en arc et disparaissent par paires.
+\nivdeux Un rayon passant à la distance $b$ d'une masse $M$ est dévié de
+$\alpha = \dfrac{4GM}{c^2 b}$, le double de la valeur newtonienne. Équation de la lentille :
+$\beta = \theta - \alpha(\theta)$, avec $\beta$ la position vraie de la source et $\theta$ celle de
+l'image. Alignement parfait : anneau de rayon
+$\theta_E = \sqrt{\dfrac{4GM}{c^2}\,\dfrac{D_{ls}}{D_l D_s}}$. La brillance de surface est conservée :
+une image plus étendue est donc plus lumineuse.
+\nivtrois Potentiel de lentille $\psi$ : $\alpha = \nabla\psi$, $\nabla^2\psi = 2\kappa$,
+$\kappa = \Sigma/\Sigma_{cr}$, $\Sigma_{cr} = \dfrac{c^2 D_s}{4\pi G D_l D_{ls}}$. Amplification
+$\mu = 1/\det(\partial\beta/\partial\theta)$, infinie sur les courbes critiques, dont les images
+dans le plan de la source sont les caustiques. Franchir une caustique crée ou détruit deux images
+de parités opposées. Modèle du programme : ellipsoïde isotherme singulier,
+$\kappa = \dfrac{\sqrt q}{2\sqrt{q^2x^2+y^2}}$.
+\end{niveaux}
+
+\begin{info}[Le modèle réel]
+La Croix d'Einstein (Q2237+0305, dans Pégase) : un quasar à $z = 1{,}695$ vu quatre fois autour
+du noyau d'une galaxie à $z = 0{,}039$. Les quatre images tiennent dans 1,8 seconde d'arc. Dans le
+programme, le quasar, sa galaxie hôte et le champ de galaxies sont des dessins ; la géométrie des
+images, elle, est calculée.
+\end{info}
+
+% =====================================================================
 \section{Ce qui est exact, ce qui est approché}\label{sec:limites}
 
 \begin{center}
@@ -393,6 +478,8 @@ Trajet de la lumière, ombre du trou noir & un rayon par point de l'écran ; dia
 vérifié au pixel ($\sqrt{27}\,\GM$ sans rotation) \\
 Doppler, aberration, marées & formules fermées, recoupées par deux méthodes \\
 Voyages accélérés & formules fermées du mouvement hyperbolique, justes à toute vitesse \\
+Lentille gravitationnelle & équation de la lentille résolue en chaque point de l'image ; déviation
+vérifiée ($\nabla\cdot\alpha = 2\kappa$) \\
 \bottomrule
 \end{tabularx}
 
@@ -408,6 +495,8 @@ Poussières et radio & modèles moyens (disque exponentiel, spectre des pôles),
 mesurées ; le plan de la Galaxie en radio est sous-estimé \\
 Éclairement en lux & sans les étoiles ; valeur 1 de l'image de la Voie lactée fixée par
 convention à $2{,}5\cdot10^{-3}$~cd/m$^2$ \\
+Lentille gravitationnelle & lentille mince en champ faible (excellent pour une galaxie) ; profil
+de masse idéalisé, sources dessinées \\
 Univers lointain & expansion ignorée \\
 \bottomrule
 \end{tabularx}
@@ -444,7 +533,8 @@ Métrique de Kerr sous forme de Kerr-Schild ; rayons des orbites : Bardeen, Pres
 (domaine public) ; étoiles du Bright Star Catalogue, 5\ieme{} édition (Hoffleit et Warren, 1991) ;
 méthode de rendu d'après A.~Riazuelo (arXiv:1511.06025). Poussières : Planck 2013, résultats XI.
 Radio : Cane (1979). Fond cosmologique : Fixsen (2009). Éblouissement : formule de
-Stiles-Holladay reprise par la CIE.
+Stiles-Holladay reprise par la CIE. Lentille : Kormann, Schneider et Bartelmann (1994) ; Croix
+d'Einstein : Huchra \textit{et al.} (1985).
 
 Le programme est libre, sous licence MIT. Le détail des contrôles figure dans deux fichiers du dépôt :
 \fichier{docs/PHYSIQUE.md} et \fichier{docs/AUDIT.md}.

@@ -184,6 +184,30 @@ TEXTES: dict[str, dict[str, str]] = {
     "onglet.vol": {"fr": "Vol", "en": "Flight"},
     "onglet.voyage": {"fr": "Voyage", "en": "Journey"},
     "onglet.situation": {"fr": "Situation", "en": "Situation"},
+    "onglet.lentille": {"fr": "Lentille", "en": "Lens"},
+    "lentille.reglages": {"fr": "La figure de départ", "en": "The starting figure"},
+    "lentille.figure": {"fr": "Figure", "en": "Figure"},
+    "lentille.figure.croix": {"fr": "Croix d'Einstein (quatre images)", "en": "Einstein cross (four images)"},
+    "lentille.figure.anneau": {"fr": "Anneau d'Einstein", "en": "Einstein ring"},
+    "lentille.figure.arc": {"fr": "Arc géant", "en": "Giant arc"},
+    "lentille.figure.double": {"fr": "Image double", "en": "Double image"},
+    "lentille.figure.simple": {"fr": "Image simple, peu déformée", "en": "Single image, slightly distorted"},
+    "lentille.resultat": {"fr": "Ce qu'on y voit", "en": "What it shows"},
+    "lentille.texte": {
+        "fr": "<p>Une galaxie placée devant un quasar lointain dévie sa lumière : selon l'alignement et la forme "
+              "de la galaxie, le quasar apparaît en <b>anneau</b>, en <b>croix</b> de quatre images, en <b>arc</b> "
+              "ou en image double.</p><p>Dans la scène, on déplace le quasar avec les flèches et on aplatit la "
+              "galaxie : les images glissent, fusionnent et disparaissent par paires en franchissant la "
+              "<b>caustique</b>, tracée dans le plan de la source.</p><p>Calcul : équation de la lentille mince, "
+              "ellipsoïde isotherme singulier. Modèle réel : la Croix d'Einstein, Q2237+0305.</p>",
+        "en": "<p>A galaxy in front of a distant quasar bends its light: depending on the alignment and on the "
+              "shape of the galaxy, the quasar appears as a <b>ring</b>, a <b>cross</b> of four images, an "
+              "<b>arc</b> or a double image.</p><p>In the scene you move the quasar with the arrow keys and "
+              "flatten the galaxy: the images slide, merge and vanish in pairs when crossing the <b>caustic</b>, "
+              "drawn in the source plane.</p><p>Computation: thin-lens equation, singular isothermal ellipsoid. "
+              "Real example: the Einstein Cross, Q2237+0305.</p>"},
+    "bouton.observer": {"fr": "Observer", "en": "Observe"},
+    "etat.lentille_lancee": {"fr": "Lentille gravitationnelle ouverte", "en": "Gravitational lens opened"},
     # ------------------------------------------------------------------ astres
     "astres.titre": {"fr": "Astres", "en": "Bodies"},
     "astres.chargement": {"fr": "Lecture du catalogue…", "en": "Reading the catalogue…"},

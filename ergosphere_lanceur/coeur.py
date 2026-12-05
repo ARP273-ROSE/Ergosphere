@@ -210,6 +210,23 @@ def commande_croisiere(destination: str, acceleration_g: float = 1.0, langue: st
     return [*jeu, *arguments]
 
 
+FIGURES_LENTILLE = ("croix", "anneau", "arc", "double", "simple")
+
+
+def commande_lentille(figure: str = "croix", langue: str = "fr", niveau: int | None = None) -> list[str] | None:
+    """Ligne de commande de la scène « lentille gravitationnelle » (None si la scène manque).
+
+    Lève ValueError si un réglage est hors domaine.
+    """
+    if figure not in FIGURES_LENTILLE or langue not in ("fr", "en"):
+        raise ValueError("réglage invalide")
+    arguments = ["--", f"--lentille={figure}", f"--langue={langue}", *_communs(None, niveau)]
+    jeu = trouver_jeu()
+    if jeu is None:
+        return None
+    return [*jeu, *arguments]
+
+
 def commande_jeu(astre: str, depart: str = "orbite", r0: float = 12.0, rotation: float | None = None,
                  langue: str = "fr", masse_tonnes: float = 1000.0, qualite: int | None = None,
                  disque_froid: bool = False, vitesse: float | None = None,

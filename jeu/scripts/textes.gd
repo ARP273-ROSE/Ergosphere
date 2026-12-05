@@ -91,9 +91,44 @@ const T := {
 	"fin_surface": ["Le vaisseau s'est écrasé sur la surface.", "The ship crashed on the surface."],
 	"fin_singularite": ["Le vaisseau a atteint la singularité.", "The ship reached the singularity."],
 	"recommencer": ["R : recommencer", "R: restart"],
+	"image_sans_disque": [
+		"À l'image — cet astre n'a pas de disque brillant. Les arcs et traînées grises autour de l'ombre sont la Voie lactée et les étoiles : leur lumière, déviée par l'astre, est étirée en anneaux (mirage gravitationnel).",
+		"On screen — this body has no bright disc. The grey arcs and streaks around the shadow are the Milky Way and the stars: their light, bent by the body, is stretched into rings (gravitational lensing).",
+	],
+	"image_disque": [
+		"À l'image — l'anneau lumineux est le disque d'accrétion (gaz chaud en orbite). Sa partie arrière, dont la lumière contourne le trou, apparaît relevée au-dessus et au-dessous de l'ombre ; le côté qui vient vers vous est plus brillant. Autour : étoiles et Voie lactée déviées.",
+		"On screen — the bright ring is the accretion disc (hot orbiting gas). Its far side, whose light bends around the hole, appears lifted above and below the shadow; the side moving toward you is brighter. Around it: deflected stars and Milky Way.",
+	],
 	"aide": [
 		"Flèches : orienter · A/E : roulis · Espace : pousser · X : freiner · PgHaut/PgBas : poussée ×10 · , et . : temps · V : vue arrière · T : disque · G : schémas · N : niveau du cours · H : instruments · R : recommencer · Échap : quitter",
 		"Arrows: turn · A/E: roll · Space: thrust · X: brake · PgUp/PgDn: thrust ×10 · , and . : time · V: rear view · T: disc · G: diagrams · N: lesson level · H: instruments · R: restart · Esc: quit",
+	],
+	"lentille_titre": ["Lentille gravitationnelle", "Gravitational lens"],
+	"lentille_modele": [
+		"Une galaxie d'avant-plan (au centre) dévie la lumière d'un quasar et de galaxies bien plus lointains. Chaque point de l'image est calculé par l'équation de la lentille.",
+		"A foreground galaxy (centre) bends the light of a quasar and of far more distant galaxies. Every point of the picture is computed with the lens equation.",
+	],
+	"lentille_reglages": ["RÉGLAGES", "SETTINGS"],
+	"lentille_q": ["aplatissement de la galaxie (rapport d'axes)", "galaxy flattening (axis ratio)"],
+	"lentille_source": ["position vraie du quasar", "true position of the quasar"],
+	"lentille_images": ["ce qu'on voit", "what you see"],
+	"lentille_fig_0": ["un anneau d'Einstein", "an Einstein ring"],
+	"lentille_fig_1": ["1 image, peu déformée", "1 image, slightly distorted"],
+	"lentille_fig_2": ["2 images, de part et d'autre", "2 images, on either side"],
+	"lentille_fig_3": ["3 images (pointe de caustique à nu)", "3 images (naked cusp)"],
+	"lentille_fig_4b": ["4 images, dont trois proches fondues en arc", "4 images, three of them merging into an arc"],
+	"lentille_fig_4": ["4 images : croix d'Einstein", "4 images: Einstein cross"],
+	"lentille_reel": ["DANS LE CIEL", "IN THE SKY"],
+	"lentille_reel_texte": [
+		"Croix d'Einstein (Q2237+0305, Pégase) : quasar à z = 1,695 vu quatre fois autour du noyau d'une galaxie à z = 0,039. Les quatre images tiennent dans 1,8 seconde d'arc.",
+		"Einstein Cross (Q2237+0305, Pegasus): a quasar at z = 1.695 seen four times around the core of a galaxy at z = 0.039. The four images fit within 1.8 arcseconds.",
+	],
+	"lentille_sans": ["Lentille retirée : le ciel tel qu'il serait sans la galaxie.", "Lens removed: the sky as it would be without the galaxy."],
+	"lentille_plan": ["Plan de la source : caustique et position du quasar", "Source plane: caustic and quasar position"],
+	"lentille_legende": ["jaune : caustique (4 images dedans) · gris : coupure (2 images dedans)", "yellow: caustic (4 images inside) · grey: cut (2 images inside)"],
+	"lentille_aide": [
+		"Flèches : déplacer le quasar · A/E : aplatir ou arrondir la galaxie · 1 à 5 : anneau, croix, arc, double, simple · L : lumière de la galaxie · C : courbe critique · S : sans la lentille · N : niveau du cours · R : recommencer · Échap : quitter",
+		"Arrows: move the quasar · A/E: flatten or round the galaxy · 1 to 5: ring, cross, arc, double, single · L: galaxy light · C: critical curve · S: without the lens · N: lesson level · R: restart · Esc: quit",
 	],
 }
 

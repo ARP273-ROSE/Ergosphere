@@ -168,3 +168,14 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - **Couture et blocs corrigés** : les blocs étaient ceux de la compression JPEG de la carte, la couture venait
   d'un tramage différent de part et d'autre des arêtes. Carte en PNG sans perte (6,5 Mo), marges lues dans les
   faces voisines déjà quantifiées. Contrôlé ici à contraste ×6 ; à revoir sur le PC en 4K.
+
+## Retours de lecture du manuel (05/12/2026, suite)
+
+- **« La vitesse du temps n'a pas de sens »** : cours (FR/EN) et manuel reformulés, on compare deux horloges.
+- **« Structure grise autour du trou noir »** : c'est la Voie lactée déviée ; Sgr A* n'a pas de disque. Une ligne
+  « À l'image — … » sous le cours le dit en vol, et le manuel a une section « Ce qu'on voit autour de l'astre ».
+- **Lentille gravitationnelle** : scène `--lentille=croix|anneau|arc|double|simple` (`jeu/scripts/lentille.gd`,
+  `jeu/nuanceurs/lentille.gdshader`), onglet « Lentille » du lanceur, cours en trois niveaux, section du manuel.
+- **Trait en travers du ciel** : c'était le raccord gauche/droite de la carte d'origine, corrigé dans `ciel_cube.py`.
+- Restes : manuel anglais ; disque vu de près (aplat bleu uniforme, peu parlant) ; cisaillement extérieur de la
+  lentille (uniforme prévu dans le nuanceur, pas de touche) ; essai de la lentille sur le PC.
