@@ -1,4 +1,4 @@
-# Chaîne Rust du projet, figée : mêmes outils sur le NAS et en CI.
+# Chaîne Rust du projet, figée : mêmes outils en local et en CI.
 # Construire : docker build -t cimes-rust -f outils/Dockerfile.rust outils
 FROM rust:1.100-slim-bookworm
 RUN rustup component add clippy rustfmt \
