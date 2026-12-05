@@ -251,7 +251,8 @@ func _construire_scene() -> void:
 
 
 func _redimensionner() -> void:
-	var taille := Vector2(get_viewport().get_visible_rect().size)
+	# L'interface s'étire avec la fenêtre (réglage du projet) ; l'image du ciel, elle, se calcule en pixels réels.
+	var taille := Vector2(get_window().size)
 	var cible := Vector2i((taille * _echelle).max(Vector2(160, 90)))
 	if _vue.size != cible:
 		_vue.size = cible
@@ -338,7 +339,9 @@ func _process(delta: float) -> void:
 		get_viewport().get_texture().get_image().save_png(_args["capture"])
 		if _args.has("instruments"):
 			var f := FileAccess.open(_args["instruments"], FileAccess.WRITE)
-			f.store_string(JSON.stringify({"mesures": m, "parametres": _par, "texte": _texte.get_parsed_text()}, "  "))
+			var rendu := {"carte": RenderingServer.get_video_adapter_name(), "fenetre": [get_viewport().size.x, get_viewport().size.y],
+				"echelle": _echelle, "images_par_seconde": Engine.get_frames_per_second(), "duree_image_ms": _duree_image * 1000.0}
+			f.store_string(JSON.stringify({"mesures": m, "parametres": _par, "rendu": rendu, "texte": _texte.get_parsed_text()}, "  "))
 		get_tree().quit()
 
 
