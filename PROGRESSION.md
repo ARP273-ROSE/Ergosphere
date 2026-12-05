@@ -165,3 +165,6 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   poussant le contraste ×4 à ×6 : une couture entre deux faces (bord gauche d'une vue de pôle) et de petits
   blocs clairs de 10 à 40 px (compression de la texture ?). Pistes : importer le cube sans compression,
   élargir la marge des faces. Cadence relevée : 104 images/s (112 à 117 avant le cube).
+- **Couture et blocs corrigés** : les blocs étaient ceux de la compression JPEG de la carte, la couture venait
+  d'un tramage différent de part et d'autre des arêtes. Carte en PNG sans perte (6,5 Mo), marges lues dans les
+  faces voisines déjà quantifiées. Contrôlé ici à contraste ×6 ; à revoir sur le PC en 4K.
