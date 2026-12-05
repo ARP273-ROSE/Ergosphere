@@ -173,7 +173,8 @@ impl ErgosphereSimulation {
     }
 
     /// Commence une partie. `rotation` négative : celle du catalogue. `depart` : `orbite`,
-    /// `immobile` ou `chute` ; `r0` en unités de GM/c² ; `inclinaison` en radians au-dessus du plan équatorial.
+    /// `immobile` ou `chute` ; `r0` en unités de GM/c² ; `inclinaison` en radians au-dessus du plan équatorial
+    /// (non finie : valeur par défaut selon l'astre).
     #[func]
     fn demarrer(&mut self, cle: GString, rotation: f64, depart: GString, r0: f64, inclinaison: f64) -> bool {
         let Some(astre) = catalogue::astre(&cle.to_string()) else { return false };
@@ -181,13 +182,22 @@ impl ErgosphereSimulation {
         let m = Kerr::new(a);
         let surface = astre.rayon_geometrique();
         let r0 = if r0.is_finite() { r0.max(1.05 * surface).max(0.1) } else { 10.0 };
+        // Sans consigne : 18° au-dessus d'un disque d'accrétion (pour le voir de dessus), 8° sinon.
+        let inclinaison = if inclinaison.is_finite() {
+            inclinaison
+        } else if astre.disque {
+            18.0_f64.to_radians()
+        } else {
+            8.0_f64.to_radians()
+        };
         let (ci, si) = (inclinaison.cos(), inclinaison.sin());
         let rho = (r0 * r0 + a * a).sqrt();
         let pos = [rho * ci, 0.0, r0 * si];
         let etat = match depart.to_string().as_str() {
             "orbite" => {
                 let v = m.omega_kepler(r0) * rho;
-                Etat::depuis_vitesse(&m, [rho, 0.0, 0.0], [0.0, v * ci, v * si])
+                // Départ au point le plus haut de l'orbite inclinée : le plan équatorial (et le disque) est vu de dessus.
+                Etat::depuis_vitesse(&m, pos, [0.0, v, 0.0])
             }
             "chute" => Etat::pluie(&m, pos),
             _ => Etat::statique(&m, pos),

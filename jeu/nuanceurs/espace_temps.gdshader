@@ -133,6 +133,18 @@ float temperature_de_couleur(vec3 c) {
 	return pow(10.0, lt);
 }
 
+// Bruit lisse à deux dimensions (valeurs entre 0 et 1), pour l'habillage du disque.
+float hasard2(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float bruit(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hasard2(i), hasard2(i + vec2(1.0, 0.0)), f.x), mix(hasard2(i + vec2(0.0, 1.0)), hasard2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 // Direction → face du cube et coordonnées sur la face (même convention que principal.gd).
 void face_uv(vec3 e, out int face, out vec2 uv) {
 	vec3 a = abs(e);
@@ -324,13 +336,30 @@ void fragment() {
 				float g = -echelle / (ut * (pt + dot(ph, vit)));
 				float xr = rc / disque_rin;
 				float profil = pow(max((1.0 - inversesqrt(xr)) / (xr * xr * xr) / 0.0567, 0.0), 0.25);
-				// Stries : simple habillage (±12 %), entraîné par la rotation différentielle.
-				float phi = atan(xc.y, xc.x);
-				float strie = 1.0 + 0.12 * sin(9.0 * (phi - om * phase_disque) + 14.0 * log(rc))
-					* sin(31.0 * log(rc) + 2.0 * phi);
-				float bord = smoothstep(disque_rout, disque_rout * 0.8, rc);
-				couleur = emission(disque_t * profil * max(g, 0.0)) * strie * bord;
-				break;
+				// Grain du gaz : simple habillage, pas un calcul de turbulence. Des filaments étirés le long des
+				// orbites, entraînés par la rotation différentielle, modulent la brillance (de 0,45 à 1,5 environ).
+				float phi = atan(xc.y, xc.x) - om * phase_disque;
+				float lr = log(rc);
+				float grain = 0.0;
+				float poids = 0.5;
+				vec2 echelle_g = vec2(7.0, 3.0);
+				for (int o = 0; o < 4; o++) {
+					// Raccord en angle : on mélange deux lectures décalées d'un tour.
+					float tour = echelle_g.y * 6.283185307;
+					vec2 q1 = vec2(lr * echelle_g.x + float(o) * 3.7, (phi + 3.141592654) * echelle_g.y);
+					float f = (phi + 3.141592654) / 6.283185307;
+					grain += poids * mix(bruit(q1), bruit(q1 - vec2(0.0, tour)), smoothstep(0.85, 1.0, f));
+					poids *= 0.5;
+					echelle_g *= vec2(2.1, 2.0);
+				}
+				float strie = clamp(0.45 + 1.15 * grain, 0.3, 1.6);
+				// Bord extérieur irrégulier (habillage) : le gaz froid du bord, opaque, n'émet presque plus.
+				float rout_ici = disque_rout * (0.86 + 0.14 * bruit(xc.xy / rc * 4.0 + 20.0));
+				if (rc <= rout_ici) {
+					float bord = smoothstep(rout_ici, rout_ici * 0.9, rc);
+					couleur = emission(disque_t * profil * max(g, 0.0)) * strie * bord;
+					break;
+				}
 			}
 		}
 

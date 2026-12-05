@@ -179,3 +179,6 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - **Trait en travers du ciel** : c'était le raccord gauche/droite de la carte d'origine, corrigé dans `ciel_cube.py`.
 - Restes : manuel anglais ; disque vu de près (aplat bleu uniforme, peu parlant) ; cisaillement extérieur de la
   lentille (uniforme prévu dans le nuanceur, pas de touche) ; essai de la lentille sur le PC.
+- **Disque d'accrétion** : départ en orbite au point haut de l'orbite inclinée (18° par défaut au-dessus d'un
+  disque, 8° sinon), rayon proposé 60 GM/c² dans le lanceur pour les astres à disque, exposition calée sur le
+  point le plus chaud, grain du gaz et bord irrégulier (habillage annoncé comme tel).

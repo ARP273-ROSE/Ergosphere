@@ -103,7 +103,7 @@ func _demarrer() -> void:
 			_voyage = _sim.destinations()[0].duplicate()
 	else:
 		ok = _sim.demarrer(cle, float(_args.get("rotation", "-1")), _args.get("depart", "orbite"),
-			float(_args.get("r0", "12")), deg_to_rad(float(_args.get("inclinaison", "8"))))
+			float(_args.get("r0", "12")), deg_to_rad(float(_args["inclinaison"])) if _args.has("inclinaison") else NAN)
 	if not ok:
 		push_error("départ impossible : " + cle)
 		_sim.demarrer("sgr_a", -1.0, "orbite", 12.0, deg_to_rad(8.0))
@@ -401,7 +401,7 @@ func _envoyer_camera(m: Dictionary) -> void:
 		t_expo = maxf(t_expo, _par["temperature_surface"])
 	var d_avant: float = m["doppler_avant"]
 	t_expo = maxf(t_expo, 3000.0)
-	_log_expo = lerpf(_log_expo, _log_luminance(t_expo) - 0.5, 1.0 if _images < 3 else 0.08)
+	_log_expo = lerpf(_log_expo, _log_luminance(t_expo) - (0.05 if _par["disque"] else 0.5), 1.0 if _images < 3 else 0.08)
 	_materiau.set_shader_parameter("log_expo", _log_expo)
 	# Filtre du ciel : à grande vitesse les étoiles de l'avant deviennent aveuglantes ; on assombrit
 	# en proportion (puissance 0,75) du gain de luminance d'une étoile de 5 000 K droit devant.
@@ -542,7 +542,7 @@ func _afficher_cours(m: Dictionary) -> void:
 	var cle := Cours.phase(m, _par, not _voyage.is_empty())
 	_lecon.text = "[color=#8ab4ff][b]%s — %s[/b][/color]  [color=#8a93a3]%s[/color]\n%s" % [Textes.t("cours"),
 		Cours.titre(cle, Textes.langue), Textes.t("niveau") % (_niveau + 1), Cours.texte(cle, _niveau, Textes.langue)]
-	if _voyage.is_empty() and _par["genre"] != "etoile" and float(m["r"]) < 60.0:
+	if _voyage.is_empty() and _par["genre"] != "etoile" and float(m["r"]) < 100.0:
 		_lecon.text += "\n[color=#b9c2d0]%s[/color]" % Textes.t("image_disque" if _par["disque"] else "image_sans_disque")
 
 

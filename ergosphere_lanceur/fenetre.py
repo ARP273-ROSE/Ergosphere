@@ -18,6 +18,7 @@ from . import __version__, coeur, style
 from .i18n import ABSENT, LANGUES, definir_langue, duree, langue, longueur, nombre, tr
 
 RACINE = Path(__file__).resolve().parent.parent
+RAYON_AVEC_DISQUE = 60.0          # GM/c² : hors du disque d'accrétion (qui s'étend jusqu'à 24 au moins)
 RAYON_PAR_DEFAUT = 12.0           # GM/c² : au large de la dernière orbite stable d'un trou noir sans rotation
 MOTEURS = (("photons", 1.0), ("fusion", 0.1), ("libre", None))
 # Seuils du verdict de marée, en g entre la tête et les pieds : des ordres de grandeur pour situer
@@ -619,9 +620,11 @@ class Fenetre(QtWidgets.QMainWindow):
         self._borner_rayon(remettre=True)
 
     @staticmethod
-    def _rayon_propose(astre: dict, mini: float) -> float:
+    def _rayon_propose(astre: dict, mini: float, en_vol: bool = True) -> float:
         surface = float(astre.get("rayon_geometrique") or 0.0)
-        return max(RAYON_PAR_DEFAUT, 1.5 * surface, mini)
+        # Autour d'un disque d'accrétion, on part du large : de près on est dedans et on n'en voit rien.
+        large = RAYON_AVEC_DISQUE if en_vol and astre.get("disque") else RAYON_PAR_DEFAUT
+        return max(large, 1.5 * surface, mini)
 
     def rotation_choisie(self) -> float | None:
         """Rotation réglée pour un trou noir ; None pour un astre à surface (celle du catalogue vaut)."""
@@ -849,7 +852,7 @@ class Fenetre(QtWidgets.QMainWindow):
             mini = math.ceil(coeur.rayon_minimal(a, "immobile") * 1000.0) / 1000.0
             self.lieu_rayon.blockSignals(True)
             self.lieu_rayon.setMinimum(mini)
-            self.lieu_rayon.setValue(self._rayon_propose(a, mini))
+            self.lieu_rayon.setValue(self._rayon_propose(a, mini, en_vol=False))
             self.lieu_rayon.blockSignals(False)
         self._demander("situation")
 
