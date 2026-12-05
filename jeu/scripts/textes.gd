@@ -109,6 +109,8 @@ static func nombre(v: float) -> String:
 		s = "0"
 	elif a >= 1.0e5 or a < 1.0e-3:
 		var e := int(floor(log(a) / log(10.0)))
+		if a / pow(10.0, e) >= 9.995:   # l'arrondi du logarithme ne doit pas donner « 10,00·10^11 »
+			e += 1
 		s = "%.2f·10^%d" % [v / pow(10.0, e), e]
 	elif a >= 100.0:
 		s = "%.0f" % v

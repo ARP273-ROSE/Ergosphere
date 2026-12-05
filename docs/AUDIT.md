@@ -53,5 +53,6 @@ comme telle (voir `PROGRESSION.md`, étapes suivantes).
 Le nuanceur calcule en simple précision. Au-delà de r = 10⁶ GM/c², il traite l'espace comme plat : la
 déviation de la lumière y est inférieure à 4/r = 4·10⁻⁶ rad (moins d'un centième de pixel), et les termes en
 r⁴ de la métrique dépasseraient 3·10³⁸. La trajectoire du vaisseau, elle, reste calculée en double précision
-avec la métrique complète. La carte de la Voie lactée est lissée en longitude près des pôles (largeur
-1/cos(latitude) pixels) pour supprimer les stries de la projection.
+avec la métrique complète. Les deux calottes polaires de la carte de la Voie lactée (à moins de 24° des pôles galactiques, plein effet
+sous 12°) sont lissées sur 0,7° pour supprimer les stries en étoile de la projection d'origine : on y perd le
+grain fin du fond diffus, pas les étoiles, qui viennent du catalogue.

@@ -46,8 +46,7 @@ GitHub : créer le dépôt distant est une décision de l'utilisateur (privé d'
 - Valeurs lues à l'écran recoupées : 0,3162 c = 1/√10 et rythme × 1,15 à r = 12.
 - Défauts trouvés et corrigés le jour même : **ciel entièrement noir pendant un voyage** (les puissances de r
   dépassaient la capacité des nombres en simple précision à 10¹¹ GM/c² ; au-delà de 10⁶ GM/c² l'espace est
-  maintenant traité comme plat) ; stries au pôle de la carte de la Voie lactée (lignes proches des pôles
-  lissées en longitude) ; étiquettes des schémas qui sortaient du cadre ; graduations qui se chevauchaient ;
+  maintenant traité comme plat) ; stries au pôle de la carte de la Voie lactée (calottes polaires de la carte lissées) ; étiquettes des schémas qui sortaient du cadre ; graduations qui se chevauchaient ;
   ligne d'aide illisible devant un disque brillant (contour sombre).
 - Reste à revoir par un œil humain : pilotage au clavier, le disque vu de très près (grand aplat bleu pâle
   strié), le panneau de gauche qui cache une partie de l'ombre.
