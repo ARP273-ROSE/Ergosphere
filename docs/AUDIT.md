@@ -116,9 +116,12 @@ Trois tests le vérifient, dont le voyage de la vidéo.
 
 Limites de réalisme qui restent, annoncées :
 
-- **Le disque mince ne convient pas à tous les astres.** M87* rayonne très en dessous d'un dixième de la
-  luminosité d'Eddington, par un gaz chaud, épais et peu lumineux, pas par un disque mince opaque. Le taux
-  d'Eddington est le même pour tous les astres : il faudrait une valeur mesurée et sourcée par astre.
+- Taux d'Eddington par astre (corrigé le 05/12) : M87* à 3,6·10⁻⁶ (Feng et al. 2016, arXiv:1607.08054), donc
+  sans disque mince ; Cygnus X-1 à 2 % (état mou, arXiv:1107.2391 : 2,2 % pour 15 M☉ à 1,86 kpc, inchangé une
+  fois ramené à 21 M☉ et 2,2 kpc) ; 3C 273 de l'ordre de 1 (10⁴⁷ erg/s pour 2,6·10⁸ M☉ donnerait même 3 : le
+  disque mince y est hors de son domaine) ; TON 618 à 0,08 d'après une luminosité de seconde main (4·10⁴⁰ W).
+- Exposition unique pour le disque, les étoiles et la Voie lactée (corrigé le 05/12) : avant, les étoiles
+  restaient visibles à côté d'un disque des milliards de fois plus lumineux.
 - Disque sans épaisseur ni turbulence ; émission isotrope (pas d'assombrissement vers le bord) ; au-delà du
   rayon où il tombe à 1 000 K le disque n'est plus montré du tout, alors qu'un gaz froid cacherait encore les
   étoiles : vu de plus loin que ce rayon, son contour sombre est net.

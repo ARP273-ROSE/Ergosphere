@@ -124,7 +124,7 @@ def test_bornes_du_depart(app, prete):
     assert w.rayon.value() == pytest.approx(2.04)                                    # remonté hors de l'ergosphère
     assert "horizon" in w.aide_rayon.text() and "km" in w.aide_rayon.text()
 
-    _choisir(w, "m87")
+    _choisir(w, "3c273")
     assert w.rotation.value() == 0.9 and w.disque_froid.isEnabled()                  # rotation du catalogue
     w.disque_froid.setChecked(True)
     _choisir(w, "j0740")
@@ -147,7 +147,7 @@ def test_lancement_de_la_scene(app, prete, monkeypatch, tmp_path):
     faux = tmp_path / "faux_jeu.py"
     faux.write_text("import sys, pathlib\npathlib.Path(sys.argv[1]).write_text('\\n'.join(sys.argv[2:]))\n")
     monkeypatch.setattr(coeur, "trouver_jeu", lambda: [sys.executable, str(faux), str(temoin)])
-    _choisir(w, "m87")
+    _choisir(w, "3c273")
     _donnee(w.depart, "chute")
     w.rayon.setValue(20.0)
     w.rotation.setValue(0.5)
@@ -162,7 +162,7 @@ def test_lancement_de_la_scene(app, prete, monkeypatch, tmp_path):
     w.lancer()                                                    # un second clic ne lance rien de plus
     _attendre(app, lambda: w._jeu is None)
     assert temoin.read_text().splitlines() == [
-        "--", "--astre=m87", "--depart=chute", "--r0=20.0", "--langue=fr", "--masse=250.0", "--rotation=0.5",
+        "--", "--astre=3c273", "--depart=chute", "--r0=20.0", "--langue=fr", "--masse=250.0", "--rotation=0.5",
         "--qualite=0", "--niveau=2", "--disque=froid"]
     assert w.btn_partir.isEnabled() and w.btn_lancer.isEnabled() and "Vol terminé" in w.statusBar().currentMessage()
 

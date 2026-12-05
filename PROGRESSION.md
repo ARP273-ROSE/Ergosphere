@@ -210,3 +210,7 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   Rien de cassé ; module `parallele` et dépendance `rayon` retirés (inutilisés) ; départ proposé à 300 GM/c² pour
   les astres à disque. À faire : mesurer la cadence sur carte graphique ; taux d'Eddington sourcé par astre (M87*
   n'a pas de disque mince en réalité).
+- **« Fais le truc juste physiquement »** : taux d'Eddington par astre (`eddington` dans le catalogue ; M87* perd
+  son disque mince, Cygnus X-1 à 2 %, 3C 273 à 1, TON 618 à 0,08) ; exposition unique en cd/m² pour disque,
+  étoiles et Voie lactée (`_log_cd`, touches O/P) : exposée pour un disque, l'image ne montre plus les étoiles ;
+  touche D pour retirer le disque. Sources dans `docs/AUDIT.md`.

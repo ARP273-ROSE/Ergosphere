@@ -36,8 +36,10 @@ pub struct Astre {
     pub temperature_k: Option<f64>,
     /// Distance au Soleil (années-lumière), si elle a un sens simple.
     pub distance_al: Option<f64>,
-    /// Vrai si le trou noir est entouré d'un disque d'accrétion lumineux.
+    /// Vrai si le trou noir est entouré d'un disque d'accrétion mince et lumineux.
     pub disque: bool,
+    /// Luminosité en fraction de celle d'Eddington (0 : sans objet).
+    pub eddington: f64,
     /// Origine des valeurs et réserves.
     pub source: &'static str,
 }
@@ -66,6 +68,7 @@ pub const ASTRES: [Astre; 9] = [
         temperature_k: Some(288.0),
         distance_al: None,
         disque: false,
+        eddington: 0.0,
         source: "UAI 2015 ; rayon moyen",
     },
     Astre {
@@ -79,6 +82,7 @@ pub const ASTRES: [Astre; 9] = [
         temperature_k: Some(5772.0),
         distance_al: Some(0.0),
         disque: false,
+        eddington: 0.0,
         source: "valeurs nominales UAI 2015",
     },
     Astre {
@@ -92,6 +96,7 @@ pub const ASTRES: [Astre; 9] = [
         temperature_k: Some(25_000.0),
         distance_al: Some(8.6),
         disque: false,
+        eddington: 0.0,
         source: "Bond et al. 2017",
     },
     Astre {
@@ -105,6 +110,7 @@ pub const ASTRES: [Astre; 9] = [
         temperature_k: Some(1.0e6),
         distance_al: Some(3_700.0),
         disque: false,
+        eddington: 0.0,
         source: "Fonseca et al. 2021 (masse), Riley et al. 2021 (rayon NICER) ; température de surface ESTIMÉE ; rotation (346 Hz) négligée dans la métrique",
     },
     Astre {
@@ -118,7 +124,8 @@ pub const ASTRES: [Astre; 9] = [
         temperature_k: None,
         distance_al: Some(7_200.0),
         disque: true,
-        source: "Miller-Jones et al. 2021 ; rotation > 0,9985 (Zhao et al. 2021), plafonnée à 0,998",
+        eddington: 0.02,
+        source: "Miller-Jones et al. 2021 ; rotation > 0,9985 (Zhao et al. 2021), plafonnée à 0,998 ; luminosité ≈ 2 % d'Eddington dans l'état mou (disque jusqu'à la dernière orbite stable)",
     },
     Astre {
         cle: "sgr_a",
@@ -131,6 +138,7 @@ pub const ASTRES: [Astre; 9] = [
         temperature_k: None,
         distance_al: Some(26_996.0),
         disque: false,
+        eddington: 0.0,
         source: "GRAVITY 2022 (masse, 8277 pc) ; rotation NON MESURÉE, réglable",
     },
     Astre {
@@ -143,8 +151,9 @@ pub const ASTRES: [Astre; 9] = [
         rotation: 0.9,
         temperature_k: None,
         distance_al: Some(5.48e7),
-        disque: true,
-        source: "EHT 2019 (masse, 16,8 Mpc) ; rotation 0,9 INCERTAINE (Tamburini et al. 2020, discuté)",
+        disque: false,
+        eddington: 3.6e-6,
+        source: "EHT 2019 (masse, 16,8 Mpc) ; rotation 0,9 INCERTAINE (Tamburini et al. 2020, discuté) ; luminosité ≈ 3,6·10⁻⁶ d'Eddington, gaz chaud, épais et peu lumineux : PAS de disque mince",
     },
     Astre {
         cle: "3c273",
@@ -157,7 +166,8 @@ pub const ASTRES: [Astre; 9] = [
         temperature_k: None,
         distance_al: None,
         disque: true,
-        source: "GRAVITY 2018 (masse) ; z = 0,158 ; rotation INCONNUE, valeur d'illustration",
+        eddington: 1.0,
+        source: "GRAVITY 2018 (masse) ; z = 0,158 ; rotation INCONNUE, valeur d'illustration ; luminosité de l'ordre de celle d'Eddington (≈ 10⁴⁷ erg/s), à la limite de validité du disque mince",
     },
     Astre {
         cle: "ton618",
@@ -170,7 +180,8 @@ pub const ASTRES: [Astre; 9] = [
         temperature_k: None,
         distance_al: None,
         disque: true,
-        source: "Ge et al. 2019 (masse, INCERTAINE : 6,6·10¹⁰ selon Shemmer et al. 2004) ; z = 2,219 ; rotation INCONNUE",
+        eddington: 0.08,
+        source: "Ge et al. 2019 (masse, INCERTAINE : 6,6·10¹⁰ selon Shemmer et al. 2004) ; z = 2,219 ; rotation INCONNUE ; luminosité ≈ 4·10⁴⁰ W (valeur de seconde main), soit ≈ 8 % d'Eddington",
     },
 ];
 

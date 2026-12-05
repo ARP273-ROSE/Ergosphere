@@ -87,7 +87,9 @@ const T := {
 	"image": ["image", "frame"],
 	"vue_arriere": ["VUE ARRIÈRE", "REAR VIEW"],
 	"disque_froid": ["disque montré à 9 000 K (pédagogique) — T : température calculée", "disc shown at 9,000 K (educational) — T: computed temperature"],
-	"disque_reel": ["disque à sa température calculée — T : le montrer à 9 000 K", "disc at its computed temperature — T: show it at 9,000 K"],
+	"exposition": ["exposition : blanc à %s cd/m² — O : exposer plus · P : moins", "exposure: white at %s cd/m² — O: expose more · P: less"],
+	"disque_retire": ["disque retiré de l'image — D : le remettre", "disc removed from the picture — D: put it back"],
+	"disque_reel": ["disque à sa température calculée — T : le montrer à 9 000 K · D : le retirer", "disc at its computed temperature — T: show it at 9,000 K · D: remove it"],
 	"fin_surface": ["Le vaisseau s'est écrasé sur la surface.", "The ship crashed on the surface."],
 	"fin_singularite": ["Le vaisseau a atteint la singularité.", "The ship reached the singularity."],
 	"recommencer": ["R : recommencer", "R: restart"],
@@ -96,12 +98,12 @@ const T := {
 		"On screen — the body's shadow and the catalogue stars, each one bent by it: near the shadow they split and brighten. Nothing else is drawn. M: add the Milky Way photograph.",
 	],
 	"image_disque": [
-		"À l'image — le disque d'accrétion, opaque, à la température calculée en chaque point : partout bleu-blanc tant il est chaud, éteint à son bord interne, le plus brillant un peu plus loin, puis de plus en plus froid et sombre vers le large, sans bord. Sa partie arrière apparaît relevée au-dessus et au-dessous de l'ombre. T : le montrer à 9 000 K pour distinguer ses couleurs.",
-		"On screen — the accretion disc, opaque, at the temperature computed at each point: blue-white everywhere because it is so hot, dark at its inner edge, brightest a little further out, then ever cooler and dimmer outwards, with no rim. Its far side appears lifted above and below the shadow. T: show it at 9,000 K to tell its colours apart.",
+		"À l'image — le disque d'accrétion, opaque, à la température calculée en chaque point : partout bleu-blanc tant il est chaud, éteint à son bord interne, le plus brillant un peu plus loin, puis de plus en plus froid et sombre vers le large, sans bord. L'image est exposée pour lui, comme par un appareil photo : les étoiles, des milliards de fois moins lumineuses, n'y apparaissent plus (O pour exposer plus, D pour retirer le disque). Sa partie arrière apparaît relevée au-dessus et au-dessous de l'ombre. T : le montrer à 9 000 K pour distinguer ses couleurs.",
+		"On screen — the accretion disc, opaque, at the temperature computed at each point: blue-white everywhere because it is so hot, dark at its inner edge, brightest a little further out, then ever cooler and dimmer outwards, with no rim. The picture is exposed for it, as a camera would: the stars, billions of times fainter, no longer show (O to expose more, D to remove the disc). Its far side appears lifted above and below the shadow. T: show it at 9,000 K to tell its colours apart.",
 	],
 	"aide": [
-		"Flèches : orienter · A/E : roulis · Espace : pousser · X : freiner · PgHaut/PgBas : poussée ×10 · , et . : temps · V : vue arrière · T : disque · M : Voie lactée · G : schémas · N : niveau du cours · H : instruments · R : recommencer · Échap : quitter",
-		"Arrows: turn · A/E: roll · Space: thrust · X: brake · PgUp/PgDn: thrust ×10 · , and . : time · V: rear view · T: disc · M: Milky Way · G: diagrams · N: lesson level · H: instruments · R: restart · Esc: quit",
+		"Flèches : orienter · A/E : roulis · Espace : pousser · X : freiner · PgHaut/PgBas : poussée ×10 · , et . : temps · V : vue arrière · T, D : disque · O/P : exposition · M : Voie lactée · G : schémas · N : niveau du cours · H : instruments · R : recommencer · Échap : quitter",
+		"Arrows: turn · A/E: roll · Space: thrust · X: brake · PgUp/PgDn: thrust ×10 · , and . : time · V: rear view · T, D: disc · O/P: exposure · M: Milky Way · G: diagrams · N: lesson level · H: instruments · R: restart · Esc: quit",
 	],
 	"lentille_titre": ["Lentille gravitationnelle", "Gravitational lens"],
 	"lentille_modele": [

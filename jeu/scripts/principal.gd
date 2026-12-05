@@ -18,6 +18,7 @@ const CASES_ETOILES := 128
 ## Exposition de la lueur diffuse de la Voie lactée. Modérée : à l'œil elle est faible, et déviée par un astre
 ## compact elle ne doit pas prendre le pas sur les étoiles.
 const EXPO_CIEL := 0.55
+const LOG_CD_TABLE := 7.910348    # log₁₀ : unité de luminance des tables → cd/m² (voir couleur.rs)
 const PAS_PAR_QUALITE := [110, 180, 260]
 
 var _sim: RefCounted
@@ -40,8 +41,10 @@ var _masse_kg := 1.0e6
 var _sort := 0
 var _arriere := false
 var _disque_froid := false
+var _sans_disque := false     # touche D : retirer le disque pour voir tout le mirage
+var _expo_main := 0.0         # réglage de l'exposition par l'utilisateur (log₁₀), touches O et P
+var _log_cd := -2.34          # exposition : log₁₀ de la luminance (cd/m²) rendue à 1
 var _voie_lactee := true
-var _log_expo := 0.0
 var _filtre_ciel := 1.0
 var _images := 0
 var _duree_image := 0.016
@@ -314,6 +317,12 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 		KEY_COMMA: _rythme /= sqrt(10.0)
 		KEY_V: _arriere = not _arriere
 		KEY_T: _disque_froid = not _disque_froid
+		KEY_D:
+			if _par["disque"]:
+				_sans_disque = not _sans_disque
+				_materiau.set_shader_parameter("disque", not _sans_disque)
+		KEY_O: _expo_main += 0.5
+		KEY_P: _expo_main -= 0.5
 		KEY_M:
 			_voie_lactee = not _voie_lactee
 			_materiau.set_shader_parameter("ciel_diffus", _voie_lactee)
@@ -410,16 +419,13 @@ func _envoyer_camera(m: Dictionary) -> void:
 	_materiau.set_shader_parameter("phase_disque", m["tau_s"] / _par["temps_s"])
 	var t_disque: float = 9000.0 if _disque_froid else _par["disque_temperature"]
 	_materiau.set_shader_parameter("disque_facteur", t_disque / maxf(_par["disque_temperature"], 1.0))
-	# Exposition des corps lumineux : réglée sur le plus chaud de ceux qu'on peut avoir en vue.
+	# Corps lumineux en vue (disque, surface) : le plus chaud fixe l'exposition.
 	var t_expo := 0.0
-	if _par["disque"]:
+	if _par["disque"] and not _sans_disque:
 		t_expo = t_disque * (0.5 if _disque_froid else 1.0)
 	if _par["genre"] != "trou_noir":
 		t_expo = maxf(t_expo, _par["temperature_surface"])
 	var d_avant: float = m["doppler_avant"]
-	t_expo = maxf(t_expo, 3000.0)
-	_log_expo = lerpf(_log_expo, _log_luminance(t_expo) - 0.5, 1.0 if _images < 3 else 0.08)
-	_materiau.set_shader_parameter("log_expo", _log_expo)
 	# Filtre du ciel : à grande vitesse les étoiles de l'avant deviennent aveuglantes ; on assombrit
 	# en proportion (puissance 0,75) du gain de luminance d'une étoile de 5 000 K droit devant.
 	_filtre_ciel = 1.0
@@ -435,10 +441,23 @@ func _envoyer_camera(m: Dictionary) -> void:
 	var lux: float = _diffus["lux_fond"] + _diffus["lux_poussiere"] + _diffus["lux_radio"]
 	_filtre_ciel = maxf(_filtre_ciel, 10.0 * lux / 2.5e-3)
 	var v: Vector3 = _diffus["voile"]
-	_materiau.set_shader_parameter("voile", v * (10.0 * lux / 2.5e-3 * EXPO_CIEL / _filtre_ciel))
-	_materiau.set_shader_parameter("log_ref_diffus", log_ref - 7.910348 + log(_filtre_ciel / EXPO_CIEL) / log(10.0))
-	_materiau.set_shader_parameter("expo_ciel", EXPO_CIEL / _filtre_ciel)
-	_materiau.set_shader_parameter("expo_etoiles", 25.0 / _filtre_ciel)
+	# UNE seule exposition pour toute l'image, comme un appareil photo : `_log_cd` est le log₁₀ de la luminance
+	# (cd/m²) rendue à 1. Elle se règle sur ce qu'il y a de plus brillant, ciel ou corps lumineux, puis la main
+	# de l'utilisateur la décale (touches O et P). Exposé pour un disque, l'appareil ne voit plus les étoiles.
+	var cible := log_ref + log(_filtre_ciel / EXPO_CIEL) / log(10.0)
+	if t_expo > 0.0:
+		cible = maxf(cible, _log_luminance(maxf(t_expo, 3000.0)) + LOG_CD_TABLE - 0.5)
+	cible -= _expo_main
+	_log_cd = lerpf(_log_cd, cible, 1.0 if _images < 3 else 0.08)
+	var gain := pow(10.0, -_log_cd)
+	_materiau.set_shader_parameter("log_expo", _log_cd - LOG_CD_TABLE)
+	_materiau.set_shader_parameter("voile", v * (10.0 * lux * gain))
+	_materiau.set_shader_parameter("log_ref_diffus", _log_cd - LOG_CD_TABLE)
+	_materiau.set_shader_parameter("expo_ciel", 2.5e-3 * gain)
+	# Étoile de magnitude V : éclairement 2,54·10⁻⁶ × 10^(−0,4 V) lux hors atmosphère, réparti sur une tache
+	# gaussienne de π × 1,6 pixels ; divisé par l'angle solide du pixel, c'est une luminance.
+	var angle_px: float = 2.0 * 0.7 / float(_vue.size.y)
+	_materiau.set_shader_parameter("expo_etoiles", 2.54e-6 / (PI * 1.6 * angle_px * angle_px) * gain)
 
 
 ## Luminance visible d'un corps noir, lue dans la table du cœur.
@@ -547,8 +566,9 @@ func _afficher(m: Dictionary) -> void:
 		Textes.t("image"), _vue.size.x, _vue.size.y, 1.0 / maxf(_duree_image, 1.0e-4)]
 	if _filtre_ciel > 1.5:
 		s += "\n%s ÷%s" % [Textes.t("filtre"), Textes.nombre(_filtre_ciel)]
+	s += "\n%s" % (Textes.t("exposition") % Textes.nombre(pow(10.0, _log_cd)))
 	if _par["disque"]:
-		s += "\n%s" % Textes.t("disque_froid" if _disque_froid else "disque_reel")
+		s += "\n%s" % Textes.t("disque_retire" if _sans_disque else ("disque_froid" if _disque_froid else "disque_reel"))
 	if _arriere:
 		s += " · [color=#ffd166]%s[/color]" % Textes.t("vue_arriere")
 	s += "[/color]"

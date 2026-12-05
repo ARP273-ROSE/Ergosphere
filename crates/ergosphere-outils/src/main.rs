@@ -37,7 +37,7 @@ fn astres() -> Value {
             json!({
                 "cle": a.cle, "nom_fr": a.nom_fr, "nom_en": a.nom_en, "genre": genre(a.genre),
                 "masse_solaire": a.masse_solaire, "rayon_m": a.rayon_m, "rotation": a.rotation,
-                "temperature_k": a.temperature_k, "distance_al": a.distance_al, "disque": a.disque,
+                "temperature_k": a.temperature_k, "distance_al": a.distance_al, "disque": a.disque, "eddington": a.eddington,
                 "source": a.source, "longueur_m": e.longueur(), "temps_s": e.temps(),
                 "rayon_geometrique": a.rayon_geometrique(),
             })

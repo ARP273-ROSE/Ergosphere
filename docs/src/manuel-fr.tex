@@ -112,10 +112,10 @@ recherche une mise à jour et permet de signaler un problème.
 Terre, Soleil & $3\cdot10^{-6}$ ; 1 & espace-temps presque plat : pour comparer \\
 Sirius B (naine blanche) & 1,02 & une masse solaire dans la taille de la Terre \\
 PSR J0740+6620 (étoile à neutrons) & 2,08 & surface à quelques rayons de l'horizon qu'elle aurait \\
-Cygnus X-1 (trou noir stellaire) & 21,2 & rotation presque maximale ; marées mortelles \\
+Cygnus X-1 (trou noir stellaire) & 21,2 & rotation presque maximale ; marées mortelles ; disque d'accrétion \\
 Sagittarius A* (centre de la Galaxie) & $4{,}3\cdot10^{6}$ & rotation non mesurée, réglable \\
-M87* & $6{,}5\cdot10^{9}$ & le trou noir photographié en 2019 \\
-3C 273, TON 618 (quasars) & $2{,}6\cdot10^{8}$ ; $4\cdot10^{10}$ & rotations inconnues, valeurs d'illustration \\
+M87* & $6{,}5\cdot10^{9}$ & le trou noir photographié en 2019 ; gaz trop ténu pour former un disque lumineux \\
+3C 273, TON 618 (quasars) & $2{,}6\cdot10^{8}$ ; $4\cdot10^{10}$ & rotations inconnues, valeurs d'illustration ; disques d'accrétion \\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -132,7 +132,7 @@ stable à 6 (sans rotation), quel que soit l'astre.
 
 \subsection{L'écran}
 
-\capture{vol_cygnus.jpg}{Autour de M87* et de son disque d'accrétion. À gauche les instruments, à droite les schémas et le cours, en bas le rappel des touches.}
+\capture{vol_cygnus.jpg}{Autour de Cygnus X-1 et de son disque d'accrétion, vus de 300~GM/c². À gauche les instruments, à droite les schémas et le cours, en bas le rappel des touches.}
 
 \subsection{Ce qu'on voit autour de l'astre}
 
@@ -160,7 +160,12 @@ disque s'il existe. Pas de grain, pas d'éblouissement, pas de photographie éti
 est si chaud (de cent mille à dix millions de kelvins) qu'il est bleu-blanc partout, seul son éclat varie : les
 disques orangés des illustrations sont en fausses couleurs. La touche \touche{T} le montre à
 9\,000~K pour distinguer ses couleurs, la touche \touche{M} ajoute la photographie de la Voie
-lactée. Sagittarius A* et l'étoile à neutrons n'ont pas de disque.
+lactée. Sagittarius A*, M87* et l'étoile à neutrons n'ont pas de disque lumineux.
+
+Toute l'image a une seule exposition, comme une photographie : elle se règle sur ce qu'il y a de
+plus brillant. Exposée pour un disque ou pour la surface d'une étoile, elle ne montre plus les
+étoiles du ciel, des milliards de fois moins lumineuses ; \touche{O} expose davantage (le disque
+sature alors en blanc), \touche{D} retire le disque.
 \end{attention}
 
 \subsection{Les commandes}
@@ -179,6 +184,8 @@ lactée. Sagittarius A* et l'étoile à neutrons n'ont pas de disque.
 \touche{,} \touche{.} & ralentir ou accélérer l'écoulement du temps \\
 \touche{V} & regarder vers l'arrière \\
 \touche{T} & disque à sa température calculée (réglage de départ), ou montré à 9\,000~K \\
+\touche{D} & retirer ou remettre le disque, pour voir tout le mirage des étoiles \\
+\touche{O} \touche{P} & exposer plus ou moins, comme sur un appareil photo \\
 \touche{M} & ajouter ou retirer la photographie de la Voie lactée \\
 \touche{G} & schémas : espace-temps, puis vue de dessus, puis masqués \\
 \touche{N} & niveau du cours (1, 2 ou 3) \\
@@ -493,7 +500,8 @@ vérifiée ($\nabla\cdot\alpha = 2\kappa$) \\
 \rowcolor{alertl}\textbf{Approché, et annoncé} & \textbf{En quoi} \\
 \midrule
 Disque de gaz & modèle mince et opaque de Novikov et Thorne (profil de température relativiste exact pour ce
-modèle, rotation comprise) ; luminosité fixée à un dixième de celle d'Eddington ; disque suivi jusqu'à ce qu'il tombe à
+modèle, rotation comprise) ; luminosité propre à chaque astre (2~\% de celle d'Eddington pour Cygnus X-1, de l'ordre de 100~\%
+pour 3C~273, 8~\% pour TON~618, valeur de seconde main) ; disque suivi jusqu'à ce qu'il tombe à
 1\,000~K, où il ne donne plus de lumière visible ; ni épaisseur ni turbulence \\
 Étoiles à surface & rotation négligée ; température de surface estimée \\
 Ciel & étoiles du voisinage du Soleil (9\,000 environ, jusqu'à la magnitude 6,5), placées à
