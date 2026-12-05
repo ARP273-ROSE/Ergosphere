@@ -144,21 +144,21 @@ stable à 6 (sans rotation), quel que soit l'astre.
 \rowcolor{lightblue}\textbf{À l'image} & \textbf{Ce que c'est} \\
 \midrule
 Le disque noir & l'ombre du trou noir : les directions d'où aucune lumière ne peut venir \\
-Le fin liseré clair autour de l'ombre & l'anneau de photons : de la lumière qui a fait un ou
-plusieurs tours avant de repartir \\
-Les arcs et traînées grises ou brunes & la Voie lactée et les étoiles du fond : leur lumière,
-déviée par l'astre, est étirée en anneaux (mirage gravitationnel). Ce n'est pas de la matière \\
-L'anneau lumineux (s'il y en a un) & le disque d'accrétion, du gaz chaud en orbite ; sa partie
-arrière apparaît relevée au-dessus et au-dessous de l'ombre \\
+Les étoiles & celles du catalogue, calculées une à une : position déviée, couleur décalée, éclat
+amplifié. Près de l'ombre, chacune se dédouble et tout le ciel s'y retrouve en réduction \\
+La nappe bleu-blanc (s'il y en a une) & le disque d'accrétion, opaque, à la température calculée
+en chaque point ; sa partie arrière apparaît relevée au-dessus et au-dessous de l'ombre \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\begin{attention}[Tous les astres n'ont pas de disque]
-Sagittarius A* et l'étoile à neutrons n'ont pas de disque brillant : on n'y voit que le ciel
-déformé. Pour un disque d'accrétion, choisir Cygnus X-1, M87*, 3C 273 ou TON 618. Le lanceur propose alors
-un départ au large (60~$\GM$) et au-dessus du plan du disque : de plus près, on est dedans. En vol, le
-programme rappelle sous le cours ce qui est à l'image.
+\begin{attention}[Rien n'est dessiné]
+Près d'un astre compact, l'image ne contient que ce qui est calculé : l'ombre, les étoiles, le
+disque s'il existe. Pas de grain, pas d'éblouissement, pas de photographie étirée. Un vrai disque
+est si chaud (de cent mille à dix millions de kelvins) qu'il paraît uniformément bleu-blanc : les
+disques orangés des illustrations sont en fausses couleurs. La touche \touche{T} le montre à
+9\,000~K pour distinguer ses couleurs, la touche \touche{M} ajoute la photographie de la Voie
+lactée. Sagittarius A* et l'étoile à neutrons n'ont pas de disque.
 \end{attention}
 
 \subsection{Les commandes}
@@ -176,8 +176,8 @@ programme rappelle sous le cours ce qui est à l'image.
 \touche{Page haut} \touche{Page bas} & multiplier ou diviser la poussée par dix \\
 \touche{,} \touche{.} & ralentir ou accélérer l'écoulement du temps \\
 \touche{V} & regarder vers l'arrière \\
-\touche{T} & disque de gaz refroidi pour en voir la forme (réglage de départ), ou à sa température
-estimée, où il est uniformément bleu-blanc \\
+\touche{T} & disque à sa température calculée (réglage de départ), ou montré à 9\,000~K \\
+\touche{M} & ajouter ou retirer la photographie de la Voie lactée \\
 \touche{G} & schémas : espace-temps, puis vue de dessus, puis masqués \\
 \touche{N} & niveau du cours (1, 2 ou 3) \\
 \touche{H} & afficher ou masquer les instruments \\
@@ -490,12 +490,11 @@ vérifiée ($\nabla\cdot\alpha = 2\kappa$) \\
 \toprule
 \rowcolor{alertl}\textbf{Approché, et annoncé} & \textbf{En quoi} \\
 \midrule
-Disque de gaz & mince, profil de température classique ; montré refroidi à 9\,000~K au départ ;
-le grain du gaz et le bord fondu sont un habillage ; le gaz qui n'émet presque rien est rendu
-transparent \\
+Disque de gaz & modèle mince et opaque, profil de température classique sans la correction de
+rotation ; rayon extérieur fixé par convention ; ni épaisseur ni turbulence \\
 Étoiles à surface & rotation négligée ; température de surface estimée \\
-Ciel & celui du voisinage du Soleil, placé à l'infini : il ne change pas à l'arrivée ; près d'un
-astre compact, la Voie lactée est réduite à sa lueur d'ensemble (les étoiles restent des points) \\
+Ciel & étoiles du voisinage du Soleil (9\,000 environ, jusqu'à la magnitude 6,5), placées à
+l'infini : le ciel ne change pas à l'arrivée \\
 Poussières et radio & modèles moyens (disque exponentiel, spectre des pôles), pas des cartes
 mesurées ; le plan de la Galaxie en radio est sous-estimé \\
 Éclairement en lux & sans les étoiles ; valeur 1 de l'image de la Voie lactée fixée par

@@ -192,3 +192,9 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - **« Un disque collé sur une image fixe »** : plus de traitement différent selon la zone de l'image. Près d'un
   astre compact la carte de la Voie lactée est lue partout lissée (`ciel_lissage` 4,5), donc plus de limite ni
   d'anneaux ; le gaz du disque qui n'émet presque rien est transparent (plus de silhouette noire).
+- **« Tout calculer, sans bricolage »** (consigne) : retirés le grain du disque, son bord fondu, la transparence du
+  gaz froid, l'éblouissement, le lissage de la carte. Près d'un astre compact : étoiles du catalogue seules
+  (touche M pour la photographie de la Voie lactée), disque opaque à sa température calculée (touche T : 9 000 K).
+  Recherches lues : James et al. 2015 (rendu d'Interstellar : faisceaux de rayons, I_ν/ν³, Doppler omis dans le
+  film), visualisation NASA SVS 13326 (2019). Approximations restantes, annoncées : disque mince sans correction
+  de rotation dans le profil, rayon extérieur conventionnel, catalogue limité à la magnitude 6,5.

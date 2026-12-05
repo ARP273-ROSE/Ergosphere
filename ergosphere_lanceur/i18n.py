@@ -275,7 +275,7 @@ TEXTES: dict[str, dict[str, str]] = {
     "niveau.1": {"fr": "1 · L'idée", "en": "1 · The idea"},
     "niveau.2": {"fr": "2 · Les formules", "en": "2 · The formulas"},
     "niveau.3": {"fr": "3 · La formulation complète", "en": "3 · The full formulation"},
-    "vol.disque_froid": {"fr": "Disque refroidi, pour en voir la forme", "en": "Cooled disc, to reveal its shape"},
+    "vol.disque_froid": {"fr": "Disque montré à 9 000 K (pédagogique)", "en": "Disc shown at 9,000 K (educational)"},
     "vol.disque_froid.aide": {"fr": "Montre le disque à une température où l'œil distingue ses couleurs. Le vrai disque est bien plus chaud.",
                               "en": "Shows the disc at a temperature where the eye can tell its colours. The real disc is far hotter."},
     "bouton.lancer": {"fr": "Lancer", "en": "Launch"},

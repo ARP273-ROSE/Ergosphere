@@ -9,7 +9,7 @@ extends Node
 ##   --langue=fr|en  --masse=TONNES  --qualite=0|1|2  --echelle=0.5 (fixe l'échelle de rendu)
 ##   --disque=froid  --arriere  --lacet=DEGRES --tangage=DEGRES (orientation de départ)
 ##   --vitesse=BETA ou --rapidite=ETA (impulsion de départ vers l'avant)  --fige (le temps ne s'écoule pas)
-##   --nu (sans instruments ni aide)
+##   --nu (sans instruments ni aide)  --ciel=photo (photographie de la Voie lactée même près d'un astre compact)
 ##   --croisiere=CLE_DESTINATION --g=ACCELERATION (voyage accéléré, retournement à mi-parcours) --niveau=1|2|3 --schema=1|2
 ##   --capture=CHEMIN.png  --instruments=CHEMIN.json (écrit, puis quitte)
 
@@ -40,6 +40,7 @@ var _masse_kg := 1.0e6
 var _sort := 0
 var _arriere := false
 var _disque_froid := false
+var _voie_lactee := true
 var _log_expo := 0.0
 var _filtre_ciel := 1.0
 var _images := 0
@@ -73,7 +74,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	_masse_kg = float(_args.get("masse", "1000")) * 1000.0
-	_disque_froid = _args.get("disque", "") != "reel"      # par défaut : refroidi, pour qu'on en voie la forme
+	_disque_froid = _args.get("disque", "") == "froid"
 	_arriere = _args.has("arriere")
 	_sim = ClassDB.instantiate("ErgosphereSimulation")
 	_table_n = 256
@@ -152,8 +153,9 @@ func _demarrer() -> void:
 	_materiau.set_shader_parameter("r_surface", _par["surface"])
 	_materiau.set_shader_parameter("t_surface", 0.0 if trou else _par["temperature_surface"])
 	_materiau.set_shader_parameter("disque", _par["disque"])
-	# Près d'un astre compact, la Voie lactée est réduite à sa lueur d'ensemble (voir le nuanceur).
-	_materiau.set_shader_parameter("ciel_lissage", 4.5 if _par["genre"] != "etoile" and _voyage.is_empty() else 0.0)
+	# Près d'un astre compact : étoiles du catalogue seules, sans la photographie de la Voie lactée (touche M).
+	_voie_lactee = _par["genre"] == "etoile" or not _voyage.is_empty() or _args.get("ciel", "") == "photo"
+	_materiau.set_shader_parameter("ciel_diffus", _voie_lactee)
 	_materiau.set_shader_parameter("disque_rin", _par["disque_interne"])
 	_materiau.set_shader_parameter("disque_rout", maxf(4.0 * _par["disque_interne"], 24.0))
 	_materiau.set_shader_parameter("t_fond", _par["fond_cosmologique_k"])
@@ -305,6 +307,9 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 		KEY_COMMA: _rythme /= sqrt(10.0)
 		KEY_V: _arriere = not _arriere
 		KEY_T: _disque_froid = not _disque_froid
+		KEY_M:
+			_voie_lactee = not _voie_lactee
+			_materiau.set_shader_parameter("ciel_diffus", _voie_lactee)
 		KEY_H: _texte.get_parent().visible = not _texte.get_parent().visible
 		KEY_G:
 			# Trois états : espace-temps, vue de dessus et courbure, masqué.
@@ -401,12 +406,12 @@ func _envoyer_camera(m: Dictionary) -> void:
 	# Exposition des corps lumineux : réglée sur le plus chaud de ceux qu'on peut avoir en vue.
 	var t_expo := 0.0
 	if _par["disque"]:
-		t_expo = t_disque * (0.8 if _disque_froid else 1.0)
+		t_expo = t_disque * (0.5 if _disque_froid else 1.0)
 	if _par["genre"] != "trou_noir":
 		t_expo = maxf(t_expo, _par["temperature_surface"])
 	var d_avant: float = m["doppler_avant"]
 	t_expo = maxf(t_expo, 3000.0)
-	_log_expo = lerpf(_log_expo, _log_luminance(t_expo) - (0.05 if _par["disque"] else 0.5), 1.0 if _images < 3 else 0.08)
+	_log_expo = lerpf(_log_expo, _log_luminance(t_expo) - 0.5, 1.0 if _images < 3 else 0.08)
 	_materiau.set_shader_parameter("log_expo", _log_expo)
 	# Filtre du ciel : à grande vitesse les étoiles de l'avant deviennent aveuglantes ; on assombrit
 	# en proportion (puissance 0,75) du gain de luminance d'une étoile de 5 000 K droit devant.

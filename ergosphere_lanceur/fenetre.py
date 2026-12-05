@@ -614,8 +614,8 @@ class Fenetre(QtWidgets.QMainWindow):
         self.rotation.blockSignals(False)
         disque = bool(a and a.get("disque"))
         self.disque_froid.setEnabled(disque)
-        # Coché d'office autour d'un disque : à sa vraie température il est uniformément bleu-blanc, illisible.
-        self.disque_froid.setChecked(disque)
+        if not disque:
+            self.disque_froid.setChecked(False)
         self._afficher_fiche()
         self._borner_rayon(remettre=True)
 

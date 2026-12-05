@@ -22,13 +22,12 @@ uniform float disque_rout = 26.0;
 uniform float disque_t = 1.0e7;
 uniform float phase_disque = 0.0;
 // Ciel diffus rangé en cube (six faces côte à côte, chacune avec sa marge) : pas de pôle, donc pas d'éventail.
-uniform sampler2D ciel : filter_linear_mipmap;
+uniform sampler2D ciel : filter_linear;
 uniform float ciel_face = 1280.0;
 uniform float ciel_marge = 32.0;
-// Lissage de la carte de la Voie lactée (niveau de détail, 0 = nette). Près d'un astre compact on ne garde que
-// sa lueur d'ensemble : étirés par le mirage, les nuages d'une photographie dessinent des anneaux et une limite
-// nette qui n'ont rien de réel. Les étoiles, elles, sont des points du catalogue, déviés un à un.
-uniform float ciel_lissage = 0.0;
+// Carte photographique de la Voie lactée (lueur diffuse). Près d'un astre compact elle est coupée par défaut :
+// seules restent les étoiles du catalogue, calculées une à une (position, couleur, amplification).
+uniform bool ciel_diffus = true;
 uniform mat3 ciel_rot = mat3(1.0);
 // Étoiles ponctuelles (catalogue) rangées dans les cases d'un cube : (u, v sur la face, flux, température).
 uniform sampler2D etoiles : filter_nearest;
@@ -135,18 +134,6 @@ float temperature_de_couleur(vec3 c) {
 	int i = min(int(floor(x)), table_n - 2);
 	float lt = mix(texelFetch(table, ivec2(i, 1), 0).r, texelFetch(table, ivec2(i + 1, 1), 0).r, x - float(i));
 	return pow(10.0, lt);
-}
-
-// Bruit lisse à deux dimensions (valeurs entre 0 et 1), pour l'habillage du disque.
-float hasard2(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float bruit(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hasard2(i), hasard2(i + vec2(1.0, 0.0)), f.x), mix(hasard2(i + vec2(0.0, 1.0)), hasard2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 // Direction → face du cube et coordonnées sur la face (même convention que principal.gd).
@@ -281,9 +268,6 @@ void fragment() {
 	float r_loin = max(200.0, 2.5 * r);
 	bool dehors = horizon > 0.0 && r > horizon + 0.03;
 	vec3 couleur = vec3(0.0);
-	// Lumière du bord diffus du disque déjà recueillie, et part du fond qui la traverse.
-	vec3 devant = vec3(0.0);
-	float passe = 1.0;
 	vec3 dir_ciel = vec3(0.0);
 	bool est_ciel = false;
 	float angle_voile = -1.0;
@@ -326,7 +310,7 @@ void fragment() {
 			}
 		}
 
-		// Disque d'accrétion mince dans le plan équatorial, opaque sauf vers son bord extérieur.
+		// Disque d'accrétion mince et opaque dans le plan équatorial (Novikov et Thorne 1973, sans rotation dans le profil).
 		if (disque && x.z * xn.z < 0.0) {
 			float t = x.z / (x.z - xn.z);
 			vec3 xc = mix(x, xn, t);
@@ -344,35 +328,10 @@ void fragment() {
 				float g = -echelle / (ut * (pt + dot(ph, vit)));
 				float xr = rc / disque_rin;
 				float profil = pow(max((1.0 - inversesqrt(xr)) / (xr * xr * xr) / 0.0567, 0.0), 0.25);
-				// Grain du gaz : simple habillage, pas un calcul de turbulence. Des filaments étirés le long des
-				// orbites, entraînés par la rotation différentielle, modulent la brillance (de 0,45 à 1,5 environ).
-				float phi = atan(xc.y, xc.x) - om * phase_disque;
-				float lr = log(rc);
-				float grain = 0.0;
-				float poids = 0.5;
-				vec2 echelle_g = vec2(7.0, 3.0);
-				for (int o = 0; o < 4; o++) {
-					// Raccord en angle : on mélange deux lectures décalées d'un tour.
-					float tour = echelle_g.y * 6.283185307;
-					vec2 q1 = vec2(lr * echelle_g.x + float(o) * 3.7, (phi + 3.141592654) * echelle_g.y);
-					float f = (phi + 3.141592654) / 6.283185307;
-					grain += poids * mix(bruit(q1), bruit(q1 - vec2(0.0, tour)), smoothstep(0.85, 1.0, f));
-					poids *= 0.5;
-					echelle_g *= vec2(2.1, 2.0);
-				}
-				float strie = clamp(0.45 + 1.15 * grain, 0.3, 1.6);
-				// Bord extérieur (habillage) : le gaz se raréfie, le disque devient peu à peu transparent et l'on
-				// voit le ciel au travers. Opaque en deçà de 60 % du rayon extérieur.
-				vec3 lueur = emission(disque_t * profil * max(g, 0.0)) * strie;
-				float opacite = smoothstep(disque_rout, disque_rout * 0.5, rc) * clamp(0.35 + 1.3 * grain, 0.0, 1.0);
-				// Un gaz qui n'émet presque rien dans le visible est rendu transparent : pas de silhouette noire
-				// devant le ciel (habillage ; un vrai disque froid et épais ferait écran).
-				opacite *= clamp(8.0 * max(lueur.r, max(lueur.g, lueur.b)), 0.0, 1.0);
-				devant += passe * opacite * lueur;
-				passe *= 1.0 - opacite;
-				if (passe < 0.02) {
-					break;
-				}
+				// Disque opaque : corps noir à la température locale, vu avec le décalage g (I_ν/ν³ invariant).
+				// Aucun habillage : ni grain, ni bord adouci.
+				couleur = emission(disque_t * profil * max(g, 0.0));
+				break;
 			}
 		}
 
@@ -415,10 +374,8 @@ void fragment() {
 	vec3 ex = ciel_rot * dFdx(dir_ciel);
 	vec3 ey = ciel_rot * dFdy(dir_ciel);
 	if (est_ciel) {
-		couleur = couleur_ciel(dir_ciel, g_inf, ciel_lissage) + etoiles_ponctuelles(ciel_rot * dir_ciel, ex, ey, g_inf);
+		couleur = (ciel_diffus ? couleur_ciel(dir_ciel, g_inf, 0.0) : vec3(0.0)) + etoiles_ponctuelles(ciel_rot * dir_ciel, ex, ey, g_inf);
 	}
-
-	couleur = devant + passe * couleur;
 
 	if (angle_voile >= 0.0) {
 		couleur += voile / max(angle_voile * angle_voile, 0.04);

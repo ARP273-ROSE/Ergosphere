@@ -244,7 +244,7 @@ def commande_jeu(astre: str, depart: str = "orbite", r0: float = 12.0, rotation:
     if inclinaison is not None:
         arguments.append(f"--inclinaison={repr(float(max(-90.0, min(90.0, inclinaison))))}")
     arguments += _communs(qualite, niveau)
-    # Sans consigne, la scène montre le disque refroidi (on en voit la forme) ; False : sa vraie température.
+    # Sans consigne, la scène montre le disque à sa température calculée.
     if disque_froid is not None:
         arguments.append("--disque=froid" if disque_froid else "--disque=reel")
     if vitesse is not None:
