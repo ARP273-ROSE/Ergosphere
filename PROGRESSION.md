@@ -189,3 +189,6 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - **Disque et environnement jugés peu réalistes** : disque montré refroidi par défaut (`--disque=reel` ou touche T
   pour la vraie température), bord extérieur fondu et transparent ; Voie lactée fondue dans sa lueur moyenne là où
   le mirage l'étire fort (plus d'anneaux de nuages). Avis de l'utilisateur à reprendre sur le résultat.
+- **« Un disque collé sur une image fixe »** : plus de traitement différent selon la zone de l'image. Près d'un
+  astre compact la carte de la Voie lactée est lue partout lissée (`ciel_lissage` 4,5), donc plus de limite ni
+  d'anneaux ; le gaz du disque qui n'émet presque rien est transparent (plus de silhouette noire).

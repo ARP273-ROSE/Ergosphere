@@ -152,6 +152,8 @@ func _demarrer() -> void:
 	_materiau.set_shader_parameter("r_surface", _par["surface"])
 	_materiau.set_shader_parameter("t_surface", 0.0 if trou else _par["temperature_surface"])
 	_materiau.set_shader_parameter("disque", _par["disque"])
+	# Près d'un astre compact, la Voie lactée est réduite à sa lueur d'ensemble (voir le nuanceur).
+	_materiau.set_shader_parameter("ciel_lissage", 4.5 if _par["genre"] != "etoile" and _voyage.is_empty() else 0.0)
 	_materiau.set_shader_parameter("disque_rin", _par["disque_interne"])
 	_materiau.set_shader_parameter("disque_rout", maxf(4.0 * _par["disque_interne"], 24.0))
 	_materiau.set_shader_parameter("t_fond", _par["fond_cosmologique_k"])
