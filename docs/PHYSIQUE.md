@@ -31,6 +31,7 @@ Unités internes : G = c = 1, longueurs en GM/c², temps en GM/c³. Conversion S
 | Diagramme d'espace-temps | temps de Kerr-Schild en hauteur, rayon en largeur ; ligne d'univers du vaisseau ; cônes de lumière ; zones de genre temps, lumière, espace nommées | bord entrant à 45°, bord sortant de pente Δ/(r² + 2Mr + a²) : directions nulles principales, exactes ; la quadrivitesse dessinée est (u^r, u^t) |
 | Trajectoire vue de dessus | projection sur le plan équatorial, avec horizon, ergosphère, orbite de la lumière, dernière orbite stable | coordonnées de Kerr-Schild : un cercle de rayon r est dessiné au rayon √(r² + a²) ; cercles valables dans le plan équatorial |
 | Courbure de l'espace | coupe de la surface de Flamm, z = √(8M(r − 2M)), et rapport « chemin réel / rayon » 1/√(1 − 2M/r) | exact sans rotation et hors de l'horizon ; non tracé sinon, et dit à l'écran ; ne représente pas le temps |
+| Entraînement de l'espace | pour un trou en rotation : vitesse angulaire ω(r) d'un observateur sans moment cinétique, en tours par seconde et en fraction de celle de l'horizon | ω = 2Ma/(r³ + a²r + 2Ma²), exact dans le plan équatorial (rayon de Boyer-Lindquist) ; Ω_H = a/(2Mr₊) |
 | Cours | une leçon par phase (loin, immobile, grande vitesse, près de l'astre, sous la dernière orbite stable, ergosphère, sous l'horizon, voyage), trois niveaux | texte relu contre les formules du cœur |
 
 ## Voyage accéléré

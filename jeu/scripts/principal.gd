@@ -181,11 +181,19 @@ func _construire_scene() -> void:
 
 	var panneau := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.02, 0.03, 0.06, 0.72)
-	style.border_color = Color(0.35, 0.55, 0.85, 0.5)
+	style.bg_color = Color(0.025, 0.035, 0.065, 0.78)
+	style.border_color = Color(1.0, 1.0, 1.0, 0.1)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(12)
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(16)
+	style.anti_aliasing = true
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.35)
+	style.shadow_size = 14
+	# Même police que le lanceur, pour toute l'interface en vol.
+	var theme_vol := Theme.new()
+	theme_vol.default_font = load("res://polices/SourceSans3-Regular.otf")
+	theme_vol.set_font("bold_font", "RichTextLabel", load("res://polices/SourceSans3-Semibold.otf"))
+	panneau.theme = theme_vol
 	panneau.add_theme_stylebox_override("panel", style)
 	panneau.position = Vector2(14, 14)
 	panneau.custom_minimum_size = Vector2(520, 0)
@@ -202,6 +210,7 @@ func _construire_scene() -> void:
 
 	_panneau_droit = PanelContainer.new()
 	_panneau_droit.add_theme_stylebox_override("panel", style)
+	_panneau_droit.theme = theme_vol
 	_panneau_droit.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_panneau_droit.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_panneau_droit.position = Vector2(-14, 14)
@@ -209,6 +218,7 @@ func _construire_scene() -> void:
 	var colonne := VBoxContainer.new()
 	_panneau_droit.add_child(colonne)
 	_schemas = Schemas.new()
+	colonne.add_theme_constant_override("separation", 10)
 	colonne.add_child(_schemas)
 	_lecon = RichTextLabel.new()
 	_lecon.bbcode_enabled = true
@@ -222,6 +232,7 @@ func _construire_scene() -> void:
 
 	_aide = Label.new()
 	_aide.text = Textes.t("aide")
+	_aide.theme = theme_vol
 	_aide.add_theme_font_size_override("font_size", 13)
 	_aide.add_theme_color_override("font_color", Color(0.7, 0.76, 0.85, 0.85))
 	_aide.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -230,6 +241,7 @@ func _construire_scene() -> void:
 	add_child(_aide)
 
 	_fin = Label.new()
+	_fin.theme = theme_vol
 	_fin.add_theme_font_size_override("font_size", 30)
 	_fin.set_anchors_preset(Control.PRESET_CENTER)
 	_fin.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -385,28 +397,28 @@ func _reguler() -> void:
 
 
 func _titre(cle: String) -> String:
-	return "[color=#7fb2ff][b]%s[/b][/color]\n" % Textes.t(cle)
+	return "[font_size=6] [/font_size]\n[color=#8ab4ff][b]%s[/b][/color]\n" % Textes.t(cle).to_upper()
 
 
 func _ligne(cle: String, valeur: String) -> String:
-	return "  %s : [b]%s[/b]\n" % [Textes.t(cle), valeur]
+	return "[color=#99a3b5]%s[/color]  [b]%s[/b]\n" % [Textes.t(cle), valeur]
 
 
 func _afficher(m: Dictionary) -> void:
 	var L: float = _par["longueur_m"]
 	var s := ""
-	s += "[color=#7fb2ff][b]%s[/b][/color] — %s %s M☉" % [_par["nom_fr" if Textes.langue == 0 else "nom_en"], Textes.t("masse"), Textes.nombre(_par["masse_solaire"])]
+	s += "[color=#8ab4ff][b]%s[/b][/color] — %s %s M☉" % [_par["nom_fr" if Textes.langue == 0 else "nom_en"], Textes.t("masse"), Textes.nombre(_par["masse_solaire"])]
 	if _par["genre"] == "trou_noir":
 		s += " · %s %s" % [Textes.t("rotation"), Textes.nombre(_par["rotation"])]
 	s += "\n"
 	s += _titre("position")
-	s += "  r = [b]%s GM/c²[/b] = %s\n" % [Textes.nombre(m["r"]), Textes.longueur(m["r_m"])]
+	s += "r = [b]%s GM/c²[/b] = %s\n" % [Textes.nombre(m["r"]), Textes.longueur(m["r_m"])]
 	if _par["genre"] == "trou_noir":
-		s += "  %s : %s GM/c² = %s\n" % [Textes.t("horizon"), Textes.nombre(_par["horizon"]), Textes.longueur(_par["horizon"] * L)]
+		s += "%s : %s GM/c² = %s\n" % [Textes.t("horizon"), Textes.nombre(_par["horizon"]), Textes.longueur(_par["horizon"] * L)]
 		if m["sous_horizon"]:
-			s += "  [color=#ff6b5e][b]%s[/b][/color]\n" % Textes.t("sous_horizon")
+			s += "[color=#ff6b5e][b]%s[/b][/color]\n" % Textes.t("sous_horizon")
 	else:
-		s += "  %s : %s GM/c² = %s\n" % [Textes.t("surface"), Textes.nombre(_par["surface"]), Textes.longueur(_par["surface"] * L)]
+		s += "%s : %s GM/c² = %s\n" % [Textes.t("surface"), Textes.nombre(_par["surface"]), Textes.longueur(_par["surface"] * L)]
 	if not _voyage.is_empty():
 		var suf := "fr" if Textes.langue == 0 else "en"
 		s += "[color=#ffd166][b]%s %s %s[/b][/color] — %s\n" % [Textes.t("voyage"), Textes.t("vers"), _voyage["nom_" + suf],
@@ -417,7 +429,7 @@ func _afficher(m: Dictionary) -> void:
 			s += _ligne("cone", "%s°" % Textes.nombre(rad_to_deg(asin(1.0 / m["energie"]))))
 		s += _ligne("au_depart", Textes.duree(m["t_depart_s"]))
 		if _voyage["expansion"]:
-			s += "  [color=#ff6b5e]%s[/color]\n" % Textes.t("expansion")
+			s += "[color=#ff6b5e]%s[/color]\n" % Textes.t("expansion")
 	s += _titre("horloges")
 	s += _ligne("bord", Textes.duree(m["tau_s"]))
 	if m["sous_horizon"]:
@@ -443,7 +455,7 @@ func _afficher(m: Dictionary) -> void:
 	elif maree_g > 1.0: verdict = "m_dur"
 	elif maree_g > 0.01: verdict = "m_sensible"
 	s += _ligne("maree", "%s g — %s" % [Textes.nombre(maree_g), Textes.t(verdict)])
-	s += "[color=#7fb2ff][b]%s[/b][/color]\n" % (Textes.t("energies") % Textes.nombre(_masse_kg / 1000.0))
+	s += "[font_size=6] [/font_size]\n[color=#8ab4ff][b]%s[/b][/color]\n" % (Textes.t("energies") % Textes.nombre(_masse_kg / 1000.0)).to_upper()
 	s += _ligne("etat", "E/mc² = %s — %s" % [Textes.nombre(m["energie"]), Textes.t("lie" if m["energie"] < 1.0 - 1.0e-9 else "libre")])
 	var suffixe := "fr" if Textes.langue == 0 else "en"
 	if m["energie"] < 1.0 - 1.0e-9 and not m["sous_horizon"]:
@@ -471,7 +483,7 @@ func _afficher(m: Dictionary) -> void:
 
 func _afficher_cours(m: Dictionary) -> void:
 	var cle := Cours.phase(m, _par, not _voyage.is_empty())
-	_lecon.text = "[color=#7fb2ff][b]%s — %s[/b][/color]  [color=#8a93a3]%s[/color]\n%s" % [Textes.t("cours"),
+	_lecon.text = "[color=#8ab4ff][b]%s — %s[/b][/color]  [color=#8a93a3]%s[/color]\n%s" % [Textes.t("cours"),
 		Cours.titre(cle, Textes.langue), Textes.t("niveau") % (_niveau + 1), Cours.texte(cle, _niveau, Textes.langue)]
 
 

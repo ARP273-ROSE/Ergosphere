@@ -53,8 +53,9 @@ GitHub : créer le dépôt distant est une décision de l'utilisateur (privé d'
 3. Dépôt GitHub privé + contrôle continu **Linux seul** (dépôt privé : Windows ×2, macOS ×10 en minutes).
 4. Export Godot et construction des trois systèmes (workflow du kit), publication 0.1.0 en brouillon.
 5. Schémas : faits le 05/12 — vue de dessus, courbure de l'espace (Flamm), genres nommés sur le cône
-   (touche G : deux vues puis masqué ; `--schema=1|2`). Reste : entraînement de l'espace en Kerr
-   (flèches), plongement pour a ≠ 0, choix `--schema` dans le lanceur.
+   (touche G : deux vues puis masqué ; `--schema=1|2`). Tracé vectoriel lissé et police du lanceur (demande du 05/12 :
+   « jolis, finesse »), courbe d'entraînement de l'espace quand le trou tourne. Reste : plongement pour
+   a ≠ 0, choix `--schema` dans le lanceur, mise à l'échelle sur écran très dense.
    Voyage : marquer le point de retournement, afficher l'horizon de Rindler, étoiles ponctuelles pour
    voir le ciel se comprimer plus longtemps. Cours : le relier aux pages des volumes de cours.
 5 bis. Pilotage : pilote automatique (tenir une orbite, sur-place), tracé de la trajectoire passée et
