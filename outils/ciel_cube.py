@@ -38,6 +38,33 @@ def flou(image, sigma):
     return image
 
 
+def raccorder(carte, large=96, bande=3):
+    """Raccorde les bords gauche et droit de la carte (méridien opposé au centre galactique).
+
+    Dans la carte d'origine les deux bords ne se suivent pas : niveau moyen décalé et grain qui change d'un
+    coup, d'où un trait fin en travers du ciel. On répartit l'écart de niveau sur `large` colonnes de chaque
+    côté, puis on fond le grain sur quelques colonnes autour du raccord.
+    """
+    w = carte.shape[1]
+    ecart = carte[:, :8].mean(1) - carte[:, -8:].mean(1)            # (lignes, 3)
+    r = 60
+    noyau = np.exp(-0.5 * (np.arange(-r, r + 1) / 20.0) ** 2)
+    noyau /= noyau.sum()
+    ecart = np.stack([np.convolve(np.pad(ecart[:, c], r, mode="edge"), noyau, mode="valid") for c in range(3)], -1)
+    rampe = (1 - np.arange(large) / large)[None, :, None] * 0.5
+    carte[:, :large] -= ecart[:, None, :] * rampe
+    carte[:, -large:] += ecart[:, None, :] * rampe[:, ::-1]
+    n = 4 * bande
+    autour = np.concatenate([carte[:, -2 * n:], carte[:, :2 * n]], 1)
+    k = np.exp(-0.5 * (np.arange(-n, n + 1) / bande) ** 2)
+    k /= k.sum()
+    lisse = np.apply_along_axis(lambda v: np.convolve(v, k, mode="same"), 1, autour)
+    poids = np.exp(-0.5 * ((np.arange(4 * n) - 2 * n + 0.5) / bande) ** 2)[None, :, None]
+    autour = autour * (1 - poids) + lisse * poids
+    carte[:, -2 * n:], carte[:, :2 * n] = autour[:, :2 * n], autour[:, 2 * n:]
+    return carte
+
+
 def lire_cube(faces, d):
     """Lecture bilinéaire dans les six faces déjà quantifiées (N×N chacune), dans les directions d."""
     a = np.abs(d)
@@ -58,7 +85,7 @@ def lire_cube(faces, d):
 
 
 def main(entree, sortie):
-    carte = np.asarray(Image.open(entree).convert("RGB")).astype(np.float32)
+    carte = raccorder(np.asarray(Image.open(entree).convert("RGB")).astype(np.float32))
     t = N + 2 * MARGE
     q = ((np.arange(t) - MARGE + 0.5) / N) * 2 - 1
     qx, qy = np.meshgrid(q, q)                      # qx : première coordonnée de la face, qy : seconde
