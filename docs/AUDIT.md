@@ -125,5 +125,12 @@ Limites de réalisme qui restent, annoncées :
 - Étoiles : catalogue jusqu'à la magnitude 6,5, ciel du voisinage solaire ; amplification plafonnée à 60 ;
   chaque étoile est une tache d'un pixel environ.
 - Nuanceur en simple précision ; espace traité comme plat au-delà de 10⁶ GM/c².
-- Non mesuré dans cet audit : la cadence réelle sur carte graphique après l'extension du disque (les essais
-  ici tournent sans carte graphique).
+- Fin d'intégration : un rayon est rendu au ciel à r = max(200 ; 2,5 r du vaisseau) avec sa direction du
+  moment ; la déviation qui lui reste vaut (2/r)·tan(ψ/2), soit au plus un pixel environ en 4K.
+- Dégradés très lents du disque : sortie sur 8 bits, d'où de fines marches visibles seulement en poussant le
+  contraste (×4).
+
+Cadence mesurée sur carte graphique (RTX 5070 Ti, 3840×2160, pleine résolution interne, sans synchronisation
+verticale) : Cygnus X-1 à r = 300, 160 images par seconde ; M87* à r = 300, 176 ; Sagittarius A* à r = 12,
+47. Le cas lent est celui où l'ombre remplit l'écran : chaque rayon tourne longtemps près du trou avant de
+tomber ou de repartir jusqu'à r = 200. Aucun pixel parasite, aucune couture dans les trois cas.
