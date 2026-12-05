@@ -52,9 +52,9 @@ GitHub : créer le dépôt distant est une décision de l'utilisateur (privé d'
 2. Manuel PDF LaTeX (format maison, FR + EN, captures réelles) : exigé par le standard, **pas commencé**.
 3. Dépôt GitHub privé + contrôle continu **Linux seul** (dépôt privé : Windows ×2, macOS ×10 en minutes).
 4. Export Godot et construction des trois systèmes (workflow du kit), publication 0.1.0 en brouillon.
-5. Schémas : diagramme de plongement (courbure de l'espace), vue de dessus de la trajectoire avec
-   horizon / orbite de photons / dernière orbite stable, entraînement de l'espace en Kerr ; genre
-   temps / lumière / espace à montrer par un événement que l'on vise sur le diagramme.
+5. Schémas : faits le 05/12 — vue de dessus, courbure de l'espace (Flamm), genres nommés sur le cône
+   (touche G : deux vues puis masqué ; `--schema=1|2`). Reste : entraînement de l'espace en Kerr
+   (flèches), plongement pour a ≠ 0, choix `--schema` dans le lanceur.
    Voyage : marquer le point de retournement, afficher l'horizon de Rindler, étoiles ponctuelles pour
    voir le ciel se comprimer plus longtemps. Cours : le relier aux pages des volumes de cours.
 5 bis. Pilotage : pilote automatique (tenir une orbite, sur-place), tracé de la trajectoire passée et

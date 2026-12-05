@@ -28,7 +28,9 @@ Unités internes : G = c = 1, longueurs en GM/c², temps en GM/c³. Conversion S
 | Schéma | Ce qu'il montre | Exactitude |
 |---|---|---|
 | Cadran « vitesse totale » | (dτ/dt)² + (v/c)² = 1 pour l'observateur immobile sur place : immobile dans l'espace, on avance à c dans le temps | exact ; absent là où nul ne peut rester immobile (ergosphère, sous l'horizon) |
-| Diagramme d'espace-temps | temps de Kerr-Schild en hauteur, rayon en largeur ; ligne d'univers du vaisseau ; cônes de lumière | bord entrant à 45°, bord sortant de pente Δ/(r² + 2Mr + a²) : directions nulles principales, exactes ; la quadrivitesse dessinée est (u^r, u^t) |
+| Diagramme d'espace-temps | temps de Kerr-Schild en hauteur, rayon en largeur ; ligne d'univers du vaisseau ; cônes de lumière ; zones de genre temps, lumière, espace nommées | bord entrant à 45°, bord sortant de pente Δ/(r² + 2Mr + a²) : directions nulles principales, exactes ; la quadrivitesse dessinée est (u^r, u^t) |
+| Trajectoire vue de dessus | projection sur le plan équatorial, avec horizon, ergosphère, orbite de la lumière, dernière orbite stable | coordonnées de Kerr-Schild : un cercle de rayon r est dessiné au rayon √(r² + a²) ; cercles valables dans le plan équatorial |
+| Courbure de l'espace | coupe de la surface de Flamm, z = √(8M(r − 2M)), et rapport « chemin réel / rayon » 1/√(1 − 2M/r) | exact sans rotation et hors de l'horizon ; non tracé sinon, et dit à l'écran ; ne représente pas le temps |
 | Cours | une leçon par phase (loin, immobile, grande vitesse, près de l'astre, sous la dernière orbite stable, ergosphère, sous l'horizon, voyage), trois niveaux | texte relu contre les formules du cœur |
 
 ## Voyage accéléré

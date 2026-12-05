@@ -13,6 +13,10 @@ const GRIS := Color(0.55, 0.6, 0.68)
 var _m := {}
 var _par := {}
 var _histoire := PackedVector2Array()
+var _trace := PackedVector2Array()   # trajectoire vue de dessus (x, y de Kerr-Schild)
+var _pos := Vector3.ZERO
+## 0 : cadran et diagramme d'espace-temps ; 1 : trajectoire vue de dessus et courbure de l'espace.
+var vue := 0
 var _police: Font
 
 
@@ -23,11 +27,18 @@ func _ready() -> void:
 
 func effacer() -> void:
 	_histoire.clear()
+	_trace.clear()
 
 
-func maj(m: Dictionary, par: Dictionary) -> void:
+func maj(m: Dictionary, par: Dictionary, pos: Vector3) -> void:
 	_m = m
 	_par = par
+	_pos = pos
+	var q := Vector2(pos.x, pos.y)
+	if _trace.is_empty() or _trace[_trace.size() - 1].distance_to(q) > 0.01 * maxf(m["r"], 1.0):
+		_trace.append(q)
+		if _trace.size() > 3000:
+			_trace = _trace.slice(1000)
 	var p := Vector2(m["r"], m["t_ks"])
 	if _histoire.is_empty() or _histoire[_histoire.size() - 1].distance_squared_to(p) > 0.0:
 		_histoire.append(p)
@@ -43,8 +54,12 @@ func _texte(pos: Vector2, t: String, couleur := GRIS, taille := 12) -> void:
 func _draw() -> void:
 	if _m.is_empty():
 		return
-	_cadran(Rect2(8, 4, size.x - 16, 150))
-	_diagramme(Rect2(8, 176, size.x - 16, size.y - 184))
+	if vue == 0:
+		_cadran(Rect2(8, 4, size.x - 16, 150))
+		_diagramme(Rect2(8, 176, size.x - 16, size.y - 184))
+	else:
+		_dessus(Rect2(8, 22, size.x - 16, 270))
+		_plongement(Rect2(8, 318, size.x - 16, size.y - 326))
 
 
 func _cadran(z: Rect2) -> void:
@@ -107,6 +122,10 @@ func _diagramme(z: Rect2) -> void:
 	var u := Vector2(_m["ur"], -_m["ut"]).normalized() * 46.0
 	draw_line(ici, ici + u, JAUNE, 2.5)
 	draw_circle(ici, 4.0, JAUNE)
+	# Les trois genres d'intervalle, vus depuis l'événement « ici, maintenant ».
+	_texte(ici + Vector2(-34, -70), Textes.t("s_genre_temps"), JAUNE, 11)
+	_texte(ici + Vector2(-112, -34), Textes.t("s_genre_lumiere"), BLEU, 11)
+	_texte(ici + Vector2(44, 6), Textes.t("s_genre_espace"), GRIS, 11)
 	_texte(Vector2(z.position.x + 6, z.end.y - 8), "r →", GRIS)
 	_texte(Vector2(z.end.x - 150, z.end.y - 8), Textes.t("s_axes"), GRIS)
 	_texte(Vector2(z.position.x + 6, z.position.y - 6), Textes.t("s_diagramme"), BLEU, 13)
@@ -123,3 +142,88 @@ func _cone(o: Vector2, rc: float, a: float, taille: float, couleur: Color, plein
 		draw_colored_polygon(PackedVector2Array([o, o + entrant * taille, o + sortant * taille]), Color(couleur, 0.16))
 	draw_line(o, o + entrant * taille, couleur, 1.5 if plein else 1.0)
 	draw_line(o, o + sortant * taille, couleur, 1.5 if plein else 1.0)
+
+
+## Trajectoire vue de dessus, dans le plan équatorial (coordonnées de Kerr-Schild : un cercle de
+## rayon r y a pour rayon dessiné √(r² + a²)).
+func _dessus(z: Rect2) -> void:
+	draw_rect(z, Color(0.02, 0.03, 0.06, 0.55))
+	draw_rect(z, Color(0.35, 0.55, 0.85, 0.4), false, 1.0)
+	_texte(Vector2(z.position.x + 6, z.position.y - 6), Textes.t("s_dessus"), BLEU, 13)
+	var a: float = _par["rotation"]
+	var trou: bool = _par["genre"] == "trou_noir"
+	var ici := Vector2(_pos.x, _pos.y)
+	# Toute la trajectoire récente reste dans le cadre.
+	var loin := ici.length()
+	for p in _trace:
+		loin = maxf(loin, p.length())
+	var portee := maxf(1.25 * loin, 6.0)
+	var legende: Array = []
+	var ech := 0.5 * z.size.y / portee
+	var centre := z.get_center()
+	var cercle := func(r: float, couleur: Color, nom: String, plein := false) -> void:
+		var rayon := sqrt(r * r + a * a) * ech
+		if rayon < 1.5 or rayon > 0.5 * z.size.y:
+			return
+		if plein:
+			draw_circle(centre, rayon, Color(couleur, 0.35))
+		draw_arc(centre, rayon, 0.0, TAU, 64, couleur, 1.2)
+		if nom != "":
+			legende.append([nom, couleur])
+	if trou:
+		cercle.call(_par["isco"], Color(0.5, 0.85, 0.6), Textes.t("s_isco"))
+		cercle.call(_par["orbite_photons"], BLEU, Textes.t("s_photons"))
+		if a > 0.01:
+			cercle.call(2.0, JAUNE, Textes.t("s_ergo"))
+		cercle.call(_par["horizon"], ROUGE, Textes.t("horizon"), true)
+	else:
+		cercle.call(_par["surface"], JAUNE, "", true)
+	var points := PackedVector2Array()
+	for p in _trace:
+		var q := centre + Vector2(p.x, -p.y) * ech
+		if z.has_point(q):
+			points.append(q)
+	if points.size() >= 2:
+		draw_polyline(points, JAUNE, 1.8)
+	draw_circle(centre + Vector2(ici.x, -ici.y) * ech, 4.0, JAUNE)
+	if trou and a > 0.01:
+		# Sens de rotation du trou noir (et de l'entraînement de l'espace).
+		_texte(Vector2(z.end.x - 150, z.position.y + 16), Textes.t("s_sens"), JAUNE, 11)
+	for i in legende.size():
+		draw_line(Vector2(z.position.x + 8, z.end.y - 12 - 15 * i), Vector2(z.position.x + 24, z.end.y - 12 - 15 * i), legende[i][1], 2.0)
+		_texte(Vector2(z.position.x + 30, z.end.y - 8 - 15 * i), legende[i][0], legende[i][1], 11)
+
+
+## Courbure de l'espace : la surface de Flamm, z(r) = √(8M(r − 2M)). Elle a, entre deux cercles,
+## la même distance que l'espace réel : plus longue que la différence des rayons. Exacte sans
+## rotation, hors de l'horizon ; elle ne représente PAS le temps.
+func _plongement(z: Rect2) -> void:
+	draw_rect(z, Color(0.02, 0.03, 0.06, 0.55))
+	draw_rect(z, Color(0.35, 0.55, 0.85, 0.4), false, 1.0)
+	_texte(Vector2(z.position.x + 6, z.position.y - 6), Textes.t("s_plongement"), BLEU, 13)
+	var a: float = _par["rotation"]
+	var r: float = _m["r"]
+	if a > 0.01:
+		_texte(z.position + Vector2(10, 28), Textes.t("s_plong_kerr"), GRIS)
+		return
+	var bas: float = 2.0 if _par["genre"] == "trou_noir" else maxf(_par["surface"], 2.0)
+	var rmax := maxf(3.0 * r, 12.0)
+	var haut := sqrt(8.0 * (rmax - 2.0))
+	var ech := minf(0.5 * (z.size.x - 20.0) / rmax, (z.size.y - 44.0) / haut)
+	var centre := Vector2(z.get_center().x, z.position.y + 22.0)
+	var prof := func(rr: float) -> float:
+		return (haut - sqrt(8.0 * (maxf(rr, 2.0) - 2.0))) * ech
+	for cote in [-1.0, 1.0]:
+		var courbe := PackedVector2Array()
+		for i in 49:
+			var rr := bas + (rmax - bas) * pow(i / 48.0, 2.0)
+			courbe.append(centre + Vector2(cote * rr * ech, prof.call(rr)))
+		draw_polyline(courbe, BLEU, 1.6)
+	draw_line(centre + Vector2(-bas * ech, prof.call(bas)), centre + Vector2(bas * ech, prof.call(bas)),
+		ROUGE if _par["genre"] == "trou_noir" else JAUNE, 2.0)
+	if r > bas:
+		draw_circle(centre + Vector2(r * ech, prof.call(r)), 4.0, JAUNE)
+		# Un mètre de rayon coûte 1/√(1 − 2M/r) mètres de chemin.
+		_texte(Vector2(z.position.x + 10, z.end.y - 10), Textes.t("s_metre") % Textes.nombre(1.0 / sqrt(1.0 - 2.0 / r)), JAUNE)
+	else:
+		_texte(Vector2(z.position.x + 10, z.end.y - 10), Textes.t("s_plong_dedans"), ROUGE)

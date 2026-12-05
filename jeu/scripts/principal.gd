@@ -10,7 +10,7 @@ extends Node
 ##   --disque=froid  --arriere  --lacet=DEGRES --tangage=DEGRES (orientation de départ)
 ##   --vitesse=BETA ou --rapidite=ETA (impulsion de départ vers l'avant)  --fige (le temps ne s'écoule pas)
 ##   --nu (sans instruments ni aide)
-##   --croisiere=CLE_DESTINATION --g=ACCELERATION (voyage accéléré, retournement à mi-parcours) --niveau=1|2|3
+##   --croisiere=CLE_DESTINATION --g=ACCELERATION (voyage accéléré, retournement à mi-parcours) --niveau=1|2|3 --schema=1|2
 ##   --capture=CHEMIN.png  --instruments=CHEMIN.json (écrit, puis quitte)
 
 const G0 := 9.80665
@@ -67,6 +67,7 @@ func _ready() -> void:
 	_construire_scene()
 	_demarrer()
 	_niveau = clampi(int(_args.get("niveau", "1")) - 1, 0, 2)
+	_schemas.vue = clampi(int(_args.get("schema", "1")) - 1, 0, 1)
 	if _args.has("nu"):
 		_panneau_droit.visible = false
 		_texte.get_parent().visible = false
@@ -260,7 +261,15 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 		KEY_V: _arriere = not _arriere
 		KEY_T: _disque_froid = not _disque_froid
 		KEY_H: _texte.get_parent().visible = not _texte.get_parent().visible
-		KEY_G: _panneau_droit.visible = not _panneau_droit.visible
+		KEY_G:
+			# Trois états : espace-temps, vue de dessus et courbure, masqué.
+			if not _panneau_droit.visible:
+				_panneau_droit.visible = true
+				_schemas.vue = 0
+			elif _schemas.vue == 0:
+				_schemas.vue = 1
+			else:
+				_panneau_droit.visible = false
 		KEY_N: _niveau = (_niveau + 1) % 3
 		KEY_R: _demarrer()
 
@@ -302,7 +311,8 @@ func _process(delta: float) -> void:
 
 	var m: Dictionary = _sim.mesures(_masse_kg)
 	_envoyer_camera(m)
-	_schemas.maj(m, _par)
+	var cam: PackedFloat32Array = _sim.camera()
+	_schemas.maj(m, _par, Vector3(cam[0], cam[1], cam[2]))
 	_chrono_texte -= delta
 	if _chrono_texte <= 0.0:
 		_chrono_texte = 0.1
