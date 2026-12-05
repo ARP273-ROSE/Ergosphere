@@ -100,3 +100,30 @@ d'univers perdait tous ses chiffres (distance, γ et Doppler faux ; le voyage ve
 mi-parcours, était touché aussi). Un voyage se calcule désormais par les formules fermées du mouvement
 hyperbolique, et le nuanceur applique l'aberration et le Doppler sans soustraction de grands nombres.
 Trois tests le vérifient, dont le voyage de la vidéo.
+
+## Audit général (05/12, après le disque relativiste)
+
+| Domaine | Contrôle fait | Résultat |
+|---|---|---|
+| Physique du disque | forme fermée de Page et Thorne comparée à l'intégrale d'origine (4 rotations, 4 rayons) ; maximum du flux à 9,55 GM/c² et rendement de 5,72 % sans rotation, 32 % à a = 0,998 | conforme, tests dans `disque.rs` |
+| Physique de l'image | diamètre de l'ombre à r = 30 GM/c² (`outils/controle_rendu.sh`) | 174 px pour 174,6 attendus |
+| Lumière du disque | corps noir vu à la température g·T (I_ν/ν³ invariant) ; Doppler des orbites de Kepler-Kerr exactes | relu, conforme |
+| Robustesse | douze lancements avec des arguments absurdes (astre inconnu, rayon négatif, infini ou non numérique, rotation 5, vitesse 2, masse négative, figure inconnue) | aucun plantage, une image rendue à chaque fois |
+| Sécurité du lanceur | relecture : outil et scène lancés par liste d'arguments (jamais par un interpréteur de commandes), nombres validés et réécrits, délai et taille de sortie bornés ; mise à jour en https seul, signée | rien à corriger |
+| Dépendances Rust | `cargo deny check` (failles connues, licences, sources) | advisories, bans, licenses, sources : ok |
+| Parallélisme | l'image est calculée par la carte graphique, un rayon par pixel, tous en parallèle ; le processeur n'intègre qu'une trajectoire (le vaisseau) par image, quelques microsecondes | le module `parallele` et la dépendance `rayon` ne servaient à rien : retirés |
+| Goulots d'étranglement | le coût est celui du nuanceur : au plus 110, 180 ou 260 pas de Runge-Kutta par pixel selon la qualité, quatre évaluations de la métrique par pas ; la résolution interne se règle seule pour tenir 45 images par seconde | disque étendu : image identique à 110 et 260 pas (18 pixels d'écart sur 1,44 million) |
+
+Limites de réalisme qui restent, annoncées :
+
+- **Le disque mince ne convient pas à tous les astres.** M87* rayonne très en dessous d'un dixième de la
+  luminosité d'Eddington, par un gaz chaud, épais et peu lumineux, pas par un disque mince opaque. Le taux
+  d'Eddington est le même pour tous les astres : il faudrait une valeur mesurée et sourcée par astre.
+- Disque sans épaisseur ni turbulence ; émission isotrope (pas d'assombrissement vers le bord) ; au-delà du
+  rayon où il tombe à 1 000 K le disque n'est plus montré du tout, alors qu'un gaz froid cacherait encore les
+  étoiles : vu de plus loin que ce rayon, son contour sombre est net.
+- Étoiles : catalogue jusqu'à la magnitude 6,5, ciel du voisinage solaire ; amplification plafonnée à 60 ;
+  chaque étoile est une tache d'un pixel environ.
+- Nuanceur en simple précision ; espace traité comme plat au-delà de 10⁶ GM/c².
+- Non mesuré dans cet audit : la cadence réelle sur carte graphique après l'extension du disque (les essais
+  ici tournent sans carte graphique).

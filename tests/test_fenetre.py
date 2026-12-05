@@ -77,7 +77,7 @@ def test_ouverture(app, prete, tmp_path):
     assert w.astre_choisi()["genre"] == "trou_noir"              # premier choix : un trou noir
     assert w.btn_lancer.isEnabled() and w.btn_lancer.text() == "Lancer"
     assert w.depart.count() == 3 and w.depart.currentData() == "orbite"
-    assert w.rayon.value() == 60.0 and w.masse.value() == 1000.0      # disque d'accrétion : départ au large
+    assert w.rayon.value() == 300.0 and w.masse.value() == 1000.0      # disque d'accrétion : départ au large
     assert w.lieu_rayon.value() == 12.0
     assert w.destination.count() == len(w.destinations) + 1 and w.lieu_astre.count() == 9
     assert w.lieu_astre.currentData() == w.astre_choisi()["cle"]

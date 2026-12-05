@@ -206,3 +206,7 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   disque est suivi jusqu'à 1 000 K (`disque::rayon_visible`), les rayons qui vont vers son plan ne sont plus
   rendus au ciel à `r_loin`. Vu de r = 60, le disque est une plaine qui s'assombrit vers le large. À savoir :
   une orbite inclinée traverse désormais le plan du disque.
+- **Audit général** (performance, robustesse, sécurité, parallélisme, physique) : tableau dans `docs/AUDIT.md`.
+  Rien de cassé ; module `parallele` et dépendance `rayon` retirés (inutilisés) ; départ proposé à 300 GM/c² pour
+  les astres à disque. À faire : mesurer la cadence sur carte graphique ; taux d'Eddington sourcé par astre (M87*
+  n'a pas de disque mince en réalité).

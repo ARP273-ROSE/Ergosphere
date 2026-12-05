@@ -18,7 +18,7 @@ from . import __version__, coeur, style
 from .i18n import ABSENT, LANGUES, definir_langue, duree, langue, longueur, nombre, tr
 
 RACINE = Path(__file__).resolve().parent.parent
-RAYON_AVEC_DISQUE = 60.0          # GM/c² : hors du disque d'accrétion (qui s'étend jusqu'à 24 au moins)
+RAYON_AVEC_DISQUE = 300.0         # GM/c² : assez loin pour voir le disque d'accrétion s'éteindre vers le large
 RAYON_PAR_DEFAUT = 12.0           # GM/c² : au large de la dernière orbite stable d'un trou noir sans rotation
 MOTEURS = (("photons", 1.0), ("fusion", 0.1), ("libre", None))
 # Seuils du verdict de marée, en g entre la tête et les pieds : des ordres de grandeur pour situer

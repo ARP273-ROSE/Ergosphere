@@ -16,7 +16,6 @@ pub mod hote;
 pub mod integrateur;
 pub mod jet;
 pub mod metrique;
-pub mod parallele;
 pub mod rayon_lumiere;
 pub mod restreinte;
 pub mod unites;
