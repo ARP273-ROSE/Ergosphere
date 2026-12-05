@@ -47,6 +47,8 @@ var _schemas: Schemas
 var _lecon: RichTextLabel
 var _panneau_droit: PanelContainer
 var _niveau := 0
+var _cap := Vector2(90.0, 30.0)   # direction galactique du mouvement (l, b en degrés)
+var _diffus := {}
 var _voyage := {}           # vide hors voyage ; sinon destination, distance, durée de bord totale
 const ARRIVEES := {"cygnus_x1": "cygnus_x1", "centre_galactique": "sgr_a", "m87": "m87", "3c273": "3c273", "sirius": "sirius_b"}
 
@@ -96,6 +98,14 @@ func _demarrer() -> void:
 	if not ok:
 		push_error("départ impossible : " + cle)
 		_sim.demarrer("sgr_a", -1.0, "orbite", 12.0, deg_to_rad(8.0))
+	# La Voie lactée est inclinée de 60° sur le plan équatorial de l'astre (choix de mise en scène) ; en
+	# voyage, le ciel est tourné pour que le cap (axe x) pointe vers la vraie direction de la destination.
+	var rot := Basis(Vector3(1, 0, 0), deg_to_rad(60.0))
+	_cap = Vector2(90.0, 30.0)
+	if not _voyage.is_empty():
+		_cap = Vector2(_voyage["l_deg"], _voyage["b_deg"])
+		rot = Basis(Vector3(0, 0, 1), deg_to_rad(_cap.x)) * Basis(Vector3(0, 1, 0), -deg_to_rad(_cap.y))
+	_materiau.set_shader_parameter("ciel_rot", rot)
 	_par = _sim.parametres()
 	_sort = 0
 	_fin.visible = false
@@ -166,11 +176,15 @@ func _construire_scene() -> void:
 	var image := Image.create_from_data(_table_n, 2, false, Image.FORMAT_RGBAF, octets.to_byte_array())
 	_materiau.set_shader_parameter("table", ImageTexture.create_from_image(image))
 	_materiau.set_shader_parameter("table_n", _table_n)
+	var td: PackedFloat32Array = _sim.table_diffus(_table_n)
+	_materiau.set_shader_parameter("table_diffus", ImageTexture.create_from_image(
+		Image.create_from_data(_table_n, 2, false, Image.FORMAT_RGBAF, td.to_byte_array())))
+	_materiau.set_shader_parameter("diffus_n", _table_n)
+	_materiau.set_shader_parameter("poussiere", ImageTexture.create_from_image(
+		Image.create_from_data(360, 180, false, Image.FORMAT_RF, _sim.carte_poussiere().to_byte_array())))
 	_materiau.set_shader_parameter("ciel", load("res://ciel/voie_lactee.jpg") as Texture2D)
 	_materiau.set_shader_parameter("etoiles", _texture_etoiles())
 	_materiau.set_shader_parameter("etoiles_n", CASES_ETOILES)
-	# La Voie lactée est inclinée de 60° sur le plan équatorial de l'astre (choix de mise en scène).
-	_materiau.set_shader_parameter("ciel_rot", Basis(Vector3(1, 0, 0), deg_to_rad(60.0)))
 
 	_ecran = TextureRect.new()
 	_ecran.texture = _vue.get_texture()
@@ -377,8 +391,6 @@ func _envoyer_camera(m: Dictionary) -> void:
 	if _par["genre"] != "trou_noir":
 		t_expo = maxf(t_expo, _par["temperature_surface"])
 	var d_avant: float = m["doppler_avant"]
-	if not is_nan(d_avant):
-		t_expo = maxf(t_expo, _par["fond_cosmologique_k"] * d_avant)
 	t_expo = maxf(t_expo, 3000.0)
 	_log_expo = lerpf(_log_expo, _log_luminance(t_expo) - 0.5, 1.0 if _images < 3 else 0.08)
 	_materiau.set_shader_parameter("log_expo", _log_expo)
@@ -387,6 +399,18 @@ func _envoyer_camera(m: Dictionary) -> void:
 	_filtre_ciel = 1.0
 	if not is_nan(d_avant) and d_avant > 1.0:
 		_filtre_ciel = pow(10.0, 0.75 * (_log_luminance(5000.0 * d_avant) - _log_luminance(5000.0)))
+	# Lumières diffuses (fond cosmologique, poussières, radio), en candelas par mètre carré : le filtre
+	# monte pour que la plus brillante en vue reste lisible. Convention : la valeur 1 de l'image de la Voie
+	# lactée vaut 2,5·10⁻³ cd/m² (ses régions les plus brillantes, environ 19 mag/arcsec²).
+	_diffus = _sim.ciel_diffus(d_avant if not is_nan(d_avant) else 1.0, _cap.x, _cap.y)
+	var log_ref := log(2.5e-3) / log(10.0)
+	# L'œil s'adapte à la lumière qu'il reçoit : le filtre suit l'éclairement, de sorte que le voile
+	# d'éblouissement à 2° de la tache (2,5 E cd/m²) soit rendu au quart de l'échelle. La tache elle-même sature.
+	var lux: float = _diffus["lux_fond"] + _diffus["lux_poussiere"] + _diffus["lux_radio"]
+	_filtre_ciel = maxf(_filtre_ciel, 10.0 * lux / 2.5e-3)
+	var v: Vector3 = _diffus["voile"]
+	_materiau.set_shader_parameter("voile", v * (10.0 * lux / 2.5e-3 * 1.6 / _filtre_ciel))
+	_materiau.set_shader_parameter("log_ref_diffus", log_ref - 7.910348 + log(_filtre_ciel / 1.6) / log(10.0))
 	_materiau.set_shader_parameter("expo_ciel", 1.6 / _filtre_ciel)
 	_materiau.set_shader_parameter("expo_etoiles", 25.0 / _filtre_ciel)
 
@@ -487,6 +511,12 @@ func _afficher(m: Dictionary) -> void:
 	s += _ligne("arriere", "ν × %s" % Textes.nombre(m["doppler_arriere"]))
 	if not is_nan(m["doppler_avant"]):
 		s += _ligne("fond", "%s K" % Textes.nombre(_par["fond_cosmologique_k"] * m["doppler_avant"]))
+	if not _diffus.is_empty():
+		var lux: float = _diffus["lux_fond"] + _diffus["lux_poussiere"] + _diffus["lux_radio"]
+		if lux > 1.0e-3:
+			s += _ligne("eclairement", "%s lux = %s × %s" % [Textes.nombre(lux), Textes.nombre(lux / _diffus["lux_soleil"]), Textes.t("plein_soleil")])
+			s += "      [color=#8a93a3]%s %s · %s %s · %s %s lux[/color]\n" % [Textes.t("src_poussiere"), Textes.nombre(_diffus["lux_poussiere"]),
+				Textes.t("src_fond"), Textes.nombre(_diffus["lux_fond"]), Textes.t("src_radio"), Textes.nombre(_diffus["lux_radio"])]
 	s += "[color=#8a93a3]%s : %s %s · %s : %d×%d, %.0f/s" % [Textes.t("temps"), Textes.duree(_rythme), Textes.t("par_s"),
 		Textes.t("image"), _vue.size.x, _vue.size.y, 1.0 / maxf(_duree_image, 1.0e-4)]
 	if _filtre_ciel > 1.5:

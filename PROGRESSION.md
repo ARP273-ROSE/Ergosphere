@@ -58,8 +58,10 @@ Tableau complet dans `docs/AUDIT.md`. Ses chiffres (15,5 min de bord pour 26 700
 ce voyage : l'intégration pas à pas était fausse au-delà de γ ≈ 10⁷ → un voyage passe maintenant par
 `crates/ergosphere-coeur/src/croisiere.rs` (formules fermées) et par un chemin dédié du nuanceur.
 En croisière, les flèches tournent le regard ; la poussée reste sur l'axe du trajet (pilote automatique).
-Manquent par rapport à la vidéo : poussières et radio de la Galaxie décalées vers le visible, structure du
-centre galactique, Galaxie en trois dimensions, éclairement en lux, modèle de l'œil.
+Ajouté ensuite le même jour (`diffus.rs`) : poussières, radio et fond cosmologique en unités absolues,
+éclairement en lux, voile d'éblouissement, ciel orienté vers la vraie direction de la destination.
+Manquent encore : carte mesurée des poussières et du ciel radio, structure du centre galactique, Galaxie en
+trois dimensions, reste du modèle de l'œil.
 
 ## PAS vérifié
 

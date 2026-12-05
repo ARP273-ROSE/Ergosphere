@@ -13,7 +13,7 @@ use ergosphere_coeur::metrique::Kerr;
 use ergosphere_coeur::restreinte;
 use ergosphere_coeur::unites::{C, T_FOND_COSMOLOGIQUE};
 use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
-use ergosphere_coeur::{couleur, energie};
+use ergosphere_coeur::{couleur, diffus, energie};
 use godot::prelude::*;
 
 /// Point d'entrée de l'extension : seul endroit de la liaison où `unsafe` apparaît.
@@ -89,6 +89,7 @@ impl ErgosphereSimulation {
                 vdict! {
                     "cle" => d.cle, "nom_fr" => d.nom_fr, "nom_en" => d.nom_en,
                     "distance_m" => d.distance_m, "expansion" => d.expansion, "source" => d.source,
+                    "l_deg" => d.galactique.0, "b_deg" => d.galactique.1,
                 }
                 .to_variant()
             })
@@ -114,6 +115,61 @@ impl ErgosphereSimulation {
         let mut t: Vec<f32> = couleur::table(n).into_iter().flatten().collect();
         t.extend(couleur::table_inverse(n));
         PackedFloat32Array::from(t.as_slice())
+    }
+
+    /// Table des lumières diffuses pour le nuanceur : `n` × (r, v, b, log₁₀ luminance) pour les
+    /// poussières (opacité 1), puis autant pour la radio, en log₁₀ du décalage Doppler de 0 à 12.
+    #[func]
+    fn table_diffus(&self, n: i64) -> PackedFloat32Array {
+        let t: Vec<f32> = diffus::table(n.clamp(2, 4096) as usize).into_iter().flatten().collect();
+        PackedFloat32Array::from(t.as_slice())
+    }
+
+    /// Carte de l'opacité des poussières (360 × 180, coordonnées galactiques, même projection que le ciel).
+    #[func]
+    fn carte_poussiere(&self) -> PackedFloat32Array {
+        PackedFloat32Array::from(diffus::carte_poussiere())
+    }
+
+    /// Lumières diffuses : luminance maximale en vue (log₁₀ cd/m²) jusqu'au décalage `d_avant`, et, en
+    /// croisière, éclairement (lux) d'une surface tournée vers l'avant du mouvement, source par source.
+    /// (`l_deg`, `b_deg`) : direction galactique du mouvement.
+    #[func]
+    fn ciel_diffus(&self, d_avant: f64, l_deg: f64, b_deg: f64) -> VarDictionary {
+        let (l, b) = (l_deg.to_radians(), b_deg.to_radians());
+        let axe = [b.cos() * l.cos(), b.cos() * l.sin(), b.sin()];
+        let tau = diffus::tau_carte(axe);
+        let mut log_max = -1000.0_f64;
+        if d_avant.is_finite() && d_avant > 1.0 {
+            let fin = d_avant.log10().min(diffus::LOG_D_MAX);
+            for i in 0..=80 {
+                let d = 10f64.powf(fin * f64::from(i) / 80.0);
+                log_max = log_max
+                    .max(diffus::log_luminance(diffus::Source::Fond, d))
+                    .max(diffus::log_luminance(diffus::Source::Poussiere, d) + tau.max(1e-300).log10())
+                    .max(diffus::log_luminance(diffus::Source::Radio, d));
+            }
+        }
+        let lux = match self.partie.as_ref().and_then(|p| p.croisiere.as_ref()) {
+            Some(c) => diffus::eclairement(c.eta, axe),
+            None => [0.0; 3],
+        };
+        // Teinte du voile d'éblouissement : celle des sources, pondérée par leur éclairement.
+        let total = (lux[0] + lux[1] + lux[2]).max(1e-300);
+        let d = d_avant.max(1.0);
+        let sources = [diffus::Source::Fond, diffus::Source::Poussiere, diffus::Source::Radio];
+        let mut voile = [0.0_f64; 3];
+        for (k, source) in sources.into_iter().enumerate() {
+            let t = diffus::teinte(source, d);
+            for j in 0..3 {
+                voile[j] += lux[k] / total * t[j];
+            }
+        }
+        vdict! {
+            "voile" => Vector3::new(voile[0] as f32, voile[1] as f32, voile[2] as f32),
+            "log_lum_max" => log_max, "lux_fond" => lux[0], "lux_poussiere" => lux[1], "lux_radio" => lux[2],
+            "lux_soleil" => diffus::LUX_SOLEIL, "tau_avant" => tau,
+        }
     }
 
     /// Commence une partie. `rotation` négative : celle du catalogue. `depart` : `orbite`,

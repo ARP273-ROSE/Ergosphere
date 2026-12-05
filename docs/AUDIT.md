@@ -80,18 +80,19 @@ Ce que la vidéo montre, et où en est Ergosphère :
 | Décalage Doppler des étoiles (couleur et éclat) | **Fait** (corps noirs du catalogue) |
 | Fond cosmologique décalé jusqu'au visible | **Fait** (corps noir à 2,7255 K × Doppler) |
 | Carburant et énergie dépensée | **Fait** (énergie, et depuis le 05/12 le rapport de masse) |
-| Lueur thermique des poussières de la Galaxie (≈ 19 K, infrarouge lointain) | **Absent** |
-| Rayonnement radio synchrotron de la Galaxie, dominant aux très grands γ | **Absent** |
-| Gaz ionisé opaque aux ondes radio près du centre | **Absent** |
+| Lueur thermique des poussières de la Galaxie (≈ 19 K, infrarouge lointain) | **Fait** le 05/12 (modèle de disque, pas de carte mesurée) |
+| Rayonnement radio de la Galaxie, dominant aux très grands γ | **Fait** le 05/12 (spectre moyen des pôles : plan sous-estimé) |
+| Gaz ionisé opaque aux ondes radio | **En partie** : absorption moyenne du spectre de Cane, rien de propre au centre |
 | Structure du centre : disque circumnucléaire, mini-spirale, amas d'étoiles, étoiles S | **Absent** |
 | Galaxie en trois dimensions : les étoiles défilent, le ciel change à l'arrivée | **Absent** : le ciel est à l'infini, le même au départ et à l'arrivée |
-| Éclairement absolu (lux, comparaison au plein soleil) | **Absent** : exposition relative seulement |
-| Modèle de l'œil (pupille, adaptation, éblouissement, traînées, vision de nuit) | **Absent** : un filtre automatique et une courbe de rendu |
+| Éclairement absolu (lux, comparaison au plein soleil) | **Fait** le 05/12, hors étoiles |
+| Modèle de l'œil (pupille, adaptation, éblouissement, traînées, vision de nuit) | **En partie** : filtre réglé sur l'éclairement et voile d'éblouissement ; le reste absent |
 | Vaisseau modélisé autour de l'observateur | **Absent** (hors sujet pour la physique) |
 
-Conséquence honnête : aux très grandes vitesses, la vidéo montre une tache de lumière devant (poussières,
-puis fond cosmologique, puis radio) dont l'éclat passe par plusieurs maximums ; Ergosphère ne rend que les
-étoiles et le fond cosmologique, donc une tache plus pâle et sans ces étapes.
+Recoupement : calculés indépendamment, les maximums d'éclairement valent ≈ 50 lux (poussières), ≈ 11 000 lux
+(fond cosmologique) et ≈ 2·10⁶ lux (radio). La vidéo annonce « un salon », « un jour couvert », puis 140 à
+330 fois le plein soleil : accord sur les deux premiers, radio six à quinze fois plus faible chez nous
+(spectre des pôles appliqué à tout le ciel). Détail dans `docs/PHYSIQUE.md`.
 
 Défaut trouvé en refaisant ce voyage, et corrigé : au-delà de γ ≈ 10⁷ l'intégration pas à pas de la ligne
 d'univers perdait tous ses chiffres (distance, γ et Doppler faux ; le voyage vers 3C 273 à 1 g, γ ≈ 10⁹ à

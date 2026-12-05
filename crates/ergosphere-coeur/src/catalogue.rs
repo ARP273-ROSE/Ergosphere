@@ -201,6 +201,8 @@ pub struct Destination {
     pub nom_en: &'static str,
     /// Distance (m).
     pub distance_m: f64,
+    /// Direction dans le ciel : longitude et latitude galactiques (degrés).
+    pub galactique: (f64, f64),
     /// Vrai si l'expansion de l'univers n'est plus négligeable : le calcul en espace plat sous-estime.
     pub expansion: bool,
     /// Origine de la valeur.
@@ -211,6 +213,7 @@ pub struct Destination {
 pub const DESTINATIONS: [Destination; 7] = [
     Destination {
         cle: "proxima",
+        galactique: (313.94, -1.93),
         nom_fr: "Proxima du Centaure",
         nom_en: "Proxima Centauri",
         distance_m: 4.2465 * ANNEE_LUMIERE,
@@ -219,6 +222,7 @@ pub const DESTINATIONS: [Destination; 7] = [
     },
     Destination {
         cle: "sirius",
+        galactique: (227.23, -8.89),
         nom_fr: "Sirius",
         nom_en: "Sirius",
         distance_m: 8.6 * ANNEE_LUMIERE,
@@ -227,6 +231,7 @@ pub const DESTINATIONS: [Destination; 7] = [
     },
     Destination {
         cle: "cygnus_x1",
+        galactique: (71.33, 3.07),
         nom_fr: "Cygnus X-1",
         nom_en: "Cygnus X-1",
         distance_m: 7_200.0 * ANNEE_LUMIERE,
@@ -235,6 +240,7 @@ pub const DESTINATIONS: [Destination; 7] = [
     },
     Destination {
         cle: "centre_galactique",
+        galactique: (359.94, -0.05),
         nom_fr: "centre de la Galaxie",
         nom_en: "Galactic centre",
         distance_m: 26_996.0 * ANNEE_LUMIERE,
@@ -243,6 +249,7 @@ pub const DESTINATIONS: [Destination; 7] = [
     },
     Destination {
         cle: "andromede",
+        galactique: (121.17, -21.57),
         nom_fr: "galaxie d'Andromède",
         nom_en: "Andromeda galaxy",
         distance_m: 2.5e6 * ANNEE_LUMIERE,
@@ -251,6 +258,7 @@ pub const DESTINATIONS: [Destination; 7] = [
     },
     Destination {
         cle: "m87",
+        galactique: (283.78, 74.49),
         nom_fr: "galaxie M87",
         nom_en: "galaxy M87",
         distance_m: 5.48e7 * ANNEE_LUMIERE,
@@ -259,6 +267,7 @@ pub const DESTINATIONS: [Destination; 7] = [
     },
     Destination {
         cle: "3c273",
+        galactique: (289.95, 64.36),
         nom_fr: "quasar 3C 273",
         nom_en: "quasar 3C 273",
         distance_m: 2.4e9 * ANNEE_LUMIERE,

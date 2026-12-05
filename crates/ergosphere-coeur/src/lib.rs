@@ -9,6 +9,7 @@
 pub mod catalogue;
 pub mod couleur;
 pub mod croisiere;
+pub mod diffus;
 pub mod energie;
 pub mod hote;
 pub mod integrateur;

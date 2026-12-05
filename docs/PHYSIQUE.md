@@ -76,3 +76,36 @@ résultat exact, pas un défaut. Le Doppler affiché est calculé par une forme 
 | Impulsion et Doppler loin de l'astre | relativité restreinte | 10⁻⁸ |
 | Voyages à 1 g (Proxima, centre galactique, Andromède) | SageMath | 12 chiffres |
 | **Image rendue** : diamètre de l'ombre à r = 30 M | 174,6 px | 2 px (mesuré : 174) |
+
+## Lumières diffuses du ciel à très grande vitesse
+
+Au repos, trois lumières remplissent le ciel sans que l'œil les voie. Vues avec un décalage Doppler
+D = ν_reçue/ν_émise, elles gardent I_ν/ν³ : leur intensité devient D³ I(ν/D), intégrée ensuite sur la
+sensibilité de l'œil (CIE 1931). Code : `crates/ergosphere-coeur/src/diffus.rs`.
+
+| Source | Modèle au repos | Origine |
+|---|---|---|
+| Fond cosmologique | corps noir à 2,7255 K, isotrope | Fixsen 2009 |
+| Poussières de la Galaxie | I_ν = τ₃₅₃ (ν/353 GHz)^β B_ν(T), T = 19,7 K, β = 1,62 ; τ₃₅₃ = 7,0·10⁻²⁷ cm² × N_H | Planck 2013 XI (moyennes du ciel) |
+| Colonne d'hydrogène N_H | disque exponentiel : 0,9 cm⁻³ au Soleil, échelles 4,5 kpc en rayon et 0,11 kpc en hauteur | **MODÈLE** calé sur 3·10²⁰ cm⁻² aux pôles et A_V ≈ 30 à 40 vers le centre |
+| Radio | I = 2,48·10⁻²⁰ ν^−0,52 (1 − e^−τ)/τ + 1,06·10⁻²⁰ ν^−0,80 e^−τ W m⁻² Hz⁻¹ sr⁻¹, τ = 5,0 ν^−2,1, ν en MHz | Cane 1979 (spectre moyen des pôles), appliqué à tout le ciel : **MODÈLE** |
+
+Un corps noir modifié décalé reste un corps noir modifié, de température D·T et d'opacité multipliée par
+D^−β : les poussières s'allument vers D ≈ 100, culminent, puis s'effacent. Le terme (1 − e^−τ)/τ du spectre
+radio est l'absorption par le gaz ionisé de la Galaxie : en deçà de 3 MHz environ le ciel radio s'éteint,
+ce qui borne l'éclat aux vitesses extrêmes.
+
+**Éclairement.** Pour une surface tournée vers l'avant, E = ∫ L(D) cos θ′ dΩ′ avec
+D = 1/(γ(1 − β cos θ′)), intégré en ln D. Résultats (cap sur le centre galactique) : poussières ≈ 50 lux
+vers γ ≈ 300, fond cosmologique ≈ 11 000 lux vers γ ≈ 7 000, radio ≈ 2·10⁶ lux (une vingtaine de fois le
+plein soleil, pris à 10⁵ lux) vers γ ≈ 4·10⁸. Les deux premiers recoupent une vidéo de référence qui annonce
+« un salon » puis « un jour couvert » ; pour la radio elle annonce 140 à 330 fois le soleil : l'écart vient
+de ce que le spectre des pôles sous-estime le plan de la Galaxie.
+
+**Rendu.** La valeur 1 de l'image de la Voie lactée est prise égale à 2,5·10⁻³ cd/m² (convention, à un
+facteur 2 près). Le filtre du ciel suit l'éclairement, comme un œil qui s'adapte. Autour de la tache, un
+voile d'éblouissement de luminance 10·E/θ² (E en lux, θ en degrés ; Stiles-Holladay, repris par la CIE).
+
+**Limites.** Pas de carte mesurée des poussières ni du ciel radio ; pas de raies du gaz ; l'éclairement
+ne compte pas les étoiles ; le reste du modèle de l'œil (pupille, adaptation lente, images rémanentes)
+n'est pas fait ; le ciel reste celui du voisinage du Soleil pendant tout le trajet.

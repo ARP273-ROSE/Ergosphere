@@ -32,6 +32,15 @@ uniform sampler2D table : filter_nearest;
 uniform int table_n = 256;
 uniform float log_expo = 0.0;         // log10 de la luminance rendue à 1
 uniform float expo_ciel = 2.5;
+// Lumières diffuses en unités absolues : table (poussières, radio) par log₁₀ du décalage, carte de l'opacité
+// des poussières, et luminance rendue à 1 (log₁₀, unité de la table), filtre compris.
+uniform sampler2D table_diffus : filter_nearest;
+uniform int diffus_n = 256;
+uniform sampler2D poussiere : repeat_enable, filter_linear;
+uniform float log_ref_diffus = -10.5;
+// Voile d'éblouissement de l'œil (Stiles-Holladay, repris par la CIE) : une source qui éclaire l'œil de E lux
+// ajoute, à θ degrés d'elle, une luminance de 10·E/θ². `voile` vaut 10·E déjà ramené à l'échelle de l'écran.
+uniform vec3 voile = vec3(0.0);
 uniform float tan_demi_champ = 0.7;
 uniform float aspect = 1.7778;
 uniform int pas_max = 220;
@@ -132,7 +141,19 @@ vec3 couleur_ciel(vec3 d, float g) {
 	vec4 apres = corps_noir(t0 * g);
 	c *= apres.rgb / max(avant.rgb, vec3(0.02)) * pow(10.0, clamp(apres.a - avant.a, -12.0, 5.0));
 	// Fond diffus cosmologique : 2,7 K au repos, mais g·2,7 K pour qui fonce.
-	c += emission(t_fond * g);
+	vec4 fond = corps_noir(t_fond * g);
+	c += fond.rgb * pow(10.0, clamp(fond.a - log_ref_diffus, -30.0, 4.0));
+	if (g > 1.0) {
+		// Poussières de la Galaxie (infrarouge lointain) et rayonnement radio, décalés vers le visible.
+		float x = clamp(log(g) / LOG10 / 12.0, 0.0, 1.0) * float(diffus_n - 1);
+		int i = min(int(floor(x)), diffus_n - 2);
+		float f = x - float(i);
+		vec4 p = mix(texelFetch(table_diffus, ivec2(i, 0), 0), texelFetch(table_diffus, ivec2(i + 1, 0), 0), f);
+		float tau = max(textureLod(poussiere, uv, 0.0).r, 1.0e-12);
+		c += p.rgb * pow(10.0, clamp(p.a + log(tau) / LOG10 - log_ref_diffus, -30.0, 4.0));
+		vec4 r = mix(texelFetch(table_diffus, ivec2(i, 1), 0), texelFetch(table_diffus, ivec2(i + 1, 1), 0), f);
+		c += r.rgb * pow(10.0, clamp(r.a - log_ref_diffus, -30.0, 4.0));
+	}
 	return c;
 }
 
@@ -238,6 +259,7 @@ void fragment() {
 	vec3 couleur = vec3(0.0);
 	vec3 dir_ciel = vec3(0.0);
 	bool est_ciel = false;
+	float angle_voile = -1.0;
 
 	for (int i = 0; i < pas; i++) {
 		vec3 dx1; vec3 dp1; vec3 dx2; vec3 dp2; vec3 dx3; vec3 dp3; vec3 dx4; vec3 dp4;
@@ -337,6 +359,7 @@ void fragment() {
 		vec3 travers = vu - (1.0 - un_moins_cos) * cr_vitesse;
 		dir_ciel = normalize(cos_repos * cr_vitesse + g_inf * travers);
 		est_ciel = true;
+		angle_voile = degrees(2.0 * asin(clamp(sqrt(0.5 * un_moins_cos), 0.0, 1.0)));
 	}
 
 	// Hors de la boucle : les écarts entre pixels voisins y sont bien définis.
@@ -344,6 +367,10 @@ void fragment() {
 	vec3 ey = ciel_rot * dFdy(dir_ciel);
 	if (est_ciel) {
 		couleur = couleur_ciel(dir_ciel, g_inf) + etoiles_ponctuelles(ciel_rot * dir_ciel, ex, ey, g_inf);
+	}
+
+	if (angle_voile >= 0.0) {
+		couleur += voile / max(angle_voile * angle_voile, 0.04);
 	}
 
 	// Rendu : compression des hautes lumières puis codage gamma.

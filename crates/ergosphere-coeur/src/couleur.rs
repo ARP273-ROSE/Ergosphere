@@ -63,6 +63,21 @@ pub fn corps_noir(t: f64) -> CorpsNoir {
     }
 }
 
+/// Passage de l'unité de luminance des tables aux candelas par mètre carré (en log₁₀) :
+/// 683 lm/W × 2hc² × (1 µm)⁻⁵ × pas de 1 nm.
+pub const LOG_CD_M2: f64 = 7.910_346;
+
+/// sRGB linéaire (plus grande composante ramenée à 1) d'un triplet CIE XYZ.
+pub fn rvb_de_xyz(xyz: [f64; 3]) -> [f64; 3] {
+    let m = [[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.2040, 1.0570]];
+    let mut rvb = [0.0; 3];
+    for i in 0..3 {
+        rvb[i] = (m[i][0] * xyz[0] + m[i][1] * xyz[1] + m[i][2] * xyz[2]).max(0.0);
+    }
+    let max = rvb[0].max(rvb[1]).max(rvb[2]).max(1e-300);
+    [rvb[0] / max, rvb[1] / max, rvb[2] / max]
+}
+
 /// Bornes de la table : log₁₀ de la température.
 pub const LOG_T_MIN: f64 = 2.0;
 /// Borne haute de la table.
