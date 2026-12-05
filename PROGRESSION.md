@@ -63,6 +63,12 @@ Ajouté ensuite le même jour (`diffus.rs`) : poussières, radio et fond cosmolo
 Manquent encore : carte mesurée des poussières et du ciel radio, structure du centre galactique, Galaxie en
 trois dimensions, reste du modèle de l'œil.
 
+Essais du 05/12 sur le PC (RTX 5070 Ti) après ces ajouts : voyage au centre galactique suivi jusqu'à
+γ = 4·10⁹ et au freinage, valeurs cohérentes avec les formules ; lumières diffuses et halo rendus comme ici ;
+voyage vers 3C 273 avec un ciel différent (plan galactique rejeté en arc). **Reste** : un léger motif en
+éventail au pôle de la carte du ciel, très atténué (lecture par niveaux), visible seulement en poussant la
+luminosité ; la vraie solution serait une carte en cube, sans pôle.
+
 ## PAS vérifié
 
 - **Pilotage au clavier** : jamais essayé à la main (seulement par arguments de départ).
