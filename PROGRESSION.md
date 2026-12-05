@@ -108,10 +108,16 @@ rotation, qualité, niveau du cours), Voyage (calcul + bouton « Partir » qui l
 Énergies. Tests : `python -m pytest -q tests` (environnement Python 3.12 + PyQt6) (97 verts, 1 sauté, une fois les
 fichiers suivis par git) ; `run.py --check` : OK.
 
+**Essai sur un PC Windows sans rien compiler** : `outils/essai_windows.sh` (compilation croisée
++ export Godot) pose `bin/ergosphere.exe` et `jeu_exporte/ergosphere_3d.exe` avec sa liaison ; ces
+dossiers ne sont pas versionnés. Sur le PC : `python run.py`, ou les raccourcis `.bat` de
+`jeu_exporte/`. L'export Linux a été essayé hors du dépôt (capture conforme) ; **l'exécutable
+Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlées : DLL système uniquement).
+
 À reprendre :
 - **Publication impossible en l'état** : `kit.json` attend un artefact `ergosphere-binaires` qu'aucun
-  workflow ne produit (il faut l'équivalent du `binaires.yml` de Cimes) ; pas d'`export_presets.cfg`,
-  les noms `jeu_exporte/ergosphere_3d*` sont provisoires.
+  workflow ne produit (il faut l'équivalent du `binaires.yml` de Cimes) ; préréglages d'export présents pour Linux et
+  Windows seulement (macOS et Linux ARM à écrire).
 - Jamais essayé : Windows, macOS, construction des paquets, mise à jour, envoi d'un rapport.
 - Manuel PDF absent (le menu Aide le dit). `source` des astres seulement en français.
 - Seuils du verdict de marée (0,01 / 1 / 10 g) : ordres de grandeur, à valider.
