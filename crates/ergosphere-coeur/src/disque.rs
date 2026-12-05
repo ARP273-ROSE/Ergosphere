@@ -51,15 +51,40 @@ pub fn temperature(masse_kg: f64, a: f64, taux: f64, r: f64) -> f64 {
     (flux / SIGMA_SB).powf(0.25)
 }
 
+/// Température (K) sous laquelle le disque ne donne plus de lumière visible mesurable : à 1 000 K, un
+/// corps noir a une luminance visible dix milliards de fois plus faible qu'à 10 000 K.
+pub const T_INVISIBLE: f64 = 1000.0;
+
+/// Rayon (GM/c²) où le disque, en se refroidissant vers l'extérieur, passe sous `T_INVISIBLE` : on
+/// n'en montre rien au-delà. Plafonné à 10⁷ GM/c².
+pub fn rayon_visible(masse_kg: f64, a: f64, taux: f64) -> f64 {
+    // Au-delà du maximum la température décroît : dichotomie en log r.
+    let (mut bas, mut haut) = (10.0 * Kerr::new(a).isco(true), 1e7);
+    if temperature(masse_kg, a, taux, bas) < T_INVISIBLE {
+        return bas;
+    }
+    if temperature(masse_kg, a, taux, haut) > T_INVISIBLE {
+        return haut;
+    }
+    for _ in 0..60 {
+        let milieu = (bas * haut).sqrt();
+        if temperature(masse_kg, a, taux, milieu) > T_INVISIBLE {
+            bas = milieu;
+        } else {
+            haut = milieu;
+        }
+    }
+    haut
+}
+
 /// Table de `n` températures (K) du bord interne (dernière orbite stable) au rayon `r_ext`, régulière
-/// en u = √((r − r_int)/(r_ext − r_int)) : la température part en racine au bord interne, donc en
-/// droite dans cette variable. Renvoie aussi la température maximale.
+/// en u = ln(r/r_int)/ln(r_ext/r_int). Renvoie aussi la température maximale.
 pub fn table(masse_kg: f64, a: f64, taux: f64, r_ext: f64, n: usize) -> (Vec<f32>, f64) {
     let r_int = Kerr::new(a).isco(true);
     let t: Vec<f64> = (0..n)
         .map(|i| {
             let u = i as f64 / (n - 1) as f64;
-            temperature(masse_kg, a, taux, r_int + u * u * (r_ext - r_int))
+            temperature(masse_kg, a, taux, r_int * (r_ext / r_int).powf(u))
         })
         .collect();
     let maxi = t.iter().copied().fold(0.0, f64::max);
@@ -126,10 +151,14 @@ mod tests {
 
     #[test]
     fn table_coherente() {
-        let (t, maxi) = table(10.0 * 1.988_41e30, 0.5, 0.1, 24.0, 512);
+        let (t, maxi) = table(10.0 * 1.988_41e30, 0.5, 0.1, 24.0, 4096);
         assert_eq!(t[0], 0.0);
         // Dix masses solaires à un dixième d'Eddington : quelques millions de kelvins.
         assert!(maxi > 2e6 && maxi < 2e7, "{maxi}");
+        // Bord visible : la température y vaut bien le seuil, et le rayon est très au-delà du maximum.
+        let r = rayon_visible(10.0 * 1.988_41e30, 0.5, 0.1);
+        assert!((temperature(10.0 * 1.988_41e30, 0.5, 0.1, r) / T_INVISIBLE - 1.0).abs() < 1e-6);
+        assert!(r > 1e4, "{r}");
         assert!((f64::from(t.iter().copied().fold(0.0f32, f32::max)) - maxi).abs() < 1.0);
     }
 }

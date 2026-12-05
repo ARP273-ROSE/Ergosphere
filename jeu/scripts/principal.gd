@@ -157,13 +157,14 @@ func _demarrer() -> void:
 	_voie_lactee = _par["genre"] == "etoile" or not _voyage.is_empty() or _args.get("ciel", "") == "photo"
 	_materiau.set_shader_parameter("ciel_diffus", _voie_lactee)
 	_materiau.set_shader_parameter("disque_rin", _par["disque_interne"])
-	var r_ext := maxf(4.0 * _par["disque_interne"], 24.0)
+	# Le disque va jusqu'où il reste visible (calculé par le cœur) : pas de bord conventionnel.
+	var r_ext: float = _par["disque_externe"]
 	_materiau.set_shader_parameter("disque_rout", r_ext)
 	if _par["disque"]:
-		var profil: PackedFloat32Array = _sim.table_disque(r_ext, 1024)
-		_materiau.set_shader_parameter("disque_n", 1024)
+		var profil: PackedFloat32Array = _sim.table_disque(r_ext, 4096)
+		_materiau.set_shader_parameter("disque_n", 4096)
 		_materiau.set_shader_parameter("disque_profil", ImageTexture.create_from_image(
-			Image.create_from_data(1024, 1, false, Image.FORMAT_RF, profil.to_byte_array())))
+			Image.create_from_data(4096, 1, false, Image.FORMAT_RF, profil.to_byte_array())))
 	_materiau.set_shader_parameter("t_fond", _par["fond_cosmologique_k"])
 	if _args.has("echelle"):
 		_echelle = clampf(float(_args["echelle"]), 0.1, 1.0)

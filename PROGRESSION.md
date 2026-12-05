@@ -202,3 +202,7 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   vérifiée contre l'intégrale, rendement selon la rotation) ; table de températures passée au nuanceur
   (`disque_profil`). Le disque est éteint à son bord interne et culmine un peu plus loin. Restent conventionnels :
   10 % d'Eddington et le rayon extérieur.
+- **Bord du disque jugé artificiel** (tranchant) : le rayon extérieur conventionnel (24 GM/c²) est supprimé ; le
+  disque est suivi jusqu'à 1 000 K (`disque::rayon_visible`), les rayons qui vont vers son plan ne sont plus
+  rendus au ciel à `r_loin`. Vu de r = 60, le disque est une plaine qui s'assombrit vers le large. À savoir :
+  une orbite inclinée traverse désormais le plan du disque.

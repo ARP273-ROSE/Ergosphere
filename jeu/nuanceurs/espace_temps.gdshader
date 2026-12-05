@@ -19,8 +19,8 @@ uniform float t_surface = 0.0;
 uniform bool disque = false;
 uniform float disque_rin = 6.0;
 uniform float disque_rout = 26.0;
-uniform sampler2D disque_profil : filter_linear;   // température (K), régulière en √((r − rin)/(rout − rin))
-uniform int disque_n = 1024;
+uniform sampler2D disque_profil : filter_linear;   // température (K), régulière en ln(r/rin)/ln(rout/rin)
+uniform int disque_n = 4096;
 uniform float disque_facteur = 1.0;   // 1 : température calculée ; moins : disque montré plus froid (touche T)
 uniform float phase_disque = 0.0;
 // Ciel diffus rangé en cube (six faces côte à côte, chacune avec sa marge) : pas de pôle, donc pas d'éventail.
@@ -329,7 +329,7 @@ void fragment() {
 				float ut = inversesqrt(max(-norme, 1.0e-6));
 				float g = -echelle / (ut * (pt + dot(ph, vit)));
 				// Température locale : flux relativiste de Page et Thorne (1974), tabulé par le cœur.
-				float u = sqrt((rc - disque_rin) / (disque_rout - disque_rin));
+				float u = log(rc / disque_rin) / log(disque_rout / disque_rin);
 				float temp = texture(disque_profil, vec2((u * float(disque_n - 1) + 0.5) / float(disque_n), 0.5)).r;
 				// Disque opaque : corps noir à la température locale, vu avec le décalage g (I_ν/ν³ invariant).
 				// Aucun habillage : ni grain, ni bord adouci.
@@ -348,7 +348,9 @@ void fragment() {
 			break;
 		}
 		// Ciel lointain atteint.
-		if (rn > r_loin && rn > r) {
+		// (Un rayon qui se dirige encore vers le plan du disque continue : le disque s'étend loin.)
+		bool vers_disque = disque && rn < disque_rout && xn.z * (xn.z - x.z) < 0.0;
+		if (rn > r_loin && rn > r && !vers_disque) {
 			dir_ciel = normalize(xn - x);
 			est_ciel = true;
 			break;

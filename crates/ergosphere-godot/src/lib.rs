@@ -121,7 +121,7 @@ impl ErgosphereSimulation {
     }
 
     /// Températures (K) du disque d'accrétion, du bord interne au rayon `r_ext` (GM/c²) : `n` valeurs
-    /// régulières en √((r − r_int)/(r_ext − r_int)). Voir `disque.rs`.
+    /// régulières en ln(r/r_int)/ln(r_ext/r_int). Voir `disque.rs`.
     #[func]
     fn table_disque(&self, r_ext: f64, n: i64) -> PackedFloat32Array {
         let Some(p) = &self.partie else { return PackedFloat32Array::new() };
@@ -274,7 +274,8 @@ impl ErgosphereSimulation {
             "surface" => p.astre.rayon_geometrique(),
             "temperature_surface" => ou_nan(p.astre.temperature_k),
             "disque" => p.astre.disque, "disque_interne" => p.disque_interne,
-            "disque_temperature" => disque::table(ech.masse_kg, p.metrique.a(), TAUX_EDDINGTON, 4.0 * p.disque_interne, 2048).1,
+            "disque_temperature" => disque::table(ech.masse_kg, p.metrique.a(), TAUX_EDDINGTON, 4.0 * p.disque_interne, 4096).1,
+            "disque_externe" => disque::rayon_visible(ech.masse_kg, p.metrique.a(), TAUX_EDDINGTON),
             "disque_rendement" => disque::rendement(p.metrique.a()),
             "isco" => p.metrique.isco(true), "orbite_photons" => p.metrique.orbite_photons(true),
             "longueur_m" => ech.longueur(), "temps_s" => ech.temps(), "acceleration_ms2" => ech.acceleration(),
