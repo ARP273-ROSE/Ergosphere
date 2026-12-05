@@ -37,7 +37,7 @@ vec3 plan_source(vec2 b) {
 	vec2 d = b - source;
 	float r = length(d);
 	// Quasar : source presque ponctuelle, très brillante, blanc bleuté.
-	vec3 c = vec3(0.75, 0.85, 1.0) * 90.0 * exp(-r * r / (2.0 * 0.008 * 0.008));
+	vec3 c = vec3(0.75, 0.85, 1.0) * 40.0 * exp(-r * r / (2.0 * 0.008 * 0.008));
 	// Galaxie hôte : disque exponentiel à deux bras.
 	float angle = atan(d.y, d.x);
 	float bras = 0.55 + 0.45 * cos(2.0 * angle - 9.0 * sqrt(r));
@@ -68,6 +68,11 @@ void fragment() {
 	vec2 t = (UV - 0.5) * 2.0 * champ * vec2(aspect, -1.0);
 	vec2 b = sans_lentille > 0.5 ? t : t - deviation(t);
 	vec3 c = plan_source(b);
+	if (sans_lentille < 0.5) {
+		// Tout près du centre, un modèle singulier étale le fond en fines traînées ; une vraie galaxie a un
+		// cœur, qui éteint presque entièrement cette image centrale : on ne la montre pas.
+		c *= smoothstep(0.0, 0.15, length(t));
+	}
 	if (sans_lentille < 0.5) {
 		// Lumière propre de la galaxie-lentille (elliptique, profil de de Vaucouleurs), au premier plan.
 		float re = sqrt(q * t.x * t.x + t.y * t.y / q);

@@ -209,7 +209,7 @@ func _dessiner_plan() -> void:
 	var p := centre + Vector2(_source.x, -_source.y) * echelle
 	p = p.clamp(Vector2(4, 22), taille - Vector2(4, 4))
 	_plan.draw_circle(p, 4.5, Color(0.75, 0.88, 1.0))
-	_plan.draw_string(police, Vector2(0, taille.y - 2), Textes.t("lentille_legende"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.54, 0.58, 0.64))
+	_plan.draw_string(police, Vector2(0, taille.y - 2), Textes.t("lentille_legende_ronde" if _q > 0.995 else "lentille_legende"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.54, 0.58, 0.64))
 
 
 ## Courbe critique tracée sur l'image (touche C) : là où l'amplification devient infinie.

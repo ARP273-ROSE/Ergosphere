@@ -120,11 +120,12 @@ const T := {
 	"lentille_fig_4": ["4 images : croix d'Einstein", "4 images: Einstein cross"],
 	"lentille_reel": ["DANS LE CIEL", "IN THE SKY"],
 	"lentille_reel_texte": [
-		"Croix d'Einstein (Q2237+0305, Pégase) : quasar à z = 1,695 vu quatre fois autour du noyau d'une galaxie à z = 0,039. Les quatre images tiennent dans 1,8 seconde d'arc.",
-		"Einstein Cross (Q2237+0305, Pegasus): a quasar at z = 1.695 seen four times around the core of a galaxy at z = 0.039. The four images fit within 1.8 arcseconds.",
+		"Croix : Q2237+0305 (Pégase), quasar à z = 1,695 vu quatre fois autour du noyau d'une galaxie à z = 0,039, dans 1,8 seconde d'arc. Anneau presque complet : B1938+666.",
+		"Cross: Q2237+0305 (Pegasus), a quasar at z = 1.695 seen four times around the core of a galaxy at z = 0.039, within 1.8 arcseconds. Nearly complete ring: B1938+666.",
 	],
 	"lentille_sans": ["Lentille retirée : le ciel tel qu'il serait sans la galaxie.", "Lens removed: the sky as it would be without the galaxy."],
 	"lentille_plan": ["Plan de la source : caustique et position du quasar", "Source plane: caustic and quasar position"],
+	"lentille_legende_ronde": ["galaxie ronde : la caustique se réduit au point central · cercle : coupure", "round galaxy: the caustic shrinks to the central point · circle: cut"],
 	"lentille_legende": ["jaune : caustique (4 images dedans) · gris : coupure (2 images dedans)", "yellow: caustic (4 images inside) · grey: cut (2 images inside)"],
 	"lentille_aide": [
 		"Flèches : déplacer le quasar · A/E : aplatir ou arrondir la galaxie · 1 à 5 : anneau, croix, arc, double, simple · L : lumière de la galaxie · C : courbe critique · S : sans la lentille · N : niveau du cours · R : recommencer · Échap : quitter",
@@ -135,7 +136,13 @@ const T := {
 static var langue := 0
 
 static func t(cle: String) -> String:
-	return T[cle][langue] if T.has(cle) else cle
+	return insecables(T[cle][langue]) if T.has(cle) else cle
+
+## En français, espace insécable avant ; : ! ? pour qu'aucune ligne ne commence par un signe.
+static func insecables(s: String) -> String:
+	if langue != 0:
+		return s
+	return s.replace(" ;", "\u00a0;").replace(" :", "\u00a0:").replace(" !", "\u00a0!").replace(" ?", "\u00a0?")
 
 ## Nombre à trois chiffres significatifs, avec puissance de dix lisible.
 static func nombre(v: float) -> String:

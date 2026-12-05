@@ -131,4 +131,4 @@ static func titre(cle: String, langue: int) -> String:
 	return TITRES[cle][langue]
 
 static func texte(cle: String, niveau: int, langue: int) -> String:
-	return LECONS[cle][langue][clampi(niveau, 0, 2)]
+	return Textes.insecables(LECONS[cle][langue][clampi(niveau, 0, 2)])
