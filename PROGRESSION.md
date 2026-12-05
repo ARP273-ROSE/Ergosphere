@@ -182,3 +182,10 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - **Disque d'accrétion** : départ en orbite au point haut de l'orbite inclinée (18° par défaut au-dessus d'un
   disque, 8° sinon), rayon proposé 60 GM/c² dans le lanceur pour les astres à disque, exposition calée sur le
   point le plus chaud, grain du gaz et bord irrégulier (habillage annoncé comme tel).
+- **« Un cheveu sur la soupe »** (les traînées grises autour du trou noir) : lueur diffuse de la Voie lactée
+  nettement moins exposée (`EXPO_CIEL` 1,6 → 0,55), carte lue lissée là où le mirage étire le ciel (mipmaps,
+  marge des faces portée à 32 points). Les étoiles restent des points. À confirmer que c'était bien
+  cela qu'il visait.
+- **Disque et environnement jugés peu réalistes** : disque montré refroidi par défaut (`--disque=reel` ou touche T
+  pour la vraie température), bord extérieur fondu et transparent ; Voie lactée fondue dans sa lueur moyenne là où
+  le mirage l'étire fort (plus d'anneaux de nuages). Avis de l'utilisateur à reprendre sur le résultat.

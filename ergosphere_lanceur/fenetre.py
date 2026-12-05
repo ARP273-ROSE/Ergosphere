@@ -614,8 +614,8 @@ class Fenetre(QtWidgets.QMainWindow):
         self.rotation.blockSignals(False)
         disque = bool(a and a.get("disque"))
         self.disque_froid.setEnabled(disque)
-        if not disque:
-            self.disque_froid.setChecked(False)
+        # Coché d'office autour d'un disque : à sa vraie température il est uniformément bleu-blanc, illisible.
+        self.disque_froid.setChecked(disque)
         self._afficher_fiche()
         self._borner_rayon(remettre=True)
 
@@ -741,7 +741,8 @@ class Fenetre(QtWidgets.QMainWindow):
             commande = coeur.commande_jeu(
                 a["cle"], depart=self.depart.currentData() or "orbite", r0=self.rayon.value(),
                 rotation=self.rotation_choisie(), langue=langue(), masse_tonnes=self.masse.value(),
-                qualite=self.qualite_choisie(), disque_froid=self.disque_froid.isChecked(),
+                qualite=self.qualite_choisie(),
+                disque_froid=self.disque_froid.isChecked() if a.get("disque") else None,
                 niveau=self.niveau.currentData())
         except ValueError:
             QtWidgets.QMessageBox.warning(self, "Ergosphère", tr("erreur.reglage"))

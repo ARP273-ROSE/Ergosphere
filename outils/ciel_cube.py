@@ -12,7 +12,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-N, MARGE = 1280, 8
+N, MARGE = 1280, 32
 
 
 def lire(carte, d):
@@ -125,6 +125,8 @@ def main(entree, sortie):
         atlas[:, i * t:(i + 1) * t] = case
     Image.fromarray(np.round(atlas).clip(0, 255).astype(np.uint8)).save(sortie, optimize=True)
     print(sortie, atlas.shape)
+    moyenne = ((faces / 255.0) ** 2.2).mean((0, 1, 2)) ** (1 / 2.2)
+    print("CIEL_MOYEN du nuanceur :", np.round(moyenne, 3))
 
 
 if __name__ == "__main__":

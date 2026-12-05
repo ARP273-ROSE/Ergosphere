@@ -22,9 +22,9 @@ uniform float disque_rout = 26.0;
 uniform float disque_t = 1.0e7;
 uniform float phase_disque = 0.0;
 // Ciel diffus rangé en cube (six faces côte à côte, chacune avec sa marge) : pas de pôle, donc pas d'éventail.
-uniform sampler2D ciel : filter_linear;
+uniform sampler2D ciel : filter_linear_mipmap;
 uniform float ciel_face = 1280.0;
-uniform float ciel_marge = 8.0;
+uniform float ciel_marge = 32.0;
 uniform mat3 ciel_rot = mat3(1.0);
 // Étoiles ponctuelles (catalogue) rangées dans les cases d'un cube : (u, v sur la face, flux, température).
 uniform sampler2D etoiles : filter_nearest;
@@ -162,14 +162,19 @@ void face_uv(vec3 e, out int face, out vec2 uv) {
 }
 
 // Ciel lointain dans la direction d, vu avec le décalage g = ν_reçue / ν_émise.
-vec3 couleur_ciel(vec3 d, float g) {
+const vec3 CIEL_MOYEN = vec3(0.186, 0.177, 0.168);
+
+vec3 couleur_ciel(vec3 d, float g, float lissage) {
 	vec3 e = ciel_rot * d;
 	vec2 uv = vec2(0.5 - atan(e.y, e.x) / 6.283185307, 0.5 - asin(clamp(e.z, -1.0, 1.0)) / 3.141592654);
 	int face;
 	vec2 fuv;
 	face_uv(e, face, fuv);
 	vec2 dans = (ciel_marge + fuv * ciel_face) / (ciel_face + 2.0 * ciel_marge);
-	vec3 c = pow(textureLod(ciel, vec2((float(face) + dans.x) / 6.0, dans.y), 0.0).rgb, vec3(2.2)) * expo_ciel;
+	vec3 c = pow(textureLod(ciel, vec2((float(face) + dans.x) / 6.0, dans.y), lissage).rgb, vec3(2.2));
+	// Très étirée, la carte ne montre plus que ses nuages changés en anneaux : on la fond dans la lueur moyenne
+	// du ciel (valeur moyenne de la carte, donnée par outils/ciel_cube.py).
+	c = mix(c, pow(CIEL_MOYEN, vec3(2.2)), smoothstep(1.0, 4.0, lissage)) * expo_ciel;
 	// Chaque point est traité comme un corps noir : décalé de g, il reste un corps noir de température g·T.
 	float t0 = temperature_de_couleur(c);
 	vec4 avant = corps_noir(t0);
@@ -276,6 +281,9 @@ void fragment() {
 	float r_loin = max(200.0, 2.5 * r);
 	bool dehors = horizon > 0.0 && r > horizon + 0.03;
 	vec3 couleur = vec3(0.0);
+	// Lumière du bord diffus du disque déjà recueillie, et part du fond qui la traverse.
+	vec3 devant = vec3(0.0);
+	float passe = 1.0;
 	vec3 dir_ciel = vec3(0.0);
 	bool est_ciel = false;
 	float angle_voile = -1.0;
@@ -318,7 +326,7 @@ void fragment() {
 			}
 		}
 
-		// Disque d'accrétion mince, opaque, dans le plan équatorial : première traversée seulement.
+		// Disque d'accrétion mince dans le plan équatorial, opaque sauf vers son bord extérieur.
 		if (disque && x.z * xn.z < 0.0) {
 			float t = x.z / (x.z - xn.z);
 			vec3 xc = mix(x, xn, t);
@@ -353,11 +361,13 @@ void fragment() {
 					echelle_g *= vec2(2.1, 2.0);
 				}
 				float strie = clamp(0.45 + 1.15 * grain, 0.3, 1.6);
-				// Bord extérieur irrégulier (habillage) : le gaz froid du bord, opaque, n'émet presque plus.
-				float rout_ici = disque_rout * (0.86 + 0.14 * bruit(xc.xy / rc * 4.0 + 20.0));
-				if (rc <= rout_ici) {
-					float bord = smoothstep(rout_ici, rout_ici * 0.9, rc);
-					couleur = emission(disque_t * profil * max(g, 0.0)) * strie * bord;
+				// Bord extérieur (habillage) : le gaz se raréfie, le disque devient peu à peu transparent et l'on
+				// voit le ciel au travers. Opaque en deçà de 60 % du rayon extérieur.
+				float opacite = smoothstep(disque_rout, disque_rout * 0.6, rc) * clamp(0.35 + 1.3 * grain, 0.0, 1.0);
+				opacite = max(opacite, smoothstep(disque_rout * 0.7, disque_rout * 0.5, rc));
+				devant += passe * opacite * emission(disque_t * profil * max(g, 0.0)) * strie;
+				passe *= 1.0 - opacite;
+				if (passe < 0.02) {
 					break;
 				}
 			}
@@ -402,8 +412,15 @@ void fragment() {
 	vec3 ex = ciel_rot * dFdx(dir_ciel);
 	vec3 ey = ciel_rot * dFdy(dir_ciel);
 	if (est_ciel) {
-		couleur = couleur_ciel(dir_ciel, g_inf) + etoiles_ponctuelles(ciel_rot * dir_ciel, ex, ey, g_inf);
+		// Là où le mirage étire le ciel (près de l'anneau d'Einstein), le grain de la photographie serait étiré
+		// en traînées qui n'existent pas : on lit alors une version lissée de la carte (jusqu'à 32 points, la largeur de la marge des faces).
+		// Les étoiles du catalogue, elles, restent des points.
+		float pas_ciel = min(length(dFdx(dir_ciel)), length(dFdy(dir_ciel)));
+		float lissage = croisiere ? 0.0 : clamp(2.4 * log2(max(angle_pixel / max(pas_ciel, 1.0e-9), 1.0)), 0.0, 5.0);
+		couleur = couleur_ciel(dir_ciel, g_inf, lissage) + etoiles_ponctuelles(ciel_rot * dir_ciel, ex, ey, g_inf);
 	}
+
+	couleur = devant + passe * couleur;
 
 	if (angle_voile >= 0.0) {
 		couleur += voile / max(angle_voile * angle_voile, 0.04);

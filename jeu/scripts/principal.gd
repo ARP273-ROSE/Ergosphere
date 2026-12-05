@@ -15,6 +15,9 @@ extends Node
 
 const G0 := 9.80665
 const CASES_ETOILES := 128
+## Exposition de la lueur diffuse de la Voie lactée. Modérée : à l'œil elle est faible, et déviée par un astre
+## compact elle ne doit pas prendre le pas sur les étoiles.
+const EXPO_CIEL := 0.55
 const PAS_PAR_QUALITE := [110, 180, 260]
 
 var _sim: RefCounted
@@ -70,7 +73,7 @@ func _ready() -> void:
 		queue_free()
 		return
 	_masse_kg = float(_args.get("masse", "1000")) * 1000.0
-	_disque_froid = _args.get("disque", "") == "froid"
+	_disque_froid = _args.get("disque", "") != "reel"      # par défaut : refroidi, pour qu'on en voie la forme
 	_arriere = _args.has("arriere")
 	_sim = ClassDB.instantiate("ErgosphereSimulation")
 	_table_n = 256
@@ -396,7 +399,7 @@ func _envoyer_camera(m: Dictionary) -> void:
 	# Exposition des corps lumineux : réglée sur le plus chaud de ceux qu'on peut avoir en vue.
 	var t_expo := 0.0
 	if _par["disque"]:
-		t_expo = t_disque * (0.5 if _disque_froid else 1.0)
+		t_expo = t_disque * (0.8 if _disque_froid else 1.0)
 	if _par["genre"] != "trou_noir":
 		t_expo = maxf(t_expo, _par["temperature_surface"])
 	var d_avant: float = m["doppler_avant"]
@@ -418,9 +421,9 @@ func _envoyer_camera(m: Dictionary) -> void:
 	var lux: float = _diffus["lux_fond"] + _diffus["lux_poussiere"] + _diffus["lux_radio"]
 	_filtre_ciel = maxf(_filtre_ciel, 10.0 * lux / 2.5e-3)
 	var v: Vector3 = _diffus["voile"]
-	_materiau.set_shader_parameter("voile", v * (10.0 * lux / 2.5e-3 * 1.6 / _filtre_ciel))
-	_materiau.set_shader_parameter("log_ref_diffus", log_ref - 7.910348 + log(_filtre_ciel / 1.6) / log(10.0))
-	_materiau.set_shader_parameter("expo_ciel", 1.6 / _filtre_ciel)
+	_materiau.set_shader_parameter("voile", v * (10.0 * lux / 2.5e-3 * EXPO_CIEL / _filtre_ciel))
+	_materiau.set_shader_parameter("log_ref_diffus", log_ref - 7.910348 + log(_filtre_ciel / EXPO_CIEL) / log(10.0))
+	_materiau.set_shader_parameter("expo_ciel", EXPO_CIEL / _filtre_ciel)
 	_materiau.set_shader_parameter("expo_etoiles", 25.0 / _filtre_ciel)
 
 

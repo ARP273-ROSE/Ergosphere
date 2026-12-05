@@ -229,7 +229,7 @@ def commande_lentille(figure: str = "croix", langue: str = "fr", niveau: int | N
 
 def commande_jeu(astre: str, depart: str = "orbite", r0: float = 12.0, rotation: float | None = None,
                  langue: str = "fr", masse_tonnes: float = 1000.0, qualite: int | None = None,
-                 disque_froid: bool = False, vitesse: float | None = None,
+                 disque_froid: bool | None = None, vitesse: float | None = None,
                  inclinaison: float | None = None, niveau: int | None = None) -> list[str] | None:
     """Ligne de commande complète de la scène 3D (None si elle manque de cette installation).
 
@@ -244,8 +244,9 @@ def commande_jeu(astre: str, depart: str = "orbite", r0: float = 12.0, rotation:
     if inclinaison is not None:
         arguments.append(f"--inclinaison={repr(float(max(-90.0, min(90.0, inclinaison))))}")
     arguments += _communs(qualite, niveau)
-    if disque_froid:
-        arguments.append("--disque=froid")
+    # Sans consigne, la scène montre le disque refroidi (on en voit la forme) ; False : sa vraie température.
+    if disque_froid is not None:
+        arguments.append("--disque=froid" if disque_froid else "--disque=reel")
     if vitesse is not None:
         if not 0.0 <= float(vitesse) < 1.0:
             raise ValueError("vitesse hors domaine")
