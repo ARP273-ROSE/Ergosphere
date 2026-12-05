@@ -28,7 +28,7 @@ l'extension, imposée par godot-rust. Les dépendances sont peu nombreuses (34 p
 - Bevy (tout en Rust) change d'interface à chaque version (0.18 en janvier, 0.19 en juin, 0.20 en
   octobre 2026) : coût d'entretien sans gain ici.
 - wgpu nu : il faudrait réécrire texte, entrées, export et installeurs.
-- Le cœur **ne dépend pas de Godot** ; la liaison (`crates/periastre-godot`) fait 250 lignes.
+- Le cœur **ne dépend pas de Godot** ; la liaison (`crates/ergosphere-godot`) fait 250 lignes.
 
 ## 4. Coordonnées de Kerr-Schild
 
@@ -45,7 +45,7 @@ donc exactes à la précision machine, sans aucune différence finie et sans for
 
 ## 6. S'adapter à la machine
 
-- `periastre hote` relève fils et mémoire, en déduit une classe 0/1/2 → nombre de pas par rayon
+- `ergosphere hote` relève fils et mémoire, en déduit une classe 0/1/2 → nombre de pas par rayon
   (110 / 180 / 260).
 - En vol, un régulateur vise 45 images par seconde en changeant la **définition** de l'image
   calculée (de 30 % à 100 % de la fenêtre), jamais la physique.

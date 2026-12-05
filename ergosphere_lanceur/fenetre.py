@@ -1,7 +1,7 @@
 """Fenêtre du lanceur : trois onglets — Vol (astre, départ, lancement de la scène 3D), Voyage
 (trajet à accélération constante) et Situation (ce qu'on subit, immobile, près d'un astre).
 
-Aucune physique n'est calculée ici : chaque nombre affiché vient de l'outil `periastre`, le
+Aucune physique n'est calculée ici : chaque nombre affiché vient de l'outil `ergosphere`, le
 même cœur que la scène. Rien de long ne tourne sur le fil de l'interface : les appels à
 l'outil passent par un fil de travail et reviennent par un signal Qt.
 """
@@ -154,7 +154,7 @@ class Fenetre(QtWidgets.QMainWindow):
         self._jeu: QtCore.QProcess | None = None
         self._boite_maj = None
         self._etiquettes: list[tuple[QtWidgets.QLabel, str, bool]] = []
-        self.setWindowTitle("Périastre")
+        self.setWindowTitle("Ergosphère")
         logo = RACINE / "logo_256.png"
         if logo.exists():
             self.setWindowIcon(QtGui.QIcon(str(logo)))
@@ -173,8 +173,8 @@ class Fenetre(QtWidgets.QMainWindow):
         self._machine.connect(self._recevoir_machine)
         self._resultat.connect(self._recevoir_resultat)
         self._maj_signal.connect(self._update_result)
-        self._fil(lambda: self._emettre(self._catalogue_recu, coeur.catalogue()), "periastre-catalogue")
-        self._fil(lambda: self._emettre(self._machine, coeur.profil_machine()), "periastre-machine")
+        self._fil(lambda: self._emettre(self._catalogue_recu, coeur.catalogue()), "ergosphere-catalogue")
+        self._fil(lambda: self._emettre(self._machine, coeur.profil_machine()), "ergosphere-machine")
 
     # ------------------------------------------------------------------ fils de travail
     # Un fil qui émet un signal vers une fenêtre en cours de destruction peut faire planter l'interpréteur
@@ -268,7 +268,7 @@ class Fenetre(QtWidgets.QMainWindow):
             entete.addWidget(image)
         titres = QtWidgets.QVBoxLayout()
         titres.setSpacing(0)
-        titre = QtWidgets.QLabel("Périastre")
+        titre = QtWidgets.QLabel("Ergosphère")
         titre.setObjectName("titre")
         titres.addWidget(titre)
         titres.addWidget(self._etiquette("app.sous_titre", "sous_titre"))
@@ -712,7 +712,7 @@ class Fenetre(QtWidgets.QMainWindow):
                 qualite=self.qualite_choisie(), disque_froid=self.disque_froid.isChecked(),
                 niveau=self.niveau.currentData())
         except ValueError:
-            QtWidgets.QMessageBox.warning(self, "Périastre", tr("erreur.reglage"))
+            QtWidgets.QMessageBox.warning(self, "Ergosphère", tr("erreur.reglage"))
             return
         self._demarrer_jeu(commande, tr("etat.jeu_lance", nom=nom_de(a)))
 
@@ -741,13 +741,13 @@ class Fenetre(QtWidgets.QMainWindow):
                 d["cle"], self.acceleration.value(), langue=langue(), masse_tonnes=self.masse.value(),
                 qualite=self.qualite_choisie(), niveau=self.niveau.currentData())
         except ValueError:
-            QtWidgets.QMessageBox.warning(self, "Périastre", tr("erreur.reglage"))
+            QtWidgets.QMessageBox.warning(self, "Ergosphère", tr("erreur.reglage"))
             return
         self._demarrer_jeu(commande, tr("etat.voyage_lance", nom=nom_de(d)))
 
     def _demarrer_jeu(self, commande: list[str] | None, message: str):
         if commande is None:
-            QtWidgets.QMessageBox.warning(self, "Périastre", tr("erreur.jeu_absent"))
+            QtWidgets.QMessageBox.warning(self, "Ergosphère", tr("erreur.jeu_absent"))
             return
         processus = QtCore.QProcess(self)
         processus.setProgram(commande[0])
@@ -780,7 +780,7 @@ class Fenetre(QtWidgets.QMainWindow):
             self._jeu = None
             self._afficher_fiche()
             self._afficher_partir()
-            QtWidgets.QMessageBox.warning(self, "Périastre", tr("erreur.jeu_echec"))
+            QtWidgets.QMessageBox.warning(self, "Ergosphère", tr("erreur.jeu_echec"))
 
     def _contexte(self) -> str:
         """Réglages du vol, pour un rapport : rien de personnel."""
@@ -840,7 +840,7 @@ class Fenetre(QtWidgets.QMainWindow):
         else:
             cle, rayon = self.lieu_astre.currentData(), self.lieu_rayon.value()
             travail = lambda: coeur.situation(str(cle), rayon)  # noqa: E731
-        self._fil(lambda: self._emettre(self._resultat, sorte, passe, travail()), f"periastre-{sorte}")
+        self._fil(lambda: self._emettre(self._resultat, sorte, passe, travail()), f"ergosphere-{sorte}")
 
     def _recevoir_resultat(self, sorte: str, passe: int, r: dict):
         if passe != self._passes[sorte]:
@@ -875,7 +875,7 @@ class Fenetre(QtWidgets.QMainWindow):
                 return
         except Exception:
             pass
-        QtWidgets.QMessageBox.information(self, "Périastre", tr("manuel.absent"))
+        QtWidgets.QMessageBox.information(self, "Ergosphère", tr("manuel.absent"))
 
     def _a_propos(self):
         boite = QtWidgets.QMessageBox(self)
@@ -906,7 +906,7 @@ class Fenetre(QtWidgets.QMainWindow):
                 info = None
             self._emettre(self._maj_signal, info, manual)
 
-        threading.Thread(target=worker, daemon=True, name="periastre-maj").start()
+        threading.Thread(target=worker, daemon=True, name="ergosphere-maj").start()
 
     def _update_result(self, info, manual: bool):
         self.statusBar().clearMessage()
@@ -974,7 +974,7 @@ class Fenetre(QtWidgets.QMainWindow):
             finally:
                 etat["fini"] = True
 
-        threading.Thread(target=worker, daemon=True, name="periastre-maj-pose").start()
+        threading.Thread(target=worker, daemon=True, name="ergosphere-maj-pose").start()
         poll = QtCore.QTimer(self)
         poll.setInterval(100)
 

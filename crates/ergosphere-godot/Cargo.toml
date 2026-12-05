@@ -1,6 +1,6 @@
 [package]
-name = "periastre-godot"
-description = "Liaison entre le cœur de Périastre et le moteur Godot (GDExtension)."
+name = "ergosphere-godot"
+description = "Liaison entre le cœur d'Ergosphère et le moteur Godot (GDExtension)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-periastre-coeur.workspace = true
+ergosphere-coeur.workspace = true
 godot = "0.5"
 
 [lints]

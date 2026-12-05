@@ -13,7 +13,7 @@ RACINE = Path(__file__).resolve().parent.parent
 
 @pytest.fixture(scope="module")
 def app():
-    from periastre_lanceur import i18n, style
+    from ergosphere_lanceur import i18n, style
     i18n.definir_langue("fr")
     a = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     style.appliquer(a)
@@ -30,8 +30,8 @@ def _attendre(app, condition, delai=60):
 
 @pytest.fixture
 def fenetre(app, tmp_path):
-    from periastre_lanceur import fenetre as module
-    from periastre_lanceur import i18n
+    from ergosphere_lanceur import fenetre as module
+    from ergosphere_lanceur import i18n
     i18n.definir_langue("fr")
     w = module.Fenetre(tmp_path / "donnees")
     w.show()
@@ -65,13 +65,13 @@ def test_style_fige(app):
     # (le style Fusion est enveloppé par la feuille de style : on contrôle police et palette)
     assert app.font().family() == "Source Sans 3"
     from PyQt6.QtGui import QPalette
-    from periastre_lanceur import style
+    from ergosphere_lanceur import style
     assert app.palette().color(QPalette.ColorRole.Window).name().lower() == style.VIDE.lower()
 
 
 def test_ouverture(app, prete, tmp_path):
     w = prete
-    assert w.windowTitle() == "Périastre"
+    assert w.windowTitle() == "Ergosphère"
     assert [w.onglets.tabText(i) for i in range(w.onglets.count())] == ["Vol", "Voyage", "Situation"]
     assert w.liste.count() == len(w.astres) == 9
     assert w.astre_choisi()["genre"] == "trou_noir"              # premier choix : un trou noir
@@ -106,7 +106,7 @@ def test_fiche_et_reserves(app, prete):
 
 
 def test_bornes_du_depart(app, prete):
-    from periastre_lanceur import coeur
+    from ergosphere_lanceur import coeur
     w = prete
     _choisir(w, "sgr_a")
     assert w.rotation.isEnabled() and w.rotation.value() == 0.0 and w.rotation.maximum() == coeur.ROTATION_MAX
@@ -140,7 +140,7 @@ def test_bornes_du_depart(app, prete):
 
 def test_lancement_de_la_scene(app, prete, monkeypatch, tmp_path):
     """Le bouton lance la scène avec les réglages choisis, puis se réarme à sa fermeture."""
-    from periastre_lanceur import coeur
+    from ergosphere_lanceur import coeur
     w = prete
     temoin = tmp_path / "arguments.txt"
     faux = tmp_path / "faux_jeu.py"
@@ -186,7 +186,7 @@ def test_niveau_du_cours(app, prete, tmp_path):
     assert w.niveau.currentData() == 3 and w.niveau.currentText() == "3 · The full formulation"
     w._changer_langue("fr")
     # retenu d'une session à l'autre
-    from periastre_lanceur import fenetre as module
+    from ergosphere_lanceur import fenetre as module
     autre = module.Fenetre(tmp_path / "donnees")
     try:
         assert autre.niveau.currentData() == 3
@@ -196,7 +196,7 @@ def test_niveau_du_cours(app, prete, tmp_path):
 
 def test_partir(app, prete, monkeypatch, tmp_path):
     """Le bouton Partir fait le voyage dans la scène : destination du catalogue et retournement seulement."""
-    from periastre_lanceur import coeur
+    from ergosphere_lanceur import coeur
     w = prete
     temoin = tmp_path / "arguments.txt"
     faux = tmp_path / "faux_jeu.py"
@@ -239,7 +239,7 @@ def test_partir(app, prete, monkeypatch, tmp_path):
 
 
 def test_scene_absente_ou_en_panne(app, prete, monkeypatch, tmp_path):
-    from periastre_lanceur import coeur
+    from ergosphere_lanceur import coeur
     w = prete
     vus = []
     monkeypatch.setattr(QtWidgets.QMessageBox, "warning", lambda *a, **k: vus.append(a[2]))
@@ -255,7 +255,7 @@ def test_scene_absente_ou_en_panne(app, prete, monkeypatch, tmp_path):
 
 def test_scene_qui_plante(app, prete, monkeypatch, tmp_path):
     """Un arrêt sur erreur est dit dans la barre d'état, et le bouton se réarme."""
-    from periastre_lanceur import coeur
+    from ergosphere_lanceur import coeur
     import reporting
     envoyes = []
     monkeypatch.setattr(reporting, "envoyer", lambda *a, **k: envoyes.append((a, k)) or {})
@@ -332,7 +332,7 @@ def test_situation(app, prete):
 
 def test_phrases_des_cas_limites(app):
     """Refus du cœur, champs absents, nombres non finis : une phrase, jamais une exception."""
-    from periastre_lanceur import fenetre as module
+    from ergosphere_lanceur import fenetre as module
     assert "ergosphère" in module.texte_situation({"ok": False, "code": "refus"})
     assert "trop de temps" in module.texte_situation({"ok": False, "code": "delai"})
     assert "absent de cette installation" in module.texte_voyage({"ok": False, "code": "outil_absent"})
@@ -400,8 +400,8 @@ def test_mise_a_jour_non_modale_et_sans_proprietaire(app, fenetre, monkeypatch):
 
 def test_coeur_absent(app, tmp_path, monkeypatch):
     """Sans le cœur de calcul : un message clair dans chaque onglet, rien de lançable, pas de plantage."""
-    from periastre_lanceur import coeur
-    from periastre_lanceur import fenetre as module
+    from ergosphere_lanceur import coeur
+    from ergosphere_lanceur import fenetre as module
     monkeypatch.setattr(coeur, "trouver_outil", lambda: None)
     w = module.Fenetre(tmp_path / "donnees")
     w.show()

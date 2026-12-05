@@ -1,10 +1,10 @@
-//! Cœur de calcul de Périastre.
+//! Cœur de calcul d'Ergosphère.
 //!
 //! Tout est calculé en double précision et en **unités géométriques** (G = c = 1) rapportées à
 //! la masse M de l'astre central : longueurs en GM/c², temps en GM/c³. Le passage aux unités
 //! SI se fait aux frontières, par [`unites::Echelle`].
 //!
-//! Aucune dépendance à un moteur 3D : la liaison (`periastre-godot`) n'est qu'une traduction.
+//! Aucune dépendance à un moteur 3D : la liaison (`ergosphere-godot`) n'est qu'une traduction.
 
 pub mod catalogue;
 pub mod couleur;

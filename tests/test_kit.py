@@ -26,8 +26,8 @@ def test_version_unique():
     assert re.fullmatch(r"\d+\.\d+\.\d+", version)
     journal = (RACINE / KIT["journal_technique"]).read_text(encoding="utf-8")
     assert re.search(rf"^## {re.escape(version)}\b", journal, re.M), "journal sans la version"
-    import periastre_lanceur
-    assert periastre_lanceur.__version__ == version
+    import ergosphere_lanceur
+    assert ergosphere_lanceur.__version__ == version
     cargo = (RACINE / "Cargo.toml").read_text(encoding="utf-8")
     assert f'version = "{version}"' in cargo, "Cargo.toml porte une autre version"
 
@@ -51,7 +51,7 @@ def test_standard_du_kit():
 
 
 def test_donnees_de_l_utilisateur_hors_de_l_archive():
-    for nom in ("_rapports", "reglages_rapports.json", "reglages.ini", "_crash_natif.log", "periastre-erreur.log"):
+    for nom in ("_rapports", "reglages_rapports.json", "reglages.ini", "_crash_natif.log", "ergosphere-erreur.log"):
         assert nom in KIT["fichiers_proteges"], nom
 
 
@@ -76,19 +76,19 @@ def test_fichiers_du_kit_identiques_au_gabarit():
 
 def test_binaires_et_paquet_du_lanceur_dans_les_paquets():
     """Le cœur compilé et la scène exportée voyagent par « copies », là où le lanceur les cherche."""
-    from periastre_lanceur import coeur
-    assert KIT["paquets"] == ["periastre_lanceur"] and KIT["archive_par_systeme"] is True
+    from ergosphere_lanceur import coeur
+    assert KIT["paquets"] == ["ergosphere_lanceur"] and KIT["archive_par_systeme"] is True
     systemes = set()
     for regle in KIT["copies"]:
         assert regle["vers"] == "." and "jeu_exporte/*" in regle["motifs"]
-        assert any(m in ("bin/periastre", "bin/periastre.exe") for m in regle["motifs"])
+        assert any(m in ("bin/ergosphere", "bin/ergosphere.exe") for m in regle["motifs"])
         systemes |= set(regle["systemes"])
     assert systemes == {"windows", "macos", "linux-x86_64", "linux-arm64"}
-    source = (RACINE / "periastre_lanceur" / "coeur.py").read_text(encoding="utf-8")
-    assert 'RACINE / "bin" / _exe("periastre")' in source and 'RACINE / "jeu_exporte"' in source
+    source = (RACINE / "ergosphere_lanceur" / "coeur.py").read_text(encoding="utf-8")
+    assert 'RACINE / "bin" / _exe("ergosphere")' in source and 'RACINE / "jeu_exporte"' in source
     assert coeur.RACINE == RACINE
-    polices = sorted(p.name for p in (RACINE / "periastre_lanceur" / "polices").glob("*.otf"))
-    assert len(polices) == 3 and (RACINE / "periastre_lanceur" / "polices" / "LISEZ-MOI.txt").exists()
+    polices = sorted(p.name for p in (RACINE / "ergosphere_lanceur" / "polices").glob("*.otf"))
+    assert len(polices) == 3 and (RACINE / "ergosphere_lanceur" / "polices" / "LISEZ-MOI.txt").exists()
 
 
 def test_donnees_ecrites_par_les_sources_ignorees_de_git():

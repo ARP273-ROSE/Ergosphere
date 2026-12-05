@@ -1,4 +1,4 @@
-"""Le pont du lanceur vers le cœur : ces tests passent par le vrai outil `periastre` compilé.
+"""Le pont du lanceur vers le cœur : ces tests passent par le vrai outil `ergosphere` compilé.
 
 Ce qu'ils vérifient, c'est le contrat entre les deux programmes (sous-commandes, champs,
 refus) et quelques valeurs de physique connues par ailleurs, pour qu'un champ mal lu ou
@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-from periastre_lanceur import coeur
+from ergosphere_lanceur import coeur
 
 pytestmark = pytest.mark.usefixtures("besoin_outil")
 
@@ -160,21 +160,21 @@ def test_outil_absent(monkeypatch, tmp_path):
                                           ("sleep 5", "delai")])
 def test_reponse_anormale_de_l_outil(monkeypatch, tmp_path, script, code):
     """Un outil qui répond n'importe quoi, refuse ou ne répond pas donne un code, jamais une exception."""
-    faux = tmp_path / "periastre"
+    faux = tmp_path / "ergosphere"
     faux.write_text(f"#!/bin/sh\n{script}\n")
     faux.chmod(0o755)
-    monkeypatch.setenv("PERIASTRE_OUTIL", str(faux))
+    monkeypatch.setenv("ERGOSPHERE_OUTIL", str(faux))
     monkeypatch.setattr(coeur, "DELAI", 0.5)
     assert coeur.catalogue() == ({"ok": False, "code": code} if code != "refus"
                                  else {"ok": False, "code": "refus", "message": "non"})
 
 
 def test_variable_d_environnement_prioritaire(monkeypatch, tmp_path, besoin_outil):
-    faux = tmp_path / "periastre"
+    faux = tmp_path / "ergosphere"
     faux.write_bytes(b"")
-    monkeypatch.setenv("PERIASTRE_OUTIL", str(faux))
+    monkeypatch.setenv("ERGOSPHERE_OUTIL", str(faux))
     assert coeur.trouver_outil() == faux
-    monkeypatch.setenv("PERIASTRE_OUTIL", str(tmp_path / "absent"))
+    monkeypatch.setenv("ERGOSPHERE_OUTIL", str(tmp_path / "absent"))
     assert coeur.trouver_outil() == besoin_outil
 
 
@@ -221,11 +221,11 @@ def test_destinations_du_voyage_connues_de_la_scene():
 
 
 def test_trouver_jeu(monkeypatch, tmp_path):
-    exporte = tmp_path / "periastre_3d"
+    exporte = tmp_path / "ergosphere_3d"
     exporte.write_bytes(b"")
-    monkeypatch.setenv("PERIASTRE_JEU", str(exporte))
+    monkeypatch.setenv("ERGOSPHERE_JEU", str(exporte))
     assert coeur.trouver_jeu() == [str(exporte)]
-    monkeypatch.delenv("PERIASTRE_JEU")
+    monkeypatch.delenv("ERGOSPHERE_JEU")
     monkeypatch.setattr(coeur, "RACINE", tmp_path)
     monkeypatch.setattr(coeur.shutil, "which", lambda nom: None)
     assert coeur.trouver_jeu() is None                      # ni exécutable exporté, ni Godot
@@ -235,5 +235,5 @@ def test_trouver_jeu(monkeypatch, tmp_path):
     monkeypatch.setattr(coeur.shutil, "which", lambda nom: "/usr/bin/godot" if nom == "godot" else None)
     assert coeur.trouver_jeu() == ["/usr/bin/godot", "--path", str(tmp_path / "jeu")]
     (tmp_path / "jeu_exporte").mkdir()
-    (tmp_path / "jeu_exporte" / coeur._exe("periastre_3d")).write_bytes(b"")
-    assert coeur.trouver_jeu() == [str(tmp_path / "jeu_exporte" / coeur._exe("periastre_3d"))]
+    (tmp_path / "jeu_exporte" / coeur._exe("ergosphere_3d")).write_bytes(b"")
+    assert coeur.trouver_jeu() == [str(tmp_path / "jeu_exporte" / coeur._exe("ergosphere_3d"))]

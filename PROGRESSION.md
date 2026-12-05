@@ -1,15 +1,15 @@
-# Progression de Périastre
+# Progression d'Ergosphère
 
 **REPRENDRE ICI (05/12/2026)** : première journée. Dépôt **local seulement** (branche `main`), rien sur
 GitHub : créer le dépôt distant est une décision de l'utilisateur (privé d'abord, comme l'application sœur).
 
 ## Où on en est
 
-- **Cœur Rust** (`crates/periastre-coeur`) : Kerr en Kerr-Schild, vaisseau avec poussée et repère de
+- **Cœur Rust** (`crates/ergosphere-coeur`) : Kerr en Kerr-Schild, vaisseau avec poussée et repère de
   Fermi-Walker, instruments (horloges, vitesses, marées, évasion), voyages à accélération constante,
   énergies comparées, catalogue (9 astres, 7 destinations), couleur du corps noir, rayons lumineux.
   **19 tests verts**, clippy sans avertissement, `cargo deny` et `cargo audit` sans alerte.
-- **Outil** `periastre` : `hote`, `astres`, `situation`, `voyage` (JSON).
+- **Outil** `ergosphere` : `hote`, `astres`, `situation`, `voyage` (JSON).
 - **Scène de vol** (`jeu/`, Godot 4.6, rendu compatibilité) : nuanceur à un rayon par pixel, disque,
   surface, ciel NASA décalé, fond cosmologique, instruments bilingues, régulateur de définition.
 - **Schémas en vol** (demande du 05/12 : « la physique doit s'afficher ») : cadran « vitesse totale :
@@ -103,15 +103,15 @@ depuis un conteneur. L'image Docker `cimes-rust` est partagée avec l'applicatio
 
 ## Lanceur
 
-Fenêtre PyQt6 au kit (`run.py`, `periastre_lanceur/`), trois onglets : Vol (astre, départ, rayon,
+Fenêtre PyQt6 au kit (`run.py`, `ergosphere_lanceur/`), trois onglets : Vol (astre, départ, rayon,
 rotation, qualité, niveau du cours), Voyage (calcul + bouton « Partir » qui lance `--croisiere`),
 Énergies. Tests : `python -m pytest -q tests` (environnement Python 3.12 + PyQt6) (97 verts, 1 sauté, une fois les
 fichiers suivis par git) ; `run.py --check` : OK.
 
 À reprendre :
-- **Publication impossible en l'état** : `kit.json` attend un artefact `periastre-binaires` qu'aucun
+- **Publication impossible en l'état** : `kit.json` attend un artefact `ergosphere-binaires` qu'aucun
   workflow ne produit (il faut l'équivalent du `binaires.yml` de Cimes) ; pas d'`export_presets.cfg`,
-  les noms `jeu_exporte/periastre_3d*` sont provisoires.
+  les noms `jeu_exporte/ergosphere_3d*` sont provisoires.
 - Jamais essayé : Windows, macOS, construction des paquets, mise à jour, envoi d'un rapport.
 - Manuel PDF absent (le menu Aide le dit). `source` des astres seulement en français.
 - Seuils du verdict de marée (0,01 / 1 / 10 g) : ordres de grandeur, à valider.

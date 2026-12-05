@@ -1,8 +1,8 @@
-// Périastre — ce que voit le pilote : chaque pixel est un rayon lumineux remonté vers sa source
+// Ergosphère — ce que voit le pilote : chaque pixel est un rayon lumineux remonté vers sa source
 // à travers l'espace-temps de Kerr (coordonnées de Kerr-Schild, unités de GM/c²).
 //
 // Les équations de Hamilton ci-dessous sont, ligne pour ligne, celles de
-// crates/periastre-coeur/src/rayon_lumiere.rs, contrôlées là-bas en double précision.
+// crates/ergosphere-coeur/src/rayon_lumiere.rs, contrôlées là-bas en double précision.
 // Aberration, effet Doppler et décalage gravitationnel ne sont pas des effets ajoutés : ils
 // découlent du repère du vaisseau (covecteurs fournis par le cœur) et de la conservation de p_t.
 shader_type canvas_item;

@@ -1,12 +1,12 @@
 //! Contrôles de physique : chaque test compare le cœur à un résultat exact connu.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, missing_docs)]
 
-use periastre_coeur::metrique::Kerr;
-use periastre_coeur::rayon_lumiere::{self, Origine};
-use periastre_coeur::restreinte::{self, Profil};
-use periastre_coeur::unites::{ANNEE, ANNEE_LUMIERE, C, Echelle, G0};
-use periastre_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
-use periastre_coeur::{couleur, energie};
+use ergosphere_coeur::metrique::Kerr;
+use ergosphere_coeur::rayon_lumiere::{self, Origine};
+use ergosphere_coeur::restreinte::{self, Profil};
+use ergosphere_coeur::unites::{ANNEE, ANNEE_LUMIERE, C, Echelle, G0};
+use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
+use ergosphere_coeur::{couleur, energie};
 use std::f64::consts::PI;
 
 fn proche(a: f64, b: f64, tol: f64) {

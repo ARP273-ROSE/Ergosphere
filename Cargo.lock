@@ -34,6 +34,31 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
+name = "ergosphere-coeur"
+version = "0.1.0"
+dependencies = [
+ "rayon",
+ "serde",
+]
+
+[[package]]
+name = "ergosphere-godot"
+version = "0.1.0"
+dependencies = [
+ "ergosphere-coeur",
+ "godot",
+]
+
+[[package]]
+name = "ergosphere-outils"
+version = "0.1.0"
+dependencies = [
+ "ergosphere-coeur",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "gdextension-api"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -157,31 +182,6 @@ name = "nanoserde-derive"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a846cbc04412cf509efcd8f3694b114fc700a035fb5a37f21517f9fb019f1ebc"
-
-[[package]]
-name = "periastre-coeur"
-version = "0.1.0"
-dependencies = [
- "rayon",
- "serde",
-]
-
-[[package]]
-name = "periastre-godot"
-version = "0.1.0"
-dependencies = [
- "godot",
- "periastre-coeur",
-]
-
-[[package]]
-name = "periastre-outils"
-version = "0.1.0"
-dependencies = [
- "periastre-coeur",
- "serde",
- "serde_json",
-]
 
 [[package]]
 name = "proc-macro2"

@@ -5,7 +5,9 @@
 # 720 pixels de haut (demi-champ vertical : tan = 0,7). Tolérance : 2 pixels.
 set -eu
 ici=$(cd "$(dirname "$0")/.." && pwd)
-sortie=${1:-/tmp/periastre_ombre.png}
+# Premier lancement : sans le cache d'import, la liaison Rust n'est pas connue du moteur.
+[ -d "$ici/jeu/.godot" ] || timeout 120 godot --headless --path "$ici/jeu" --import >/dev/null 2>&1 || true
+sortie=${1:-/tmp/ergosphere_ombre.png}
 xvfb-run -a -s "-screen 0 1280x720x24" godot --rendering-driver opengl3 --path "$ici/jeu" --resolution 1280x720 -- \
   --astre=sgr_a --rotation=0 --depart=immobile --r0=30 --inclinaison=0 --echelle=1 --qualite=2 --fige --nu \
   --capture="$sortie" >/dev/null 2>&1

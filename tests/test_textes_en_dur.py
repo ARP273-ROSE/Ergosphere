@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Bilingual interface: no displayed text hard-coded in one language.
 
-Every displayed text goes through tr("key") (periastre_lanceur/i18n.py, French and
+Every displayed text goes through tr("key") (ergosphere_lanceur/i18n.py, French and
 English). This test catches a literal passed as-is to a widget (setText,
 QLabel, QMessageBox, addItem...).
 
@@ -15,7 +15,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
 
-SOURCES = [RACINE / 'run.py', *sorted((RACINE / 'periastre_lanceur').glob('*.py'))]
+SOURCES = [RACINE / 'run.py', *sorted((RACINE / 'ergosphere_lanceur').glob('*.py'))]
 METHODES = {'setText', 'setWindowTitle', 'setToolTip', 'setPlaceholderText',
             'addAction', 'addMenu', 'setTitle', 'showMessage', 'setStatusTip',
             'addTab', 'setLabelText', 'addItem', 'addItems', 'setInformativeText',
@@ -26,7 +26,7 @@ CONSTRUCTEURS = {'QLabel', 'QPushButton', 'QCheckBox', 'QGroupBox', 'QAction',
                  'QRadioButton', 'QMenu', 'QToolButton', 'QProgressDialog'}
 BOITES = {'information', 'warning', 'critical', 'question', 'about'}
 # the same in every language: product names, units, protocols
-TECHNIQUES = {'périastre', 'ok'}
+TECHNIQUES = {'ergosphère', 'ok'}
 BALISE = re.compile(r'<[^>]*>|&[a-z]+;|&#\d+;')
 MOT = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 

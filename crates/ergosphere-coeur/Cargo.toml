@@ -1,6 +1,6 @@
 [package]
-name = "periastre-coeur"
-description = "Cœur de calcul de Périastre : relativité restreinte et générale, sans moteur 3D."
+name = "ergosphere-coeur"
+description = "Cœur de calcul d'Ergosphère : relativité restreinte et générale, sans moteur 3D."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

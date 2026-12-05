@@ -10,9 +10,9 @@ import pytest
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
-from periastre_lanceur import i18n  # noqa: E402
+from ergosphere_lanceur import i18n  # noqa: E402
 
-SOURCES = [RACINE / "run.py", *sorted((RACINE / "periastre_lanceur").glob("*.py"))]
+SOURCES = [RACINE / "run.py", *sorted((RACINE / "ergosphere_lanceur").glob("*.py"))]
 
 
 @pytest.fixture(autouse=True)
@@ -68,8 +68,8 @@ def test_chaque_cle_utilisee_existe():
 
 def test_familles_de_cles_completes():
     """Les clés construites à l'exécution existent pour chaque valeur que le cœur peut rendre."""
-    from periastre_lanceur import coeur, fenetre
-    rust = (RACINE / "crates" / "periastre-outils" / "src" / "main.rs").read_text(encoding="utf-8")
+    from ergosphere_lanceur import coeur, fenetre
+    rust = (RACINE / "crates" / "ergosphere-outils" / "src" / "main.rs").read_text(encoding="utf-8")
     genres = set(re.findall(r'Genre::\w+ => "([a-z_]+)"', rust))
     assert {"etoile", "trou_noir"} <= genres
     attendues = ([f"genre.{g}" for g in genres | {"planete"}] + [f"depart.{d}" for d in coeur.DEPARTS]
@@ -98,7 +98,7 @@ def test_detection_par_environnement(monkeypatch):
 def test_option_version():
     sortie = subprocess.run([sys.executable, str(RACINE / "run.py"), "--version"],
                             capture_output=True, text=True, encoding="utf-8", timeout=60)
-    assert sortie.returncode == 0 and sortie.stdout.startswith("Périastre ")
+    assert sortie.returncode == 0 and sortie.stdout.startswith("Ergosphère ")
 
 
 # ----------------------------------------------------------------------------- nombres

@@ -1,4 +1,4 @@
-# Périastre
+# Ergosphère
 
 *[Version française](README.md)*
 

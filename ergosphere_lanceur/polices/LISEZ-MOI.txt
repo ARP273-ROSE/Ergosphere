@@ -1,4 +1,4 @@
-Polices embarquées dans Périastre
+Polices embarquées dans Ergosphère
 =================================
 
 Elles sont fournies avec le programme pour que l'interface garde le même

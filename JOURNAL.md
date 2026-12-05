@@ -7,5 +7,5 @@
 - Schémas en vol : cadran « vitesse totale : toujours c », diagramme d'espace-temps avec cônes de lumière ; cours par phase sur trois niveaux.
 - Mode voyage : accélération constante, retournement automatique, temps compressé, arrivée près de l'astre visé.
 - Ciel : étoiles ponctuelles d'un catalogue (elles restent des points près d'un trou noir, seul leur éclat change) sur une Voie lactée diffuse.
-- Outil en ligne de commande `periastre` (machine, astres, situation, voyage).
+- Outil en ligne de commande `ergosphere` (machine, astres, situation, voyage).
 - Lanceur bilingue au standard du kit.

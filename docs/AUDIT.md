@@ -31,7 +31,7 @@ l'image vue par le hublot sortent des **mêmes** équations exactes.
 | **Résoudre** les équations d'Einstein pendant une fusion | supercalculateur, semaines à mois | l'espace-temps est l'inconnue : équations non linéaires couplées sur une grille 3D |
 | Fusion d'étoiles à neutrons, disques turbulents magnétisés | supercalculateur, millions d'heures-cœur | matière, champ magnétique, neutrinos en plus |
 
-Conséquence : autour d'**un** astre, Périastre calcule tout exactement et en direct. Une fusion ne
+Conséquence : autour d'**un** astre, Ergosphère calcule tout exactement et en direct. Une fusion ne
 pourra être que *rejouée* à partir de résultats publiés, avec une géométrie approchée et annoncée
 comme telle (voir `PROGRESSION.md`, étapes suivantes).
 

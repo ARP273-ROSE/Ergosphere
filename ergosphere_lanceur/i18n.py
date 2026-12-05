@@ -1,4 +1,4 @@
-"""Textes du lanceur de Périastre en français et en anglais, langue détectée automatiquement.
+"""Textes du lanceur d'Ergosphère en français et en anglais, langue détectée automatiquement.
 
 Porte aussi l'écriture des nombres : virgule décimale en français, point en anglais, puissances
 de dix lisibles (1,3 × 10¹²), durées et longueurs dans une unité qui parle.
@@ -261,8 +261,8 @@ TEXTES: dict[str, dict[str, str]] = {
     "machine.memoire.inconnue": {"fr": "mémoire inconnue", "en": "memory unknown"},
     "machine.inconnue": {"fr": "Le cœur de calcul n'a pas pu être interrogé.", "en": "The computing core could not be queried."},
     # ------------------------------------------------------------------ erreurs
-    "erreur.outil_absent": {"fr": "Le cœur de calcul de Périastre est absent de cette installation. Réinstallez l'application.",
-                            "en": "The Périastre computing core is missing from this installation. Reinstall the application."},
+    "erreur.outil_absent": {"fr": "Le cœur de calcul d'Ergosphère est absent de cette installation. Réinstallez l'application.",
+                            "en": "The Ergosphère computing core is missing from this installation. Reinstall the application."},
     "erreur.delai": {"fr": "Le calcul a pris trop de temps.", "en": "The computation took too long."},
     "erreur.format": {"fr": "Le cœur de calcul a rendu une réponse illisible.", "en": "The computing core returned an unreadable answer."},
     "erreur.refus": {"fr": "Ces valeurs sont hors du domaine du calcul.", "en": "These values are outside the range of the computation."},
@@ -368,20 +368,20 @@ TEXTES: dict[str, dict[str, str]] = {
     "menu.maj": {"fr": "&Rechercher une mise à jour", "en": "&Check for updates"},
     "menu.rapports": {"fr": "Envoyer les rapports d'&incident automatiquement", "en": "Send &incident reports automatically"},
     "menu.a_propos": {"fr": "À &propos", "en": "&About"},
-    "a_propos.texte": {"fr": "<b>Périastre {version}</b><br>Simulateur de vol relativiste : étoiles, trous noirs et voyages à vitesse proche de celle de la lumière.<br><br>Cœur de calcul en Rust, affichage par Godot.",
-                       "en": "<b>Périastre {version}</b><br>Relativistic flight simulator: stars, black holes and journeys close to the speed of light.<br><br>Computing core in Rust, rendering by Godot."},
+    "a_propos.texte": {"fr": "<b>Ergosphère {version}</b><br>Simulateur de vol relativiste : étoiles, trous noirs et voyages à vitesse proche de celle de la lumière.<br><br>Cœur de calcul en Rust, affichage par Godot.",
+                       "en": "<b>Ergosphère {version}</b><br>Relativistic flight simulator: stars, black holes and journeys close to the speed of light.<br><br>Computing core in Rust, rendering by Godot."},
     "manuel.absent": {"fr": "Le manuel n'est pas encore livré avec cette version.", "en": "The manual is not shipped with this version yet."},
     # ------------------------------------------------------------------ kit : accord, MAJ, signalement
-    "accord.titre": {"fr": "Aider à améliorer Périastre ?", "en": "Help improve Périastre?"},
-    "accord.texte": {"fr": "En cas de plantage, Périastre peut envoyer un rapport technique (version, système, trace de l'erreur). Aucun fichier personnel n'est transmis. Ce choix se change à tout moment dans le menu Aide.",
-                     "en": "If it crashes, Périastre can send a technical report (version, system, error trace). No personal file is sent. You can change this at any time in the Help menu."},
+    "accord.titre": {"fr": "Aider à améliorer Ergosphère ?", "en": "Help improve Ergosphère?"},
+    "accord.texte": {"fr": "En cas de plantage, Ergosphère peut envoyer un rapport technique (version, système, trace de l'erreur). Aucun fichier personnel n'est transmis. Ce choix se change à tout moment dans le menu Aide.",
+                     "en": "If it crashes, Ergosphère can send a technical report (version, system, error trace). No personal file is sent. You can change this at any time in the Help menu."},
     "dlg.oui": {"fr": "Oui", "en": "Yes"},
     "dlg.non": {"fr": "Non", "en": "No"},
-    "demarrage.echec": {"fr": "Périastre n'a pas pu démarrer.\n\n{erreur}\n\nJournal : {chemin}",
-                        "en": "Périastre could not start.\n\n{erreur}\n\nLog: {chemin}"},
+    "demarrage.echec": {"fr": "Ergosphère n'a pas pu démarrer.\n\n{erreur}\n\nJournal : {chemin}",
+                        "en": "Ergosphère could not start.\n\n{erreur}\n\nLog: {chemin}"},
     "maj.titre": {"fr": "Mise à jour", "en": "Update"},
     "maj.recherche": {"fr": "Recherche d'une mise à jour…", "en": "Checking for updates…"},
-    "maj.a_jour": {"fr": "Périastre {version} est à jour.", "en": "Périastre {version} is up to date."},
+    "maj.a_jour": {"fr": "Ergosphère {version} est à jour.", "en": "Ergosphère {version} is up to date."},
     "maj.dispo": {"fr": "La version {nouvelle} est disponible (vous avez la {version}).",
                   "en": "Version {nouvelle} is available (you have {version})."},
     "maj.installer": {"fr": "Installer", "en": "Install"},
@@ -391,7 +391,7 @@ TEXTES: dict[str, dict[str, str]] = {
     "maj.verrou": {"fr": "La mise à jour n'a pas pu remplacer un fichier en cours d'utilisation. Fermez la scène 3D puis recommencez.",
                    "en": "The update could not replace a file in use. Close the 3D scene and try again."},
     "maj.echec": {"fr": "La mise à jour a échoué.\n\n{erreur}", "en": "The update failed.\n\n{erreur}"},
-    "maj.redemarre": {"fr": "Mise à jour installée. Périastre va redémarrer.", "en": "Update installed. Périastre will restart."},
+    "maj.redemarre": {"fr": "Mise à jour installée. Ergosphère va redémarrer.", "en": "Update installed. Ergosphère will restart."},
     "signal.titre": {"fr": "Signaler un problème", "en": "Report a problem"},
     "signal.invite": {"fr": "Décrivez ce qui s'est passé :", "en": "Describe what happened:"},
     "signal.exemple": {"fr": "Exemple : l'image reste noire après le lancement d'un vol autour de M87*…",

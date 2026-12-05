@@ -1,4 +1,4 @@
-"""Lanceur de Périastre : choix de l'astre et du départ, calculs de voyage, démarrage de la scène 3D."""
+"""Lanceur d'Ergosphère : choix de l'astre et du départ, calculs de voyage, démarrage de la scène 3D."""
 from pathlib import Path
 
 try:

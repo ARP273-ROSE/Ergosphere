@@ -3,12 +3,12 @@ config_version=5
 
 [application]
 
-config/name="Périastre"
+config/name="Ergosphère"
 config/description="Simulateur de vol relativiste : relativité restreinte et générale, en direct."
 run/main_scene="res://principal.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/use_custom_user_dir=true
-config/custom_user_dir_name="Periastre"
+config/custom_user_dir_name="Ergosphere"
 run/low_processor_mode=false
 
 [display]

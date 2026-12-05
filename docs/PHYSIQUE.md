@@ -1,4 +1,4 @@
-# La physique de Périastre : ce qui est exact, ce qui est approché, comment c'est contrôlé
+# La physique d'Ergosphère : ce qui est exact, ce qui est approché, comment c'est contrôlé
 
 Unités internes : G = c = 1, longueurs en GM/c², temps en GM/c³. Conversion SI aux frontières.
 

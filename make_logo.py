@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Logo de Périastre : UNE source SVG (logo.svg), tout le reste en est rendu.
+"""Logo d'Ergosphère : UNE source SVG (logo.svg), tout le reste en est rendu.
 
     QT_QPA_PLATFORM=offscreen python make_logo.py      (PyQt6 + Pillow)
 
 Une orbite elliptique claire autour d'un disque noir cerclé d'un anneau lumineux ; le point
-de l'orbite le plus proche de l'astre — le périastre — est marqué. Le disque noir est au foyer
+de l'orbite le plus proche de l'astre — le ergosphère — est marqué. Le disque noir est au foyer
 de l'ellipse, comme le veut la première loi de Kepler.
 Sorties : logo.svg (la source), logo_{16,32,64,128,256,512,1024}.png, logo.png (= 256),
 logo.ico (Windows, multi-tailles) et logo.icns (macOS).
@@ -24,7 +24,7 @@ def construire_svg() -> str:
     n = 512
     (cx, cy), (a, b) = CENTRE, DEMI_AXES
     foyer = cx - math.sqrt(a * a - b * b)       # l'astre, à un foyer
-    periastre = cx - a                          # le point de l'orbite le plus proche de lui
+    ergosphere = cx - a                          # le point de l'orbite le plus proche de lui
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg width="{n}" height="{n}" viewBox="0 0 {n} {n}" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -45,8 +45,8 @@ def construire_svg() -> str:
     <circle cx="{foyer:.1f}" cy="{cy:g}" r="46" fill="none" stroke="{ANNEAU}" stroke-width="13"/>
     <circle cx="{foyer:.1f}" cy="{cy:g}" r="45" fill="none" stroke="{ANNEAU_CLAIR}" stroke-width="4"/>
     <circle cx="{foyer:.1f}" cy="{cy:g}" r="40" fill="#000000"/>
-    <circle cx="{periastre:g}" cy="{cy:g}" r="24" fill="{NUIT_BAS}"/>
-    <circle cx="{periastre:g}" cy="{cy:g}" r="16" fill="{POINT}"/>
+    <circle cx="{ergosphere:g}" cy="{cy:g}" r="24" fill="{NUIT_BAS}"/>
+    <circle cx="{ergosphere:g}" cy="{cy:g}" r="16" fill="{POINT}"/>
   </g>
 </svg>
 '''

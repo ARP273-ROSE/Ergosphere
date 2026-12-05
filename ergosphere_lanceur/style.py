@@ -1,6 +1,6 @@
 """Apparence figée du lanceur : la même sur Windows, macOS et Linux, quel que soit le thème
 du système. Le style lui-même (Fusion, palette complète, polices embarquées) est posé par le
-module commun du kit ; ce fichier ne porte que les couleurs et la feuille de style de Périastre.
+module commun du kit ; ce fichier ne porte que les couleurs et la feuille de style d'Ergosphère.
 """
 from __future__ import annotations
 

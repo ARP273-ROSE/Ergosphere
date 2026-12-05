@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lanceur de Périastre — simulateur de vol relativiste.
+"""Lanceur d'Ergosphère — simulateur de vol relativiste.
 
     python run.py              ouvre le lanceur (astre et départ, calculs de voyage, scène 3D)
     python run.py --version    affiche la version
@@ -15,19 +15,19 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) or ".")
 
-NOM = "Periastre"                 # nom de fichier : dossiers de données, verrou de l'installeur
-NOM_AFFICHE = "Périastre"
+NOM = "Ergosphere"                 # nom de fichier : dossiers de données, verrou de l'installeur
+NOM_AFFICHE = "Ergosphère"
 _fichier_faulthandler = None
 
 
 def _dossier_donnees() -> Path:
     """Données hors du dossier d'installation : elles survivent aux mises à jour.
 
-    Windows : %LOCALAPPDATA%\\Periastre ; macOS : ~/Library/Application Support/Periastre ;
-    Linux : $XDG_STATE_HOME/Periastre (~/.local/state/Periastre). Depuis les sources : le dossier
-    `_donnees` du dépôt. PERIASTRE_DONNEES impose un dossier (tests).
+    Windows : %LOCALAPPDATA%\\Ergosphere ; macOS : ~/Library/Application Support/Ergosphere ;
+    Linux : $XDG_STATE_HOME/Ergosphere (~/.local/state/Ergosphere). Depuis les sources : le dossier
+    `_donnees` du dépôt. ERGOSPHERE_DONNEES impose un dossier (tests).
     """
-    impose = os.environ.get("PERIASTRE_DONNEES")
+    impose = os.environ.get("ERGOSPHERE_DONNEES")
     ici = Path(__file__).resolve().parent
     python = ici.parent / "python"
     installe = (python / "python.exe").exists() or (python / "bin" / "python3").exists()
@@ -55,8 +55,8 @@ def _demarrer_rapports() -> None:
     # l'ouverture en écriture le vide.
     try:
         import reporting
-        from periastre_lanceur import __version__
-        reporting.init(dossier, application="periastre", version=__version__)
+        from ergosphere_lanceur import __version__
+        reporting.init(dossier, application="ergosphere", version=__version__)
         reporting.relever_crash_natif(trace_native)
         reporting.reprendre_file_en_fond()
     except Exception:
@@ -76,7 +76,7 @@ def _demander_accord(win) -> None:
         from PyQt6 import QtWidgets
         premier = reporting.consentement() is None
         if premier:
-            from periastre_lanceur.i18n import tr
+            from ergosphere_lanceur.i18n import tr
             boite = QtWidgets.QMessageBox(win)
             boite.setWindowTitle(NOM_AFFICHE)
             boite.setIcon(QtWidgets.QMessageBox.Icon.Question)
@@ -99,7 +99,7 @@ def _rapport_crash(exc: BaseException) -> None:
     import traceback
     texte = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
     entete = f"{NOM_AFFICHE} — erreur au démarrage — {datetime.datetime.now():%Y-%m-%d %H:%M:%S}\n"
-    chemin = _dossier_donnees() / "periastre-erreur.log"
+    chemin = _dossier_donnees() / "ergosphere-erreur.log"
     try:
         with open(chemin, "a", encoding="utf-8") as fh:
             fh.write(entete + texte + "\n")
@@ -114,7 +114,7 @@ def _rapport_crash(exc: BaseException) -> None:
     try:
         from PyQt6 import QtWidgets
         app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])  # noqa: F841
-        from periastre_lanceur.i18n import tr
+        from ergosphere_lanceur.i18n import tr
         QtWidgets.QMessageBox.critical(
             None, NOM_AFFICHE, tr("demarrage.echec", erreur=f"{type(exc).__name__}: {exc}", chemin=chemin))
     except Exception:
@@ -131,7 +131,7 @@ def _verifier() -> int:
         import interface_kit  # noqa: F401
         import reporting  # noqa: F401
         import updater  # noqa: F401
-        from periastre_lanceur import coeur, fenetre, i18n, style  # noqa: F401
+        from ergosphere_lanceur import coeur, fenetre, i18n, style  # noqa: F401
         style.appliquer(app)
         fen = fenetre.Fenetre(_dossier_donnees())
         # (ses fils de travail finis avant de rendre la main : sinon l'interpréteur peut planter à la sortie)
@@ -146,11 +146,11 @@ def _verifier() -> int:
 
 
 def main() -> int:
-    analyseur = argparse.ArgumentParser(prog="periastre", description=NOM_AFFICHE)
+    analyseur = argparse.ArgumentParser(prog="ergosphere", description=NOM_AFFICHE)
     analyseur.add_argument("--version", action="store_true")
     analyseur.add_argument("--check", action="store_true")
     args = analyseur.parse_args()
-    from periastre_lanceur import __version__
+    from ergosphere_lanceur import __version__
     if args.version:
         print(f"{NOM_AFFICHE} {__version__}")
         return 0
@@ -159,7 +159,7 @@ def main() -> int:
     _demarrer_rapports()
     try:
         from PyQt6 import QtCore, QtWidgets
-        from periastre_lanceur import fenetre, i18n, style
+        from ergosphere_lanceur import fenetre, i18n, style
         app = QtWidgets.QApplication(sys.argv[:1])
         app.setApplicationName(NOM_AFFICHE)
         app.setApplicationVersion(__version__)

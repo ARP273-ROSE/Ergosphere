@@ -1,4 +1,4 @@
-//! Liaison entre le cœur de Périastre et Godot.
+//! Liaison entre le cœur d'Ergosphère et Godot.
 //!
 //! Cette bibliothèque ne calcule rien : elle traduit. Le cœur travaille en unités géométriques
 //! et en double précision ; la liaison rend au moteur des grandeurs SI pour l'affichage, et le
@@ -6,14 +6,14 @@
 // Les fonctions exposées au moteur sont des méthodes et reçoivent leurs arguments par valeur : c'est l'interface.
 #![allow(clippy::needless_pass_by_value, clippy::unused_self)]
 
+use ergosphere_coeur::catalogue::{self, ASTRES, Astre, DESTINATIONS, Genre};
+use ergosphere_coeur::hote::Hote;
+use ergosphere_coeur::metrique::Kerr;
+use ergosphere_coeur::restreinte;
+use ergosphere_coeur::unites::{C, T_FOND_COSMOLOGIQUE};
+use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
+use ergosphere_coeur::{couleur, energie};
 use godot::prelude::*;
-use periastre_coeur::catalogue::{self, ASTRES, Astre, DESTINATIONS, Genre};
-use periastre_coeur::hote::Hote;
-use periastre_coeur::metrique::Kerr;
-use periastre_coeur::restreinte;
-use periastre_coeur::unites::{C, T_FOND_COSMOLOGIQUE};
-use periastre_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
-use periastre_coeur::{couleur, energie};
 
 /// Point d'entrée de l'extension : seul endroit de la liaison où `unsafe` apparaît.
 #[allow(unsafe_code)]
@@ -43,7 +43,7 @@ fn ou_nan(v: Option<f64>) -> f64 {
 /// Une partie : un astre, un vaisseau.
 #[derive(GodotClass)]
 #[class(base = RefCounted, init)]
-struct PeriastreSimulation {
+struct ErgosphereSimulation {
     partie: Option<Partie>,
 }
 
@@ -61,7 +61,7 @@ struct Partie {
 }
 
 #[godot_api]
-impl PeriastreSimulation {
+impl ErgosphereSimulation {
     /// Catalogue des astres.
     #[func]
     fn astres(&self) -> VarArray {
@@ -269,8 +269,9 @@ impl PeriastreSimulation {
         let (x, u) = (p.etat.x, p.etat.u);
         let gr = p.metrique.grad_r(&x);
         let ur = gr[0] * u[1] + gr[1] * u[2] + gr[2] * u[3];
-        let distance =
-            ((x[1] - p.x0[1]).powi(2) + (x[2] - p.x0[2]).powi(2) + (x[3] - p.x0[3]).powi(2)).sqrt() * ech.longueur();
+        let distance = ((x[1] - p.x0[1]).powi(2) + (x[2] - p.x0[2]).powi(2) + (x[3] - p.x0[3]).powi(2))
+            .sqrt()
+            * ech.longueur();
         vdict! {
             "t_ks" => x[0], "ut" => u[0], "ur" => ur, "distance_m" => distance,
             "t_depart_s" => (x[0] - p.x0[0]) * ech.temps(),

@@ -1,4 +1,4 @@
-"""Pont entre le lanceur et les programmes de Périastre : l'outil `periastre` (cœur Rust) et la scène 3D.
+"""Pont entre le lanceur et les programmes d'Ergosphère : l'outil `ergosphere` (cœur Rust) et la scène 3D.
 
 Le lanceur ne calcule aucune physique : il demande à l'outil, qui est le même cœur que celui
 de la scène. Ce qu'il affiche dans ses onglets est donc ce que les instruments montreront en vol.
@@ -32,9 +32,9 @@ def _exe(nom: str) -> str:
 
 
 def trouver_outil() -> Path | None:
-    """L'outil `periastre` : variable PERIASTRE_OUTIL, paquet installé, puis compilation locale."""
-    candidats = [os.environ.get("PERIASTRE_OUTIL"), RACINE / "bin" / _exe("periastre"),
-                 RACINE / "target" / "release" / _exe("periastre")]
+    """L'outil `ergosphere` : variable ERGOSPHERE_OUTIL, paquet installé, puis compilation locale."""
+    candidats = [os.environ.get("ERGOSPHERE_OUTIL"), RACINE / "bin" / _exe("ergosphere"),
+                 RACINE / "target" / "release" / _exe("ergosphere")]
     for c in candidats:
         if c and Path(c).is_file():
             return Path(c)
@@ -43,12 +43,12 @@ def trouver_outil() -> Path | None:
 
 def trouver_jeu() -> list[str] | None:
     """Commande de la scène 3D : exécutable exporté s'il existe, sinon Godot sur le projet."""
-    exporte = os.environ.get("PERIASTRE_JEU")
+    exporte = os.environ.get("ERGOSPHERE_JEU")
     if exporte and Path(exporte).is_file():
         return [exporte]
     dossier = RACINE / "jeu_exporte"
-    for nom in (_exe("periastre_3d"), "periastre_3d.x86_64", "periastre_3d.arm64",
-                "Periastre3D.app/Contents/MacOS/Periastre3D"):
+    for nom in (_exe("ergosphere_3d"), "ergosphere_3d.x86_64", "ergosphere_3d.arm64",
+                "Ergosphere3D.app/Contents/MacOS/Ergosphere3D"):
         if (dossier / nom).is_file():
             return [str(dossier / nom)]
     godot = shutil.which("godot") or shutil.which("godot4")

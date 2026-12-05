@@ -1,17 +1,17 @@
-//! `periastre` : les calculs du cœur en ligne de commande, en JSON (le lanceur les met en forme).
+//! `ergosphere` : les calculs du cœur en ligne de commande, en JSON (le lanceur les met en forme).
 //!
-//! - `periastre hote` : la machine et le réglage de départ ;
-//! - `periastre astres` : le catalogue ;
-//! - `periastre situation <astre> <r/M> [rotation]` : ce qu'on subit, immobile, à ce rayon ;
-//! - `periastre voyage <distance en années-lumière | clé> <accélération en g> [survol] [éjection/c]`.
+//! - `ergosphere hote` : la machine et le réglage de départ ;
+//! - `ergosphere astres` : le catalogue ;
+//! - `ergosphere situation <astre> <r/M> [rotation]` : ce qu'on subit, immobile, à ce rayon ;
+//! - `ergosphere voyage <distance en années-lumière | clé> <accélération en g> [survol] [éjection/c]`.
 
-use periastre_coeur::catalogue::{self, ASTRES, DESTINATIONS, Genre};
-use periastre_coeur::energie;
-use periastre_coeur::hote::Hote;
-use periastre_coeur::metrique::Kerr;
-use periastre_coeur::restreinte::{self, Profil};
-use periastre_coeur::unites::{ANNEE, ANNEE_LUMIERE, C, G0};
-use periastre_coeur::vaisseau::{Etat, mesurer};
+use ergosphere_coeur::catalogue::{self, ASTRES, DESTINATIONS, Genre};
+use ergosphere_coeur::energie;
+use ergosphere_coeur::hote::Hote;
+use ergosphere_coeur::metrique::Kerr;
+use ergosphere_coeur::restreinte::{self, Profil};
+use ergosphere_coeur::unites::{ANNEE, ANNEE_LUMIERE, C, G0};
+use ergosphere_coeur::vaisseau::{Etat, mesurer};
 use serde_json::{Value, json};
 use std::process::ExitCode;
 
@@ -105,7 +105,7 @@ fn voyage(cible: &str, g: f64, survol: bool, ejection: f64) -> Result<Value, Str
         "rapport_de_masse": rapport,
         "energie_cinetique_max_par_tonne": comparaison(restreinte::energie_cinetique(1000.0, v.gamma_max)),
         "energie_carburant_par_tonne_utile": comparaison(restreinte::energie_carburant(1000.0, rapport)),
-        "decalage_fond_cosmologique_k": periastre_coeur::unites::T_FOND_COSMOLOGIQUE * v.gamma_max * (1.0 + v.beta_max),
+        "decalage_fond_cosmologique_k": ergosphere_coeur::unites::T_FOND_COSMOLOGIQUE * v.gamma_max * (1.0 + v.beta_max),
         "expansion_negligee_a_tort": expansion,
         "c": C,
     }))
@@ -137,7 +137,7 @@ fn executer(args: &[String]) -> Result<Value, String> {
             let ejection = args.iter().skip(3).find_map(|a| a.parse::<f64>().ok()).unwrap_or(1.0);
             voyage(cible, g, survol, ejection)
         }
-        _ => Err("usage : periastre hote | astres | situation <astre> <r/M> [rotation] | voyage <clé ou années-lumière> <g> [survol] [éjection/c]".into()),
+        _ => Err("usage : ergosphere hote | astres | situation <astre> <r/M> [rotation] | voyage <clé ou années-lumière> <g> [survol] [éjection/c]".into()),
     }
 }
 

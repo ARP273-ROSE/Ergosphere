@@ -1,7 +1,7 @@
 extends Node
-## Périastre — scène de vol.
+## Ergosphère — scène de vol.
 ##
-## Ce script ne calcule aucune physique : il lit le clavier, demande au cœur (PeriastreSimulation,
+## Ce script ne calcule aucune physique : il lit le clavier, demande au cœur (ErgosphereSimulation,
 ## en Rust) d'avancer le vaisseau, passe la caméra au nuanceur et affiche les instruments.
 ##
 ## Arguments (après « -- ») :
@@ -61,7 +61,7 @@ func _ready() -> void:
 	_masse_kg = float(_args.get("masse", "1000")) * 1000.0
 	_disque_froid = _args.get("disque", "") == "froid"
 	_arriere = _args.has("arriere")
-	_sim = ClassDB.instantiate("PeriastreSimulation")
+	_sim = ClassDB.instantiate("ErgosphereSimulation")
 	_table_n = 256
 	_table = _sim.table_couleur(_table_n)
 	_construire_scene()
