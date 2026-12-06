@@ -76,6 +76,7 @@ var _expo_saut := true       # changement de scène : l'exposition s'applique d'
 var _legende: Label
 var _assiste := true          # pilotage assisté : le vaisseau regarde toujours l'astre, les flèches poussent
 var _etat_pilote: Label
+var _cockpit: Cockpit
 var _r_avant := -1.0
 var _tendance := 0            # −1 : on s'approche ; +1 : on s'éloigne ; 0 : distance stable
 var _voyage := {}           # vide hors voyage ; sinon destination, distance, durée de bord totale
@@ -114,6 +115,7 @@ func _ready() -> void:
 		_texte.get_parent().visible = false
 		_aide.visible = false
 		_etat_pilote.visible = false
+		_cockpit.visible = false
 		for i in clampi(int(_args.get("etape", "1")), 1, VISITE.size()):
 			_visite_suivante()
 	if _args.has("nu"):
@@ -121,6 +123,7 @@ func _ready() -> void:
 		_texte.get_parent().visible = false
 		_aide.visible = false
 		_etat_pilote.visible = false
+		_cockpit.visible = false
 	get_viewport().size_changed.connect(_redimensionner)
 
 
@@ -302,6 +305,9 @@ func _construire_scene() -> void:
 	_lecon.add_theme_color_override("default_color", Color(0.86, 0.9, 0.96))
 	colonne.add_child(_lecon)
 
+	_cockpit = Cockpit.new()
+	add_child(_cockpit)
+
 	_aide = Label.new()
 	_aide.text = Textes.t("aide")
 	_aide.theme = theme_vol
@@ -442,12 +448,13 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 		KEY_PERIOD: _rythme *= sqrt(10.0)
 		KEY_COMMA: _rythme /= sqrt(10.0)
 		KEY_V:
-			if not _pilote_assiste(): _arriere = not _arriere
+			_arriere = not _arriere
 		KEY_F:
 			if _voyage.is_empty():
 				_assiste = not _assiste
 				_arriere = false
 		KEY_C: _sim.viser_centre()
+		KEY_K: _cockpit.visible = not _cockpit.visible
 		KEY_T: _disque_froid = not _disque_froid
 		KEY_D:
 			if _par["disque"]:
@@ -495,6 +502,10 @@ func _process(delta: float) -> void:
 		if roulis != 0.0: _sim.tourner(2, roulis * vitesse_rot)
 		if Input.is_key_pressed(KEY_SPACE): _poussee_active = Vector3(0, 0, 1)
 		elif Input.is_key_pressed(KEY_X): _poussee_active = Vector3(0, 0, -1)
+	match _args.get("poussee", ""):      # essai sans clavier : --poussee=avant|frein|droite
+		"avant": _poussee_active = Vector3(0, 0, 1)
+		"frein": _poussee_active = Vector3(0, 0, -1)
+		"droite": _poussee_active = Vector3(1, 0, 0)
 	var duree := minf(delta, 0.1) * _rythme
 	if not _voyage.is_empty():
 		# Pilote automatique : pousser jusqu'à la moitié du temps de bord, se retourner, freiner.
@@ -518,6 +529,9 @@ func _process(delta: float) -> void:
 
 	if _visite >= 0 or _pilote_assiste():
 		_sim.viser_centre()      # le vaisseau garde l'astre devant lui
+	_cockpit.arriere = _arriere
+	_cockpit.poussee = _poussee_active if _sort == 0 else Vector3.ZERO
+	_cockpit.etiquette = Textes.t("cockpit_arriere" if _arriere else "cockpit_avant")
 	var m: Dictionary = _sim.mesures(_masse_kg)
 	_envoyer_camera(m)
 	var cam: PackedFloat32Array = _sim.camera()
