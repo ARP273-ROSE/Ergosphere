@@ -214,3 +214,6 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   son disque mince, Cygnus X-1 à 2 %, 3C 273 à 1, TON 618 à 0,08) ; exposition unique en cd/m² pour disque,
   étoiles et Voie lactée (`_log_cd`, touches O/P) : exposée pour un disque, l'image ne montre plus les étoiles ;
   touche D pour retirer le disque. Sources dans `docs/AUDIT.md`.
+- **Visite guidée** (`--visite`, `--etape=N`) : neuf étapes sans pilotage, légende à l'écran, Espace pour avancer ;
+  demandée parce que le vol est difficile à travers un bureau à distance et que l'écran n'était pas compris.
+  Raccourci Windows « 0 - Visite guidee ». Pas encore de bouton dans le lanceur ni de page dans le manuel.

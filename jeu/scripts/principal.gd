@@ -9,6 +9,7 @@ extends Node
 ##   --langue=fr|en  --masse=TONNES  --qualite=0|1|2  --echelle=0.5 (fixe l'échelle de rendu)
 ##   --disque=froid  --arriere  --lacet=DEGRES --tangage=DEGRES (orientation de départ)
 ##   --vitesse=BETA ou --rapidite=ETA (impulsion de départ vers l'avant)  --fige (le temps ne s'écoule pas)
+##   --visite (visite guidée : rien à piloter, une légende explique chaque étape ; Espace : étape suivante ; --etape=N pour commencer à l'étape N)
 ##   --nu (sans instruments ni aide)  --ciel=photo (photographie de la Voie lactée même près d'un astre compact)
 ##   --croisiere=CLE_DESTINATION --g=ACCELERATION (voyage accéléré, retournement à mi-parcours) --niveau=1|2|3 --schema=1|2
 ##   --capture=CHEMIN.png  --instruments=CHEMIN.json (écrit, puis quitte)
@@ -56,6 +57,21 @@ var _panneau_droit: PanelContainer
 var _niveau := 0
 var _cap := Vector2(90.0, 30.0)   # direction galactique du mouvement (l, b en degrés)
 var _diffus := {}
+# Visite guidée : étapes [durée (s), clé du texte, astre à rejoindre ("" : rester), rayon de départ, action].
+const VISITE := [
+	[14.0, "visite_1", "sgr_a", "30", ""],
+	[14.0, "visite_2", "", "", ""],
+	[16.0, "visite_3", "", "", ""],
+	[16.0, "visite_4", "sgr_a", "8", ""],
+	[16.0, "visite_5", "cygnus_x1", "80", ""],
+	[14.0, "visite_6", "", "", "froid"],
+	[16.0, "visite_7", "", "", "sans_disque"],
+	[16.0, "visite_8", "j0740", "12", ""],
+	[1.0e9, "visite_9", "", "", ""],
+]
+var _visite := -1            # étape en cours ; −1 hors visite
+var _visite_chrono := 0.0
+var _legende: Label
 var _voyage := {}           # vide hors voyage ; sinon destination, distance, durée de bord totale
 const ARRIVEES := {"cygnus_x1": "cygnus_x1", "centre_galactique": "sgr_a", "m87": "m87", "3c273": "3c273", "sirius": "sirius_b"}
 
@@ -86,6 +102,12 @@ func _ready() -> void:
 	_demarrer()
 	_niveau = clampi(int(_args.get("niveau", "1")) - 1, 0, 2)
 	_schemas.vue = clampi(int(_args.get("schema", "1")) - 1, 0, 1)
+	if _args.has("visite"):
+		_panneau_droit.visible = false
+		_texte.get_parent().visible = false
+		_aide.visible = false
+		for i in clampi(int(_args.get("etape", "1")), 1, VISITE.size()):
+			_visite_suivante()
 	if _args.has("nu"):
 		_panneau_droit.visible = false
 		_texte.get_parent().visible = false
@@ -284,6 +306,22 @@ func _construire_scene() -> void:
 	_aide.position.y -= 28
 	add_child(_aide)
 
+	_legende = Label.new()
+	_legende.theme = theme_vol
+	_legende.add_theme_font_size_override("font_size", 26)
+	_legende.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 0.9))
+	_legende.add_theme_constant_override("outline_size", 8)
+	_legende.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_legende.offset_left = 120
+	_legende.offset_right = -120
+	_legende.offset_top = -200
+	_legende.offset_bottom = -40
+	_legende.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_legende.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_legende.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_legende.visible = false
+	add_child(_legende)
+
 	_fin = Label.new()
 	_fin.theme = theme_vol
 	_fin.add_theme_font_size_override("font_size", 30)
@@ -305,9 +343,43 @@ func _redimensionner() -> void:
 	_materiau.set_shader_parameter("angle_pixel", 2.0 * 0.7 / float(cible.y))
 
 
+## Visite guidée : passe à l'étape suivante (change d'astre s'il le faut, applique l'action, affiche la légende).
+func _visite_suivante() -> void:
+	_visite = mini(_visite + 1, VISITE.size() - 1)
+	var etape: Array = VISITE[_visite]
+	_visite_chrono = etape[0]
+	if etape[2] != "":
+		_args["astre"] = etape[2]
+		_args["r0"] = etape[3]
+		_args["depart"] = "orbite"
+		_args.erase("rotation")
+		_disque_froid = false
+		_sans_disque = false
+		_expo_main = 0.0
+		_sort = 0
+		_demarrer()
+	match etape[4]:
+		"froid": _disque_froid = true
+		"sans_disque":
+			_sans_disque = true
+			_materiau.set_shader_parameter("disque", false)
+	_legende.text = Textes.t(etape[1]) + "\n" + Textes.t("visite_touches") % [_visite + 1, VISITE.size()]
+	# Lisible aussi en 4K et à travers un bureau à distance : la taille suit la hauteur de la fenêtre.
+	var h := float(get_window().size.y)
+	_legende.add_theme_font_size_override("font_size", int(maxf(24.0, h / 34.0)))
+	_legende.offset_top = -0.3 * h
+	_legende.visible = true
+
+
 func _unhandled_key_input(evenement: InputEvent) -> void:
 	var e := evenement as InputEventKey
 	if e == null or not e.pressed or e.echo:
+		return
+	if _visite >= 0:
+		# En visite : seulement « suivant » et « quitter ».
+		match e.keycode:
+			KEY_ESCAPE: get_tree().quit()
+			KEY_SPACE, KEY_ENTER, KEY_RIGHT: _visite_suivante()
 		return
 	match e.keycode:
 		KEY_ESCAPE: get_tree().quit()
@@ -343,6 +415,10 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_images += 1
 	_duree_image = lerpf(_duree_image, delta, 0.1)
+	if _visite >= 0:
+		_visite_chrono -= delta
+		if _visite_chrono <= 0.0:
+			_visite_suivante()
 	# Orientation : le vaisseau tourne à 40°/s, quelle que soit l'échelle de temps.
 	var vitesse_rot := deg_to_rad(40.0) * delta
 	var tangage := Input.get_axis("ui_down", "ui_up")
