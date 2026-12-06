@@ -74,6 +74,10 @@ var _visite := -1            # étape en cours ; −1 hors visite
 var _visite_chrono := 0.0
 var _expo_saut := true       # changement de scène : l'exposition s'applique d'un coup, sans transition
 var _legende: Label
+var _assiste := true          # pilotage assisté : le vaisseau regarde toujours l'astre, les flèches poussent
+var _etat_pilote: Label
+var _r_avant := -1.0
+var _tendance := 0            # −1 : on s'approche ; +1 : on s'éloigne ; 0 : distance stable
 var _voyage := {}           # vide hors voyage ; sinon destination, distance, durée de bord totale
 const ARRIVEES := {"cygnus_x1": "cygnus_x1", "centre_galactique": "sgr_a", "m87": "m87", "3c273": "3c273", "sirius": "sirius_b"}
 
@@ -101,6 +105,7 @@ func _ready() -> void:
 	_table_n = 256
 	_table = _sim.table_couleur(_table_n)
 	_construire_scene()
+	_assiste = not (_args.has("libre") or _args.has("lacet") or _args.has("tangage") or _args.has("arriere"))
 	_demarrer()
 	_niveau = clampi(int(_args.get("niveau", "1")) - 1, 0, 2)
 	_schemas.vue = clampi(int(_args.get("schema", "1")) - 1, 0, 1)
@@ -108,12 +113,14 @@ func _ready() -> void:
 		_panneau_droit.visible = false
 		_texte.get_parent().visible = false
 		_aide.visible = false
+		_etat_pilote.visible = false
 		for i in clampi(int(_args.get("etape", "1")), 1, VISITE.size()):
 			_visite_suivante()
 	if _args.has("nu"):
 		_panneau_droit.visible = false
 		_texte.get_parent().visible = false
 		_aide.visible = false
+		_etat_pilote.visible = false
 	get_viewport().size_changed.connect(_redimensionner)
 
 
@@ -308,6 +315,17 @@ func _construire_scene() -> void:
 	_aide.position.y -= 28
 	add_child(_aide)
 
+	# Bandeau de pilotage, en haut au centre : où l'on regarde, si l'on s'approche ou s'éloigne.
+	_etat_pilote = Label.new()
+	_etat_pilote.theme = theme_vol
+	_etat_pilote.add_theme_font_size_override("font_size", 18)
+	_etat_pilote.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 0.9))
+	_etat_pilote.add_theme_constant_override("outline_size", 6)
+	_etat_pilote.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_etat_pilote.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_etat_pilote.position.y += 8
+	add_child(_etat_pilote)
+
 	_legende = Label.new()
 	_legende.theme = theme_vol
 	_legende.add_theme_font_size_override("font_size", 26)
@@ -343,6 +361,34 @@ func _redimensionner() -> void:
 		_rect.size = Vector2(cible)
 	_materiau.set_shader_parameter("aspect", taille.x / taille.y)
 	_materiau.set_shader_parameter("angle_pixel", 2.0 * 0.7 / float(cible.y))
+
+
+## Pilotage assisté en service (jamais pendant un voyage au pilote automatique ni pendant la visite).
+func _pilote_assiste() -> bool:
+	return _assiste and _voyage.is_empty() and _visite < 0
+
+
+## Bandeau du haut et ligne d'aide, selon le mode de pilotage.
+func _afficher_pilote(m: Dictionary) -> void:
+	if _visite >= 0 or not _voyage.is_empty():
+		_etat_pilote.text = ""
+		return
+	var r: float = m["r"]
+	if _r_avant > 0.0:
+		var ecart := (r - _r_avant) / maxf(r, 1.0e-9)
+		_tendance = 0 if absf(ecart) < 2.0e-5 else (1 if ecart > 0.0 else -1)
+	_r_avant = r
+	var mouvement: String = Textes.t(["pilote_approche", "pilote_stable", "pilote_eloigne"][_tendance + 1])
+	if _pilote_assiste():
+		var moteur := "pilote_moteur_coupe"
+		if _poussee_active.z > 0.0: moteur = "pilote_moteur_vers"
+		elif _poussee_active.z < 0.0: moteur = "pilote_moteur_oppose"
+		elif _poussee_active.x != 0.0: moteur = "pilote_moteur_cote"
+		_etat_pilote.text = "%s\n%s · %s" % [Textes.t("pilote_assiste"), mouvement, Textes.t(moteur)]
+		_aide.text = Textes.t("aide_assiste")
+	else:
+		_etat_pilote.text = "%s — %s\n%s" % [Textes.t("pilote_libre"), Textes.t("vue_arriere" if _arriere else "vue_avant"), mouvement]
+		_aide.text = Textes.t("aide")
 
 
 ## Visite guidée : passe à l'étape suivante (change d'astre s'il le faut, applique l'action, affiche la légende).
@@ -395,7 +441,13 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 		KEY_PAGEDOWN: _poussee_g = maxf(_poussee_g / 10.0, 0.01)
 		KEY_PERIOD: _rythme *= sqrt(10.0)
 		KEY_COMMA: _rythme /= sqrt(10.0)
-		KEY_V: _arriere = not _arriere
+		KEY_V:
+			if not _pilote_assiste(): _arriere = not _arriere
+		KEY_F:
+			if _voyage.is_empty():
+				_assiste = not _assiste
+				_arriere = false
+		KEY_C: _sim.viser_centre()
 		KEY_T: _disque_froid = not _disque_froid
 		KEY_D:
 			if _par["disque"]:
@@ -432,12 +484,17 @@ func _process(delta: float) -> void:
 	var tangage := Input.get_axis("ui_down", "ui_up")
 	var lacet := Input.get_axis("ui_left", "ui_right")
 	var roulis := float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_A))
-	if tangage != 0.0: _sim.tourner(0, -tangage * vitesse_rot)
-	if lacet != 0.0: _sim.tourner(1, lacet * vitesse_rot)
-	if roulis != 0.0: _sim.tourner(2, roulis * vitesse_rot)
 	_poussee_active = Vector3.ZERO
-	if Input.is_key_pressed(KEY_SPACE): _poussee_active = Vector3(0, 0, 1)
-	elif Input.is_key_pressed(KEY_X): _poussee_active = Vector3(0, 0, -1)
+	if _pilote_assiste():
+		# Pilotage assisté : l'astre reste devant ; les flèches poussent vers lui, à l'opposé, ou de côté.
+		var vers_astre := tangage + float(Input.is_key_pressed(KEY_SPACE)) - float(Input.is_key_pressed(KEY_X))
+		_poussee_active = Vector3(lacet, 0, clampf(vers_astre, -1.0, 1.0))
+	else:
+		if tangage != 0.0: _sim.tourner(0, -tangage * vitesse_rot)
+		if lacet != 0.0: _sim.tourner(1, lacet * vitesse_rot)
+		if roulis != 0.0: _sim.tourner(2, roulis * vitesse_rot)
+		if Input.is_key_pressed(KEY_SPACE): _poussee_active = Vector3(0, 0, 1)
+		elif Input.is_key_pressed(KEY_X): _poussee_active = Vector3(0, 0, -1)
 	var duree := minf(delta, 0.1) * _rythme
 	if not _voyage.is_empty():
 		# Pilote automatique : pousser jusqu'à la moitié du temps de bord, se retourner, freiner.
@@ -459,8 +516,8 @@ func _process(delta: float) -> void:
 			_fin.text = Textes.t("fin_surface" if _sort == 1 else "fin_singularite") + "\n" + Textes.t("recommencer")
 			_fin.visible = true
 
-	if _visite >= 0:
-		_sim.viser_centre()      # la caméra suit l'astre le long de l'orbite
+	if _visite >= 0 or _pilote_assiste():
+		_sim.viser_centre()      # le vaisseau garde l'astre devant lui
 	var m: Dictionary = _sim.mesures(_masse_kg)
 	_envoyer_camera(m)
 	var cam: PackedFloat32Array = _sim.camera()
@@ -468,6 +525,7 @@ func _process(delta: float) -> void:
 	_chrono_texte -= delta
 	if _chrono_texte <= 0.0:
 		_chrono_texte = 0.1
+		_afficher_pilote(m)
 		_afficher(m)
 		_afficher_cours(m)
 	_reguler()

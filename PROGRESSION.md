@@ -236,3 +236,9 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - Catalogue : champ `source_en` (astres et destinations) ; le lanceur anglais affiche les sources en anglais.
 - `ergosphere visite` : chaque scène porte un film de 480 images clés (orbite intégrée, chute dans Sgr A*, tour de
   Cygnus X-1 par observateurs immobiles) ; Coupole Web 0.13.0 les rejoue, la page y était jugée statique.
+- **Pilotage assisté (06/12)** — retour de l'utilisateur sur son PC : « je comprends rien au pilotage, ça tourne dans
+  tous les sens, on ne sait pas si on regarde l'avant ou l'arrière ; j'accélère je m'éloigne, je ralentis je
+  m'éloigne aussi ». Désormais par défaut : `viser_centre` à chaque image, flèches = poussée (↑ vers l'astre, ↓ à
+  l'opposé, ←→ de côté), bandeau du haut (s'approche / s'éloigne / stable, état des moteurs). F : pilotage libre
+  (ancien comportement), C : regarder l'astre. `--libre`, `--lacet`, `--tangage`, `--arriere` démarrent en libre.
+  Non essayé au clavier ici (pas de clavier sous xvfb) : à confirmer sur le PC.
