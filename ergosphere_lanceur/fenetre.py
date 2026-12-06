@@ -365,6 +365,9 @@ class Fenetre(QtWidgets.QMainWindow):
         boite.addLayout(formulaire)
         boite.addStretch(1)
         droite.addWidget(carte, 1)
+        self.btn_visite = QtWidgets.QPushButton()
+        self.btn_visite.clicked.connect(self.visiter)
+        droite.addWidget(self.btn_visite)
         self.btn_lancer = QtWidgets.QPushButton()
         self.btn_lancer.setObjectName("principal")
         self.btn_lancer.setDefault(True)
@@ -461,6 +464,12 @@ class Fenetre(QtWidgets.QMainWindow):
             return
         self._demarrer_jeu(commande, tr("etat.lentille_lancee"))
 
+    def visiter(self):
+        """Ouvre la visite guidée : neuf étapes commentées, sans pilotage."""
+        if self._jeu is not None:
+            return
+        self._demarrer_jeu(coeur.commande_visite(langue=langue()), tr("etat.visite_lancee"))
+
     def _construire_menus(self):
         barre = self.menuBar()
         barre.clear()
@@ -528,6 +537,8 @@ class Fenetre(QtWidgets.QMainWindow):
         self.disque_froid.setText(tr("vol.disque_froid"))
         self.disque_froid.setToolTip(tr("vol.disque_froid.aide"))
         self.btn_lancer.setText(tr("bouton.lancer"))
+        self.btn_visite.setText(tr("bouton.visite"))
+        self.btn_visite.setToolTip(tr("bouton.visite.aide"))
         self._garnir(self.depart, [(tr(f"depart.{d}"), d) for d in coeur.DEPARTS])
         self._garnir(self.profil, [(tr("profil.retournement"), "retournement"), (tr("profil.survol"), "survol")])
         self._garnir(self.moteur, [(tr(f"moteur.{nom}"), nom) for nom, _ in MOTEURS])

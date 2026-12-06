@@ -214,6 +214,16 @@ def test_commande_du_voyage(monkeypatch):
     assert coeur.commande_croisiere("proxima") is None
 
 
+def test_commande_de_la_visite(monkeypatch):
+    """La visite guidée : la langue, rien d'autre."""
+    monkeypatch.setattr(coeur, "trouver_jeu", lambda: ["/chemin/jeu"])
+    assert coeur.commande_visite("en") == ["/chemin/jeu", "--", "--visite", "--langue=en"]
+    with pytest.raises(ValueError):
+        coeur.commande_visite("de")
+    monkeypatch.setattr(coeur, "trouver_jeu", lambda: None)
+    assert coeur.commande_visite() is None
+
+
 def test_commande_de_la_lentille(monkeypatch):
     """La scène « lentille » : une figure de la liste, la langue, le niveau du cours."""
     monkeypatch.setattr(coeur, "trouver_jeu", lambda: ["/chemin/jeu"])

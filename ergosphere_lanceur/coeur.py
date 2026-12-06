@@ -227,6 +227,16 @@ def commande_lentille(figure: str = "croix", langue: str = "fr", niveau: int | N
     return [*jeu, *arguments]
 
 
+def commande_visite(langue: str = "fr") -> list[str] | None:
+    """Ligne de commande de la visite guidée : rien à piloter (None si la scène manque)."""
+    if langue not in ("fr", "en"):
+        raise ValueError("réglage invalide")
+    jeu = trouver_jeu()
+    if jeu is None:
+        return None
+    return [*jeu, "--", "--visite", f"--langue={langue}"]
+
+
 def commande_jeu(astre: str, depart: str = "orbite", r0: float = 12.0, rotation: float | None = None,
                  langue: str = "fr", masse_tonnes: float = 1000.0, qualite: int | None = None,
                  disque_froid: bool | None = None, vitesse: float | None = None,

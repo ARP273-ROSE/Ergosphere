@@ -206,6 +206,10 @@ TEXTES: dict[str, dict[str, str]] = {
               "flatten the galaxy: the images slide, merge and vanish in pairs when crossing the <b>caustic</b>, "
               "drawn in the source plane.</p><p>Computation: thin-lens equation, singular isothermal ellipsoid. "
               "Real example: the Einstein Cross, Q2237+0305.</p>"},
+    "bouton.visite": {"fr": "Visite guidée (rien à piloter)", "en": "Guided tour (nothing to fly)"},
+    "bouton.visite.aide": {"fr": "Neuf étapes commentées à l'écran ; Espace passe à la suivante.",
+                           "en": "Nine steps with on-screen captions; Space moves to the next."},
+    "etat.visite_lancee": {"fr": "Visite guidée ouverte", "en": "Guided tour opened"},
     "bouton.observer": {"fr": "Observer", "en": "Observe"},
     "etat.lentille_lancee": {"fr": "Lentille gravitationnelle ouverte", "en": "Gravitational lens opened"},
     # ------------------------------------------------------------------ astres
