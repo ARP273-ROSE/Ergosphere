@@ -425,3 +425,17 @@ def test_coeur_absent(app, tmp_path, monkeypatch):
 def test_option_check():
     fait = subprocess.run([sys.executable, str(RACINE / "run.py"), "--check"], capture_output=True, text=True, timeout=120)
     assert fait.returncode == 0 and fait.stdout.strip().endswith("OK"), fait.stderr
+
+
+def test_source_dans_la_langue_de_l_interface():
+    from ergosphere_lanceur import fenetre, i18n
+    objet = {"source": "UAI 2015 ; rayon moyen", "source_en": "IAU 2015; mean radius"}
+    avant = i18n.langue()
+    try:
+        i18n.definir_langue("en")
+        assert fenetre._source(objet) == "IAU 2015; mean radius"
+        assert fenetre._source({"source": "Gaia DR3"}) == "Gaia DR3"
+        i18n.definir_langue("fr")
+        assert fenetre._source(objet) == "UAI 2015 ; rayon moyen"
+    finally:
+        i18n.definir_langue(avant)

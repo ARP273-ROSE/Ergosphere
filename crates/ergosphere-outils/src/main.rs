@@ -39,7 +39,7 @@ fn astres() -> Value {
                 "cle": a.cle, "nom_fr": a.nom_fr, "nom_en": a.nom_en, "genre": genre(a.genre),
                 "masse_solaire": a.masse_solaire, "rayon_m": a.rayon_m, "rotation": a.rotation,
                 "temperature_k": a.temperature_k, "distance_al": a.distance_al, "disque": a.disque, "eddington": a.eddington,
-                "source": a.source, "longueur_m": e.longueur(), "temps_s": e.temps(),
+                "source": a.source, "source_en": a.source_en, "longueur_m": e.longueur(), "temps_s": e.temps(),
                 "rayon_geometrique": a.rayon_geometrique(),
             })
         })
@@ -48,7 +48,7 @@ fn astres() -> Value {
         .iter()
         .map(|d| {
             json!({ "cle": d.cle, "nom_fr": d.nom_fr, "nom_en": d.nom_en,
-            "distance_al": d.distance_m / ANNEE_LUMIERE, "expansion": d.expansion, "source": d.source })
+            "distance_al": d.distance_m / ANNEE_LUMIERE, "expansion": d.expansion, "source": d.source, "source_en": d.source_en })
         })
         .collect();
     json!({ "astres": liste, "destinations": destinations })

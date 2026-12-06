@@ -50,6 +50,11 @@ def genre_de(astre: dict) -> str:
     return tr(f"genre.{cle}")
 
 
+def _source(objet: dict) -> str:
+    """Origine des valeurs, dans la langue de l'interface (le français à défaut)."""
+    return str(objet.get(f"source_{langue()}") or objet.get("source") or "")
+
+
 def a_des_reserves(astre: dict) -> bool:
     """Le catalogue écrit en capitales ce qui est incertain (ESTIMÉE, INCONNUE, NON MESURÉE…)."""
     mots = str(astre.get("source") or "").replace(";", " ").replace(",", " ").split()
@@ -101,9 +106,9 @@ def texte_voyage(r: dict, destination: dict | None = None) -> str:
         tr("v.energie.mouvement", energie=texte_energie(r.get("energie_cinetique_max_par_tonne"))),
         tr("v.fond", t=nombre(r.get("decalage_fond_cosmologique_k"))),
     ]
-    if destination and destination.get("source"):
+    if destination and _source(destination):
         lignes.append(f"<span style='color:{style.CENDRE}'>"
-                      + tr("v.source", source=_html(str(destination["source"]))) + "</span>")
+                      + tr("v.source", source=_html(_source(destination))) + "</span>")
     return _paragraphes(lignes, tr("v.expansion") if r.get("expansion_negligee_a_tort") else "")
 
 
@@ -707,7 +712,7 @@ class Fenetre(QtWidgets.QMainWindow):
             lignes.append((tr("fiche.distance"), tr("unite.al", n=nombre(a["distance_al"]))))
         if trou:
             lignes.append((tr("fiche.disque"), tr("dlg.oui") if a.get("disque") else tr("dlg.non")))
-        lignes.append((tr("fiche.source"), str(a.get("source") or ABSENT)))
+        lignes.append((tr("fiche.source"), _source(a) or ABSENT))
         html = "".join(f"<tr><td style='color:{style.CENDRE};padding:4px 18px 4px 0;white-space:nowrap'>{_html(k)}</td>"
                        f"<td style='padding:4px 0'>{_html(v)}</td></tr>" for k, v in lignes)
         return f"<table cellspacing='0'>{html}</table>"

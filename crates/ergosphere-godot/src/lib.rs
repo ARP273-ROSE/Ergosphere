@@ -73,7 +73,7 @@ impl ErgosphereSimulation {
             .map(|a| {
                 vdict! {
                     "cle" => a.cle, "nom_fr" => a.nom_fr, "nom_en" => a.nom_en, "genre" => genre(a.genre),
-                    "masse_solaire" => a.masse_solaire, "rotation" => a.rotation, "source" => a.source,
+                    "masse_solaire" => a.masse_solaire, "rotation" => a.rotation, "source" => a.source, "source_en" => a.source_en,
                 }
                 .to_variant()
             })
@@ -88,7 +88,7 @@ impl ErgosphereSimulation {
             .map(|d| {
                 vdict! {
                     "cle" => d.cle, "nom_fr" => d.nom_fr, "nom_en" => d.nom_en,
-                    "distance_m" => d.distance_m, "expansion" => d.expansion, "source" => d.source,
+                    "distance_m" => d.distance_m, "expansion" => d.expansion, "source" => d.source, "source_en" => d.source_en,
                     "l_deg" => d.galactique.0, "b_deg" => d.galactique.1,
                 }
                 .to_variant()

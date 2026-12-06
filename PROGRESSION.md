@@ -233,3 +233,4 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   cent fois sa taille. Captures de la chute et des voyages refaites (FR et EN) : `--astre=sgr_a --depart=chute --r0=7
   --inclinaison=15 --images=52`, `--croisiere=sirius --g=1 --images=150`, `--croisiere=centre_galactique --g=1610000
   --images=77`. Leçon : après un changement d'exposition, rejouer aussi une scène de voyage.
+- Catalogue : champ `source_en` (astres et destinations) ; le lanceur anglais affiche les sources en anglais.
