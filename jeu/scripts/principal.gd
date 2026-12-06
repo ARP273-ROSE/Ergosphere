@@ -81,6 +81,8 @@ var _interface := 1.0         # échelle de l'interface (1 : un point = un pixel
 var _infos := 0               # panneau de gauche : 0 l'essentiel, 1 tout, 2 masqué
 var _schemas2: Schemas        # vue de dessus et courbure, sous le panneau de gauche
 var _panneau_s2: PanelContainer
+var _equations: Equations     # les équations en direct (touche Q), à la place du panneau de gauche
+var _panneau_eq: PanelContainer
 var _schemas_visibles := true
 var _rythme_reel := 1.0       # secondes de bord par seconde réelle, ralenti près de l'horizon compris
 var _r_courant := 1.0e9
@@ -288,6 +290,14 @@ func _construire_scene() -> void:
 	_panneau_s2.theme = theme_vol
 	_panneau_s2.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	gauche.add_child(_panneau_s2)
+	_panneau_eq = PanelContainer.new()
+	_panneau_eq.add_theme_stylebox_override("panel", style)
+	_panneau_eq.theme = theme_vol
+	_panneau_eq.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_panneau_eq.visible = _args.has("equations")
+	gauche.add_child(_panneau_eq)
+	_equations = Equations.new()
+	_panneau_eq.add_child(_equations)
 	_schemas2 = Schemas.new()
 	_schemas2.vue = 1
 	_panneau_s2.add_child(_schemas2)
@@ -504,6 +514,9 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 			_schemas_visibles = not _schemas_visibles
 			_panneau_droit.visible = _schemas_visibles
 			_panneau_s2.visible = _schemas_visibles
+		KEY_Q:
+			_panneau_eq.visible = not _panneau_eq.visible
+			_chrono_texte = 0.0
 		KEY_F2: _regler_interface(_interface - 0.1)
 		KEY_F3: _regler_interface(_interface + 0.1)
 		KEY_N: _niveau = (_niveau + 1) % 3
@@ -578,6 +591,8 @@ func _process(delta: float) -> void:
 	_chrono_texte -= delta
 	if _chrono_texte <= 0.0:
 		_chrono_texte = 0.1
+		if _panneau_eq.visible and _voyage.is_empty():
+			_equations.maj(_sim.equations(_poussee_g * G0, _poussee_active))
 		_afficher_pilote(m)
 		_afficher(m)
 		_afficher_cours(m)
@@ -782,7 +797,16 @@ func _afficher(m: Dictionary) -> void:
 	_texte.text = s
 	# La vue de dessus se place sous le panneau s'il reste la place ; sinon elle s'efface.
 	var haut_libre := float(get_window().size.y) / _interface - 80.0
-	_panneau_s2.visible = _schemas_visibles and _visite < 0 and not _args.has("nu") and (_infos == 2 or _texte.get_parent().size.y + 540.0 < haut_libre)
+	# Les équations prennent la place du panneau d'instruments et de la vue de dessus ; trop hautes pour la fenêtre,
+	# elles sont réduites d'un bloc.
+	var eq := _panneau_eq.visible and _voyage.is_empty()
+	_texte.get_parent().visible = _infos < 2 and not eq
+	_panneau_s2.visible = not eq and _schemas_visibles and _visite < 0 and not _args.has("nu") and (_infos == 2 or _texte.get_parent().size.y + 540.0 < haut_libre)
+	if eq:
+		var k := minf(1.0, haut_libre / maxf(_panneau_eq.size.y, 1.0))
+		_panneau_eq.get_parent().scale = Vector2(k, k)
+	else:
+		_panneau_eq.get_parent().scale = Vector2.ONE
 
 
 func _afficher_cours(m: Dictionary) -> void:

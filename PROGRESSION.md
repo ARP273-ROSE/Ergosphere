@@ -265,3 +265,13 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
     dessiné en dégradés et halos (cônes fondus, zone de l'horizon en dégradé, sillage estompé, traits à 30 %).
     Redessiné en aplats et traits pleins, graduations en rayon ET en temps (même pas), textes de 12–13 points.
     Leçon : dans un schéma, pas de dégradé ni de transparence décorative ; l'utilisateur les lit comme du flou.
+- **Équations en direct (06/12, touche Q, `--equations`)** — demande : « visualiser les équations de la RG en direct,
+  voir les formules et ce que ça représente, les g_μν, les valeurs numériques bouger… mettre de l'intuition sur ces
+  maths… d'où les liens vers le cours ». `jeu/scripts/equations.gd` (rendu maison des indices et exposants) +
+  `ErgosphereSimulation.equations()` : métrique 4×4 de Kerr-Schild (écarts à l'espace plat en couleur), u^μ et sa
+  norme, équation géodésique terme à terme (courbure / moteurs / total), E et L_z, max |R_μν| recalculé (nul aux
+  arrondis) et Kretschmann. Renvois aux séances du cours de relativité générale d'É. Parizot (master 2025-2026) :
+  9c, 14b · 11a · 7a, 9a · 13b · 9b, 10b, 12b. Pistes : tenseur de Riemann composante par composante, marées,
+  symboles Γ un par un, coordonnées de Boyer-Lindquist, transport parallèle, Kruskal (séance 15).
+  Piège : `outils/construire_jeu.sh` peut échouer en silence si on masque sa sortie ; `cargo clippy` de l'espace de
+  travail ne compile pas la liaison Godot.

@@ -113,7 +113,7 @@ const T := {
 	],
 	"poussee_reglee": ["moteurs allumés, ils donneraient", "engines on would give"],
 	"ralenti": ["ralenti près de l'horizon", "slowed near the horizon"],
-	"infos_plus": ["H : tous les instruments · G : schémas · F2/F3 : taille de l'interface", "H: all instruments · G: diagrams · F2/F3: interface size"],
+	"infos_plus": ["H : tous les instruments · Q : équations en direct · G : schémas · F2/F3 : taille", "H: all instruments · Q: live equations · G: diagrams · F2/F3: size"],
 	"cockpit_avant": ["AVANT", "FRONT"],
 	"cockpit_arriere": ["ARRIÈRE", "REAR"],
 	"pilote_assiste": ["PILOTAGE ASSISTÉ — le nez du vaisseau pointe toujours vers l'astre", "ASSISTED FLIGHT — the ship's nose always points at the body"],
@@ -127,8 +127,8 @@ const T := {
 	"pilote_moteur_oppose": ["moteurs : poussée à l'opposé de l'astre", "engines: thrust away from the body"],
 	"pilote_moteur_cote": ["moteurs : poussée de côté", "engines: sideways thrust"],
 	"aide_assiste": [
-		"↑ : pousser vers l'astre · ↓ : pousser à l'opposé · ← → : pousser de côté · PgHaut/PgBas : poussée ×10 · , et . : temps · D : disque · O/P : exposition · H : instruments · G : schémas · V : vue arrière · K : cockpit · F : pilotage libre · R : recommencer · Échap : quitter",
-		"↑: thrust towards the body · ↓: thrust away · ← →: sideways thrust · PgUp/PgDn: thrust ×10 · , and . : time · D: disc · O/P: exposure · H: instruments · G: diagrams · V: rear view · K: cockpit · F: free flight · R: restart · Esc: quit",
+		"↑ : pousser vers l'astre · ↓ : pousser à l'opposé · ← → : pousser de côté · PgHaut/PgBas : poussée ×10 · , et . : temps · D : disque · O/P : exposition · H : instruments · Q : équations · G : schémas · V : vue arrière · K : cockpit · F : pilotage libre · R : recommencer · Échap : quitter",
+		"↑: thrust towards the body · ↓: thrust away · ← →: sideways thrust · PgUp/PgDn: thrust ×10 · , and . : time · D: disc · O/P: exposure · H: instruments · Q: equations · G: diagrams · V: rear view · K: cockpit · F: free flight · R: restart · Esc: quit",
 	],
 	"aide": [
 		"Flèches : orienter · A/E : roulis · Espace : pousser · X : freiner · PgHaut/PgBas : poussée ×10 · , et . : temps · V : vue arrière · T, D : disque · O/P : exposition · M : Voie lactée · G : schémas · N : niveau du cours · H : instruments · R : recommencer · Échap : quitter",

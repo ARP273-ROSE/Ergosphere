@@ -388,6 +388,70 @@ impl ErgosphereSimulation {
         PackedFloat32Array::from(t.as_slice())
     }
 
+    /// Les équations de la relativité générale évaluées au point où se trouve le vaisseau, en unités géométriques
+    /// (G = c = M = 1, coordonnées de Kerr-Schild t, x, y, z) : métrique, quadrivitesse, équation géodésique terme
+    /// à terme, grandeurs conservées, courbure. `acceleration` (m/s²) et `direction` : la poussée en cours.
+    #[func]
+    fn equations(&self, acceleration: f64, direction: Vector3) -> VarDictionary {
+        let Some(p) = &self.partie else { return VarDictionary::new() };
+        let (m, e) = (&p.metrique, &p.etat);
+        let x = e.x;
+        let (f, l3) = m.champs([x[1], x[2], x[3]]);
+        let g = m.g(&x);
+        let u_bas = m.abaisse(&x, &e.u);
+        let gamma = m.christoffel(&x, &e.u, &e.u);
+        // Quadri-accélération des moteurs : a^μ = α d_i e_i^μ.
+        let n = f64::from(direction.length());
+        let alpha = if n > 1e-6 && acceleration.is_finite() {
+            acceleration / p.astre.echelle().acceleration()
+        } else {
+            0.0
+        };
+        let d = [f64::from(direction.x), f64::from(direction.y), f64::from(direction.z)];
+        let mut moteurs = [0.0; 4];
+        if alpha > 0.0 {
+            for (i, di) in d.iter().enumerate() {
+                for (k, mk) in moteurs.iter_mut().enumerate() {
+                    *mk += alpha * di / n * e.e[i][k];
+                }
+            }
+        }
+        // Ricci R_αβ = g^{μν} R_μανβ : nul dans le vide (équations d'Einstein).
+        let riemann = m.riemann(&x);
+        let gi = m.g_inv(&x);
+        let mut ricci_max = 0.0_f64;
+        for a in 0..4 {
+            for b in 0..4 {
+                let mut v = 0.0;
+                for mu in 0..4 {
+                    for nu in 0..4 {
+                        v += gi[mu][nu] * riemann[mu][a][nu][b];
+                    }
+                }
+                ricci_max = ricci_max.max(v.abs());
+            }
+        }
+        let matrice: Vec<f64> = g.iter().flatten().copied().collect();
+        let mut d = vdict! {
+            "r" => m.r(&x), "f" => f, "norme" => m.produit(&x, &e.u, &e.u),
+            "energie" => -u_bas[0], "moment_z" => x[1] * u_bas[2] - x[2] * u_bas[1],
+            "kretschmann" => m.kretschmann(&x), "ricci_max" => ricci_max, "rotation" => m.a(),
+        };
+        let tableaux: [(&str, &[f64]); 7] = [
+            ("x", &x),
+            ("l", &[1.0, l3[0], l3[1], l3[2]]),
+            ("g", &matrice),
+            ("u", &e.u),
+            ("u_bas", &u_bas),
+            ("gamma_uu", &gamma),
+            ("moteurs", &moteurs),
+        ];
+        for (cle, valeurs) in tableaux {
+            d.set(cle, &PackedFloat64Array::from(valeurs));
+        }
+        d
+    }
+
     /// Instruments de bord, en unités SI. `masse_kg` : masse utile du vaisseau.
     #[func]
     fn mesures(&self, masse_kg: f64) -> VarDictionary {
