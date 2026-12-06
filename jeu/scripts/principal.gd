@@ -590,7 +590,7 @@ func _process(delta: float) -> void:
 		if _args.has("instruments"):
 			var f := FileAccess.open(_args["instruments"], FileAccess.WRITE)
 			var rendu := {"carte": RenderingServer.get_video_adapter_name(), "fenetre": [get_viewport().size.x, get_viewport().size.y],
-				"echelle": _echelle, "images_par_seconde": Engine.get_frames_per_second(), "duree_image_ms": _duree_image * 1000.0}
+				"echelle": _echelle, "interface": _interface, "ppp": DisplayServer.screen_get_dpi(get_window().current_screen), "ecran": [DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y], "echelle_ecran": DisplayServer.screen_get_scale(), "images_par_seconde": Engine.get_frames_per_second(), "duree_image_ms": _duree_image * 1000.0}
 			f.store_string(JSON.stringify({"mesures": m, "parametres": _par, "rendu": rendu, "texte": _texte.get_parsed_text()}, "  "))
 		get_tree().quit()
 

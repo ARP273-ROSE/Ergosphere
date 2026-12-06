@@ -261,3 +261,7 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   - « poussée : 0 g — moteurs coupés » puis « moteurs allumés, ils donneraient N g » (au lieu de « (N g) »).
   - Essais en grande fenêtre : `godot --resolution 3840x2160 … -- --interface=1.5` (sans `--resolution`, la fenêtre
     reste en 1600×900 sous xvfb quel que soit l'écran virtuel).
+  - « Les graphiques et schémas sont blurry… le graphique temps vs espace » : le diagramme d'espace-temps était
+    dessiné en dégradés et halos (cônes fondus, zone de l'horizon en dégradé, sillage estompé, traits à 30 %).
+    Redessiné en aplats et traits pleins, graduations en rayon ET en temps (même pas), textes de 12–13 points.
+    Leçon : dans un schéma, pas de dégradé ni de transparence décorative ; l'utilisateur les lit comme du flou.

@@ -9,6 +9,7 @@ extends Control
 ##   - la trajectoire vue de dessus, avec les orbites remarquables ;
 ##   - la courbure de l'espace : la surface de Flamm en fil de fer.
 
+const AA := true        # lissage des tracés
 const BLEU := Color(0.54, 0.71, 1.0)
 const AMBRE := Color(1.0, 0.81, 0.44)
 const ROUGE := Color(1.0, 0.42, 0.37)
@@ -90,7 +91,7 @@ func _texte(pos: Vector2, t: String, couleur := GRIS, taille := 12, titre := fal
 
 
 func _trait(a: Vector2, b: Vector2, couleur: Color, largeur := 1.0) -> void:
-	draw_line(a, b, couleur, largeur, true)
+	draw_line(a, b, couleur, largeur, AA)
 
 
 func _fleche(a: Vector2, b: Vector2, couleur: Color, largeur := 1.4, tete := 7.0) -> void:
@@ -117,7 +118,7 @@ func _pointille(a: Vector2, b: Vector2, couleur: Color, largeur := 1.0, pas := 4
 func _cercle_pointille(centre: Vector2, rayon: float, couleur: Color, largeur := 1.0) -> void:
 	var n := clampi(int(rayon * TAU / 9.0), 12, 120)
 	for i in n:
-		draw_arc(centre, rayon, TAU * i / n, TAU * (i + 0.55) / n, 4, couleur, largeur, true)
+		draw_arc(centre, rayon, TAU * i / n, TAU * (i + 0.55) / n, 4, couleur, largeur, AA)
 
 
 ## Ligne dont l'opacité croît du passé vers le présent.
@@ -127,19 +128,18 @@ func _sillage(points: PackedVector2Array, couleur: Color, largeur := 1.6) -> voi
 		return
 	var couleurs := PackedColorArray()
 	for i in n:
-		couleurs.append(Color(couleur, lerpf(0.08, 1.0, pow(float(i) / (n - 1), 1.5))))
-	draw_polyline_colors(points, couleurs, largeur, true)
+		couleurs.append(Color(couleur, lerpf(0.45, 1.0, float(i) / (n - 1))))
+	draw_polyline_colors(points, couleurs, largeur, AA)
 
 
 func _point(p: Vector2, couleur: Color) -> void:
-	draw_circle(p, 8.0, Color(couleur, 0.12))
-	draw_circle(p, 5.0, Color(couleur, 0.25))
-	draw_circle(p, 2.8, couleur)
+	draw_circle(p, 5.0, Color(0.02, 0.03, 0.05))
+	draw_circle(p, 3.6, couleur)
 
 
 func _titre(z: Rect2, cle: String) -> void:
 	_zone = Rect2()
-	_texte(Vector2(z.position.x + 2, z.position.y - 9), Textes.t(cle), BLEU, 13, true)
+	_texte(Vector2(z.position.x + 2, z.position.y - 9), Textes.t(cle), BLEU, 13, AA)
 	_zone = z
 
 
@@ -154,17 +154,17 @@ func _cadran(z: Rect2) -> void:
 		var t := -PI / 2.0 * i / 32.0
 		secteur.append(o + Vector2(cos(t), sin(t)) * rayon)
 	draw_colored_polygon(secteur, Color(BLEU, 0.05))
-	draw_arc(o, rayon, -PI / 2.0, 0.0, 64, Color(CLAIR, 0.55), 1.2, true)
+	draw_arc(o, rayon, -PI / 2.0, 0.0, 64, CLAIR, 1.6, AA)
 	for i in 11:
 		var t := -PI / 2.0 * i / 10.0
 		var d := Vector2(cos(t), sin(t))
-		_trait(o + d * (rayon - (5.0 if i % 5 == 0 else 3.0)), o + d * rayon, Color(CLAIR, 0.5))
+		_trait(o + d * (rayon - (8.0 if i % 5 == 0 else 4.0)), o + d * rayon, CLAIR, 1.2)
 	_fleche(o, o + Vector2(rayon + 18, 0), Color(GRIS, 0.9), 1.0, 6.0)
 	_fleche(o, o + Vector2(0, -rayon - 18), Color(GRIS, 0.9), 1.0, 6.0)
-	_texte(o + Vector2(-38, -rayon - 22), Textes.t("s_temps"), BLEU, 11)
-	_texte(o + Vector2(rayon - 34, 17), Textes.t("s_espace"), AMBRE, 11)
+	_texte(o + Vector2(-38, -rayon - 22), Textes.t("s_temps"), BLEU, 13)
+	_texte(o + Vector2(rayon - 34, 19), Textes.t("s_espace"), AMBRE, 13)
 	var x := o.x + rayon + 44
-	_texte(Vector2(x, z.position.y + 26), Textes.t("s_norme"), CLAIR, 14, true)
+	_texte(Vector2(x, z.position.y + 26), Textes.t("s_norme"), CLAIR, 14, AA)
 	var v: float = _m["v_statique"]
 	if is_nan(v):
 		_texte(Vector2(x, z.position.y + 54), Textes.t("s_pas_immobile"), ROUGE, 13)
@@ -172,16 +172,16 @@ func _cadran(z: Rect2) -> void:
 	var w := sqrt(maxf(1.0 - v * v, 0.0))
 	var pointe := o + Vector2(v, -w) * rayon
 	# Les deux composantes, reportées sur les axes.
-	_pointille(pointe, Vector2(pointe.x, o.y), Color(AMBRE, 0.45))
-	_pointille(pointe, Vector2(o.x, pointe.y), Color(BLEU, 0.45))
+	_pointille(pointe, Vector2(pointe.x, o.y), Color(AMBRE, 0.8))
+	_pointille(pointe, Vector2(o.x, pointe.y), Color(BLEU, 0.8))
 	_trait(o, Vector2(pointe.x, o.y), AMBRE, 3.0)
 	_trait(o, Vector2(o.x, pointe.y), BLEU, 3.0)
-	_fleche(o, pointe, CLAIR, 1.8, 9.0)
+	_fleche(o, pointe, Color(1, 1, 1), 2.4, 10.0)
 	draw_rect(Rect2(x, z.position.y + 43, 9, 9), AMBRE)
 	_texte(Vector2(x + 16, z.position.y + 52), "%s : %s c" % [Textes.t("s_espace"), Textes.nombre(v)], AMBRE, 13)
 	draw_rect(Rect2(x, z.position.y + 64, 9, 9), BLEU)
 	_texte(Vector2(x + 16, z.position.y + 73), "%s : %s c" % [Textes.t("s_temps"), Textes.nombre(w)], BLEU, 13)
-	_texte(Vector2(x, z.position.y + 100), Textes.t("s_local"), GRIS, 11)
+	_texte(Vector2(x, z.position.y + 100), Textes.t("s_local"), GRIS, 12)
 
 
 # ───────────────────────────── diagramme d'espace-temps ─────────────────────────────
@@ -206,27 +206,36 @@ func _diagramme(z: Rect2) -> void:
 	var libre := 0.0
 	while g < rmax:
 		var xg := z.position.x + g * ech
-		_trait(Vector2(xg, z.position.y + 1), Vector2(xg, z.end.y - 1), Color(1, 1, 1, 0.04))
-		var large := _police.get_string_size(Textes.nombre(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		if xg + 3.0 > libre and xg + large + 8.0 < z.end.x - 66.0:   # ni chevauchement, ni sur le nom de l'axe
-			_texte(Vector2(xg + 3, z.end.y - 5), Textes.nombre(g), Color(GRIS, 0.8), 10)
+		_trait(Vector2(xg, z.position.y + 1), Vector2(xg, z.end.y - 1), Color(1, 1, 1, 0.10))
+		var large := _police.get_string_size(Textes.nombre(g), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		if xg + 3.0 > libre and xg + large + 8.0 < z.end.x - 76.0:   # ni chevauchement, ni sur le nom de l'axe
+			_texte(Vector2(xg + 3, z.end.y - 5), Textes.nombre(g), CLAIR, 12)
 			libre = xg + large + 10.0
 		g += pas
-	# Horizon (ou surface) : la zone d'où rien ne ressort s'assombrit vers le centre.
+	# Graduation en temps, au même pas : un carreau vaut autant en temps qu'en rayon.
+	var tg := ceilf(tmin / pas) * pas
+	while tg < tmin + z.size.y / ech:
+		var yg := z.end.y - (tg - tmin) * ech
+		if yg > z.position.y + 20.0 and yg < z.end.y - 16.0:
+			_trait(Vector2(z.position.x + 1, yg), Vector2(z.end.x - 1, yg), Color(1, 1, 1, 0.10))
+			var et := Textes.nombre(tg)
+			_texte(Vector2(z.end.x - _police.get_string_size(et, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x - 6, yg - 3), et, CLAIR, 12)
+		tg += pas
+	# Horizon (ou surface) : la zone d'où rien ne ressort, en aplat.
 	var limite: float = _par["horizon"] if trou else _par["surface"]
 	var xl := z.position.x + limite * ech
 	if limite * ech > 1.5 and xl < z.end.x:
 		var c := ROUGE if trou else AMBRE
 		draw_polygon(PackedVector2Array([Vector2(z.position.x + 1, z.position.y + 1), Vector2(xl, z.position.y + 1),
 			Vector2(xl, z.end.y - 1), Vector2(z.position.x + 1, z.end.y - 1)]),
-			PackedColorArray([Color(c, 0.03), Color(c, 0.2), Color(c, 0.2), Color(c, 0.03)]))
-		_trait(Vector2(xl, z.position.y + 1), Vector2(xl, z.end.y - 1), c, 1.4)
-		_texte(Vector2(xl + 5, z.position.y + 15), Textes.t("horizon" if trou else "surface"), c, 11)
+			PackedColorArray([Color(c, 0.13), Color(c, 0.13), Color(c, 0.13), Color(c, 0.13)]))
+		_trait(Vector2(xl, z.position.y + 1), Vector2(xl, z.end.y - 1), c, 2.0)
+		_texte(Vector2(xl + 5, z.position.y + 16), Textes.t("horizon" if trou else "surface"), c, 13)
 	if trou:
 		for paire in [[_par["orbite_photons"], BLEU], [_par["isco"], VERT]]:
 			var xo: float = z.position.x + paire[0] * ech
 			if xo < z.end.x - 4:
-				_pointille(Vector2(xo, z.position.y + 2), Vector2(xo, z.end.y - 2), Color(paire[1], 0.35))
+				_pointille(Vector2(xo, z.position.y + 2), Vector2(xo, z.end.y - 2), Color(paire[1], 0.8), 1.2)
 	# Champ de petits cônes de lumière : ils basculent vers l'astre.
 	for i in range(1, 9):
 		var rc := rmax * (i - 0.5) / 8.0
@@ -238,11 +247,12 @@ func _diagramme(z: Rect2) -> void:
 		var q: Vector2 = vers.call(p.x, p.y)
 		if z.has_point(q):
 			points.append(q)
-	_sillage(points, AMBRE, 1.8)
+	if points.size() >= 2:
+		draw_polyline(points, AMBRE, 2.0, AA)
 	# Cône de lumière du vaisseau et sa quadrivitesse (toujours à l'intérieur du cône).
 	var ici: Vector2 = vers.call(r, t)
 	var bords := _cone(ici, r, a, 66.0, 1.0)
-	_fleche(ici, ici + Vector2(_m["ur"], -_m["ut"]).normalized() * 50.0, AMBRE, 1.8, 8.0)
+	_fleche(ici, ici + Vector2(_m["ur"], -_m["ut"]).normalized() * 50.0, AMBRE, 2.4, 10.0)
 	_point(ici, AMBRE)
 	# Les trois genres d'intervalle, vus depuis l'événement « ici, maintenant ».
 	var axe: Vector2 = (bords[0] + bords[1]).normalized()
@@ -252,11 +262,11 @@ func _diagramme(z: Rect2) -> void:
 	p_lumiere.x = maxf(p_lumiere.x, z.position.x + 4.0)
 	if absf(p_temps.y - p_lumiere.y) < 13.0 and absf(p_temps.x - p_lumiere.x) < 80.0:
 		p_lumiere.y = p_temps.y + 14.0   # près du bord, les deux étiquettes se décalent au lieu de se couvrir
-	_texte(p_temps, Textes.t("s_genre_temps"), AMBRE, 11)
-	_texte(p_lumiere, Textes.t("s_genre_lumiere"), BLEU, 11)
-	_texte(ici + Vector2(46, 16), Textes.t("s_genre_espace"), GRIS, 11)
-	_texte(Vector2(z.end.x - 132, z.position.y + 15), Textes.t("s_axes"), GRIS, 10)
-	_texte(Vector2(z.end.x - 62, z.end.y - 5), "r (GM/c²)", GRIS, 10)
+	_texte(p_temps, Textes.t("s_genre_temps"), AMBRE, 13)
+	_texte(p_lumiere, Textes.t("s_genre_lumiere"), BLEU, 13)
+	_texte(ici + Vector2(46, 18), Textes.t("s_genre_espace"), CLAIR, 13)
+	_texte(Vector2(z.end.x - 150, z.position.y + 16), Textes.t("s_axes"), CLAIR, 12)
+	_texte(Vector2(z.end.x - 70, z.end.y - 5), "r (GM/c²)", CLAIR, 12)
 
 
 ## Cône de lumière futur au rayon rc : bord entrant à 45°, bord sortant de pente dr/dt = Δ/(r² + 2r + a²).
@@ -269,11 +279,11 @@ func _cone(o: Vector2, rc: float, a: float, taille: float, force: float) -> Arra
 	var sortant := Vector2(pente, -1.0).normalized()
 	var p1 := o + entrant * taille
 	var p2 := o + sortant * taille
-	draw_polygon(PackedVector2Array([o, p1, p2]),
-		PackedColorArray([Color(BLEU, 0.34 * force), Color(BLEU, 0.02), Color(BLEU, 0.02)]))
-	var bord := Color(BLEU, 0.95 if force > 0.5 else 0.3)
-	_trait(o, p1, bord, 1.5 if force > 0.5 else 1.0)
-	_trait(o, p2, bord, 1.5 if force > 0.5 else 1.0)
+	if force > 0.5:
+		draw_colored_polygon(PackedVector2Array([o, p1, p2]), Color(BLEU, 0.16))
+	var bord := BLEU if force > 0.5 else Color(BLEU, 0.6)
+	_trait(o, p1, bord, 2.2 if force > 0.5 else 1.2)
+	_trait(o, p2, bord, 2.2 if force > 0.5 else 1.2)
 	return [entrant, sortant]
 
 
@@ -302,7 +312,7 @@ func _dessus(z: Rect2) -> void:
 	var k := 1
 	while k * pas * ech < 0.5 * z.size.x:
 		if k * pas * ech < 0.5 * z.size.y - 4.0:
-			draw_arc(centre, k * pas * ech, 0.0, TAU, 96, Color(1, 1, 1, 0.045), 1.0, true)
+			draw_arc(centre, k * pas * ech, 0.0, TAU, 96, Color(1, 1, 1, 0.045), 1.0, AA)
 		k += 1
 	_trait(Vector2(z.position.x + 6, centre.y), Vector2(z.end.x - 6, centre.y), Color(1, 1, 1, 0.04))
 	_trait(Vector2(centre.x, z.position.y + 6), Vector2(centre.x, z.end.y - 6), Color(1, 1, 1, 0.04))
@@ -318,24 +328,24 @@ func _dessus(z: Rect2) -> void:
 			# Ergosphère : entre l'horizon et r = 2 dans le plan équatorial.
 			var re: float = rayon_de.call(2.0)
 			draw_circle(centre, re, Color(AMBRE, 0.16))
-			draw_arc(centre, re, 0.0, TAU, 96, Color(AMBRE, 0.8), 1.0, true)
+			draw_arc(centre, re, 0.0, TAU, 96, Color(AMBRE, 0.8), 1.0, AA)
 			legende.append([Textes.t("s_ergo"), AMBRE, false])
 		for i in 4:
-			draw_arc(centre, rh + 1.5 + 2.0 * i, 0.0, TAU, 96, Color(ROUGE, 0.16 - 0.035 * i), 2.0, true)
+			draw_arc(centre, rh + 1.5 + 2.0 * i, 0.0, TAU, 96, Color(ROUGE, 0.16 - 0.035 * i), 2.0, AA)
 		draw_circle(centre, rh, Color(0.0, 0.0, 0.0, 0.95))
-		draw_arc(centre, rh, 0.0, TAU, 96, ROUGE, 1.3, true)
+		draw_arc(centre, rh, 0.0, TAU, 96, ROUGE, 1.3, AA)
 		legende.append([Textes.t("horizon"), ROUGE, false])
 		if a > 0.01:
 			# Sens de rotation du trou noir (et de l'entraînement de l'espace) : sens direct.
 			var rr := maxf(rh * 0.55, 5.0)
-			draw_arc(centre, rr, -0.3, -TAU * 0.7, 32, Color(CLAIR, 0.7), 1.0, true)
+			draw_arc(centre, rr, -0.3, -TAU * 0.7, 32, Color(CLAIR, 0.7), 1.0, AA)
 			var bout := centre + Vector2(cos(-TAU * 0.7), sin(-TAU * 0.7)) * rr
 			var tang := Vector2(sin(-TAU * 0.7), -cos(-TAU * 0.7))
 			_fleche(bout - tang * 2.0, bout + tang * 5.0, Color(CLAIR, 0.7), 1.0, 5.0)
 	else:
 		var rs: float = rayon_de.call(_par["surface"])
 		for i in 4:
-			draw_arc(centre, rs + 1.5 + 2.0 * i, 0.0, TAU, 96, Color(AMBRE, 0.2 - 0.045 * i), 2.0, true)
+			draw_arc(centre, rs + 1.5 + 2.0 * i, 0.0, TAU, 96, Color(AMBRE, 0.2 - 0.045 * i), 2.0, AA)
 		draw_circle(centre, rs, Color(AMBRE, 0.85))
 		legende.append([Textes.t("surface"), AMBRE, false])
 	var points := PackedVector2Array()
@@ -399,7 +409,7 @@ func _plongement(z: Rect2) -> void:
 		var pts := PackedVector2Array()
 		for i in 25:
 			pts.append(vers.call(bas + (rmax - bas) * pow(i / 24.0, 2.0), phi))
-		draw_polyline(pts, Color(BLEU, 0.26 if sin(phi) > -0.01 else 0.1), 1.0, true)
+		draw_polyline(pts, Color(BLEU, 0.26 if sin(phi) > -0.01 else 0.1), 1.0, AA)
 	for i in 9:
 		var rr := bas + (rmax - bas) * pow(i / 8.0, 1.7)
 		var pts := PackedVector2Array()
@@ -413,14 +423,14 @@ func _plongement(z: Rect2) -> void:
 			var phi := TAU * j / 72.0
 			pts.append(vers.call(rr, phi))
 			cols.append(Color(c, fort * (0.3 + 0.7 * (0.5 + 0.5 * sin(phi)))))
-		draw_polyline_colors(pts, cols, 1.5 if i == 0 else 1.0, true)
+		draw_polyline_colors(pts, cols, 1.5 if i == 0 else 1.0, AA)
 	if r > bas:
 		var phi := atan2(-_pos.y, _pos.x)
 		# Le parallèle du vaisseau, puis le vaisseau.
 		var cercle := PackedVector2Array()
 		for j in 73:
 			cercle.append(vers.call(r, TAU * j / 72.0))
-		draw_polyline(cercle, Color(AMBRE, 0.45), 1.0, true)
+		draw_polyline(cercle, Color(AMBRE, 0.45), 1.0, AA)
 		_point(vers.call(r, phi), AMBRE)
 		# Un mètre de rayon coûte 1/√(1 − 2M/r) mètres de chemin.
 		_texte(Vector2(z.position.x + 12, z.end.y - 10), Textes.t("s_metre") % Textes.nombre(1.0 / sqrt(1.0 - 2.0 / r)), AMBRE, 12)
@@ -467,7 +477,7 @@ func _entrainement(z: Rect2) -> void:
 	aire.append(vers.call(rmax, 0.0))
 	teintes.append(Color(BLEU, 0.0))
 	draw_polygon(aire, teintes)
-	draw_polyline(courbe, BLEU, 1.6, true)
+	draw_polyline(courbe, BLEU, 1.6, AA)
 	_texte(cadre.position + Vector2(-40, -4), "ω", CLAIR, 13)
 	_texte(Vector2(cadre.end.x - 50, cadre.end.y + 16), "r (GM/c²)", GRIS, 10)
 	_texte(Vector2(cadre.position.x - 4, cadre.end.y + 16), Textes.nombre(rh), ROUGE, 10)
