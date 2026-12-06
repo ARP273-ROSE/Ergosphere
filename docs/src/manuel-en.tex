@@ -1,0 +1,559 @@
+\input{preambule}
+\usepackage[british]{babel}
+\usepackage[colorlinks=true,linkcolor=sky,urlcolor=sky]{hyperref}
+\hypersetup{pdftitle={Ergosphère — user manual},pdfauthor={},pdfcreator={Ergosphère}}
+\encadre{astuce}{sapinl}{sapin}{\faLightbulb}{Good to know}
+\encadre{info}{skyl}{sky}{\faInfoCircle}{To understand}
+\encadre{attention}{alertl}{alert}{\faExclamationTriangle}{Caution}
+\fancyhead[L]{\sffamily\small\color{sky}\textbf{ERGOSPHÈRE — MANUAL}}
+\fancyhead[R]{\sffamily\small\color{summit}\leftmark}
+\input{version}
+\newcommand{\GM}{GM/c^2}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{0.8cm}
+\includegraphics[width=3.2cm]{../../logo_1024.png}\par
+\vspace{5mm}
+{\sffamily\Huge\bfseries\color{nuit} ERGOSPHÈRE\par}
+\vspace{3mm}
+{\sffamily\LARGE\color{ink} Relativistic flight simulator\par}
+\vspace{2mm}
+{\sffamily\large\color{summit} User manual and course \textbullet{} version \versionapp\par}
+\vspace{7mm}
+\setlength{\fboxsep}{0pt}\fcolorbox{summit!50}{white}{\includegraphics[width=0.9\textwidth]{vol_sgr_a_en.jpg}}\par
+\vspace{6mm}
+\begin{tcolorbox}[enhanced,width=0.9\linewidth,colback=ambrel,colframe=ambre,arc=4pt,boxrule=1.1pt,left=5mm,right=5mm,top=2.5mm,bottom=2.5mm]
+\sffamily\centering
+Fly a ship around a black hole or towards another galaxy:\\
+what you see through the window and what the instruments show comes\\
+\textbf{from the equations of relativity}, computed live.
+\end{tcolorbox}
+\vfill
+{\footnotesize\color{summit}\sffamily Kerr metric \textbullet{} geodesics \textbullet{} proper time \textbullet{} Doppler and aberration \textbullet{} tides \textbullet{} accelerated journeys\\[1mm]
+Windows \textbullet{} macOS \textbullet{} Linux\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{What the program does}
+
+Ergosphère puts the pilot in a ship, close to a star, a neutron star or a black hole, or on the
+way to a distant star or galaxy. Two things are computed all the time:
+
+\begin{itemize}
+\item \textbf{the picture}: every point of the screen is a light ray followed through curved
+spacetime. So you see gravitational mirages, the black hole's shadow, the distorted disc of gas,
+the sky crowding ahead and turning blue when you go fast;
+\item \textbf{the instruments}: on-board clock and distant clock, speeds, thrust needed to stay in
+place, tidal forces, energy spent, compared with familiar yardsticks (world consumption, the Sun).
+\end{itemize}
+
+During the flight, a panel shows \textbf{diagrams} kept up to date and a \textbf{course} in three
+levels that explains what is happening where you are. This manual reproduces that course in full
+(section~\ref{sec:cours}).
+
+\begin{info}[The rule of the program]
+Physics comes before spectacle. Every quantity is either \textbf{exact} (up to computation errors,
+checked by tests) or \textbf{approximate and announced as such}. Section~\ref{sec:limites} says
+which is which.
+\end{info}
+
+% =====================================================================
+\section{Getting started}
+
+\subsection{The launcher}
+
+The program opens on a settings window with four tabs. For a first visit, the \menu{Guided tour}
+button starts nine steps with on-screen captions and nothing to fly: \touche{Space} moves to the next,
+\touche{Esc} quits.
+
+\capture[0.78]{lanceur_0_en.png}{\menu{Flight} tab: choose the body, the starting situation, then \menu{Launch}.}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Tab} & \textbf{What it is for} \\
+\midrule
+\menu{Flight} & Choose the body, the distance and the starting situation (on an orbit, hovering,
+in free fall), the spin of the black hole, the mass of the ship, the image quality and the course
+level, then open the three-dimensional scene. \\
+\menu{Journey} & Compute a constant-acceleration journey to a destination from the list or over a
+free distance: duration on board, duration for those who stayed behind, fuel. The \menu{Depart}
+button makes the journey in the scene. \\
+\menu{Situation} & Without flying: what you endure, hovering, at a given distance from a body
+(clock rates, thrust to hold position, tides). \\
+\menu{Lens} & Open the gravitational lens scene: ring, Einstein cross, arcs
+(section~\ref{sec:lentille}). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capture[0.78]{lanceur_1_en.png}{\menu{Journey} tab: Proxima Centauri at 1~g, 3.54 years on board, 5.87 years at the starting point.}
+
+The \menu{Language} menu switches between French and English. The \menu{Help} menu opens this
+manual, checks for updates and lets you report a problem.
+
+\subsection{The bodies on offer}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}p{2.6cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Body} & \textbf{Mass (Sun = 1)} & \textbf{Remark} \\
+\midrule
+Earth, Sun & $3\cdot10^{-6}$; 1 & almost flat spacetime: for comparison \\
+Sirius B (white dwarf) & 1.02 & one solar mass within the size of the Earth \\
+PSR J0740+6620 (neutron star) & 2.08 & surface at a few radii of the horizon it would have \\
+Cygnus X-1 (stellar black hole) & 21.2 & almost maximal spin; lethal tides; accretion disc \\
+Sagittarius A* (Galactic centre) & $4.3\cdot10^{6}$ & spin not measured, adjustable \\
+M87* & $6.5\cdot10^{9}$ & the black hole photographed in 2019; gas too tenuous to form a luminous disc \\
+3C 273, TON 618 (quasars) & $2.6\cdot10^{8}$; $4\cdot10^{10}$ & spins unknown, illustrative values; accretion discs \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{astuce}[The unit of length]
+Near a body, distances are given in $\GM$: half the horizon radius of a non-spinning black hole of
+the same mass. For the Sun, $\GM$ is 1.48~km; for Sagittarius A*, 6.3 million kilometres. With
+this unit, the horizon is always at 2 and the last stable orbit at 6 (without spin), whatever the
+body.
+\end{astuce}
+
+% =====================================================================
+\section{In flight}
+
+\subsection{The screen}
+
+\capture{vol_cygnus_en.jpg}{Around Cygnus X-1 and its accretion disc, seen from 300~GM/c². On the left the instruments, on the right the diagrams and the course, at the bottom the key reminder.}
+
+\subsection{What you see around the body}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{On screen} & \textbf{What it is} \\
+\midrule
+The black disc & the black hole's shadow: the directions from which no light can come \\
+The stars & those of the catalogue, computed one by one: position deflected, colour shifted,
+brightness amplified. Near the shadow, each one splits in two and the whole sky is found there in
+miniature \\
+The blue-white sheet (if there is one) & the accretion disc, opaque, at the temperature computed
+at each point: dark at its inner edge, brightest a little further out, then ever cooler and dimmer
+outwards, with no rim; its far side appears lifted above and below the shadow \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{attention}[Nothing is drawn]
+Near a compact body, the picture contains only what is computed: the shadow, the stars, the disc
+if there is one. No grain, no glare, no stretched photograph. A real disc is so hot (from a
+hundred thousand to ten million kelvins) that it is blue-white everywhere, only its brightness
+varies: the orange discs of illustrations are in false colours. The \touche{T} key shows it at
+9,000~K so that its colours can be told apart, the \touche{M} key adds the photograph of the Milky
+Way. Sagittarius A*, M87* and the neutron star have no luminous disc.
+
+The whole picture has a single exposure, like a photograph: it is set on the brightest thing in
+view. Exposed for a disc or for the surface of a star, it no longer shows the stars of the sky,
+billions of times fainter; \touche{O} exposes more (the disc then saturates to white),
+\touche{D} removes the disc.
+\end{attention}
+
+\subsection{The controls}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Key} & \textbf{Effect} \\
+\midrule
+\touche{$\leftarrow$} \touche{$\rightarrow$} \touche{$\uparrow$} \touche{$\downarrow$} & turn the ship (yaw and pitch) \\
+\touche{A} \touche{E} & roll \\
+\touche{Space} / \touche{X} & thrust forwards / brake \\
+\touche{PgUp} \touche{PgDn} & multiply or divide the thrust by ten \\
+\touche{,} \touche{.} & fewer or more seconds of ship time per real second \\
+\touche{V} & look backwards \\
+\touche{T} & disc at its computed temperature (starting setting), or shown at 9,000~K \\
+\touche{D} & remove the disc or put it back, to see the whole mirage of the stars \\
+\touche{O} \touche{P} & expose more or less, as on a camera \\
+\touche{M} & add or remove the photograph of the Milky Way \\
+\touche{G} & diagrams: spacetime, then view from above, then hidden \\
+\touche{N} & course level (1, 2 or 3) \\
+\touche{H} & show or hide the instruments \\
+\touche{R} / \touche{Esc} & restart / quit \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{info}[The ship does not turn by itself]
+With no command, the ship keeps the direction of its gyroscopes. On an orbit, the body therefore
+drifts out of view little by little: this is not a fault, you have to turn the ship to find it
+again.
+\end{info}
+
+\subsection{Reading the instruments}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Block} & \textbf{What it says} \\
+\midrule
+\textbf{Position} & distance from the centre, in $\GM$ and in kilometres; radius of the horizon or of the surface \\
+\textbf{Clocks} & \emph{on board}: your time. \emph{Far away (computed)}: the time of a very
+distant observer, and the ratio between the two. \emph{Far away (seen by telescope)}: what you
+would actually read when looking at that clock, light delay included \\
+\textbf{Local speeds} & your speed as measured by someone hovering on the spot, and by someone in
+free fall; the escape speed \\
+\textbf{Forces} & the current thrust; the thrust that would be needed to hover; the tide between
+head and feet, with its effect (from imperceptible to lethal) \\
+\textbf{Energies} & whether the ship is bound to the body or unbound; what must be spent to
+escape; what has been spent, and the fuel burnt by a perfect photon rocket \\
+\textbf{Light from distant stars} & by how much light is shifted ahead and behind; the apparent
+temperature of the cosmic background; on a journey, the illuminance in lux \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{The diagrams}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Diagram} & \textbf{What it shows} \\
+\midrule
+\textbf{Total speed} & a quarter circle: your speed through spacetime is always $c$; what you
+take through space, you lose through time \\
+\textbf{Spacetime} & your worldline and the light cones, which tip towards the body and close up
+at the horizon \\
+\textbf{View from above} & the trajectory, the horizon, the ergosphere, the photon orbit and the
+last stable orbit \\
+\textbf{Curvature of space} & Flamm's funnel (non-spinning black hole): radial distances lengthen
+near the body \\
+\textbf{Dragging of space} & for a spinning black hole: how fast space itself turns, depending on
+the distance \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capture{vol_chute.jpg}{Falling into Sagittarius A*, below the horizon: the ship's light cone points entirely towards the centre (screenshot of the French interface).}
+
+% =====================================================================
+\section{The course, phase by phase}\label{sec:cours}
+
+The course shown in flight changes with the situation. Three levels, marked by a digit:
+\textcolor{sapin}{\sffamily\bfseries 1} the idea, in plain words;
+\textcolor{sky}{\sffamily\bfseries 2} the formulas, at first-year university level;
+\textcolor{violet}{\sffamily\bfseries 3} the full formulation, at master's level.
+
+\begin{niveaux}{Far from the body: free fall}
+\nivun Far from the body, spacetime is almost flat. Engines off, you are in free fall: you feel
+nothing, and your path is the ``straight line'' of spacetime, a geodesic.
+\nivdeux Your clock measures proper time $\tau$, the length of your worldline:
+$d\tau^2 = -ds^2/c^2$. Between two events, free fall is the path of \textbf{maximal} proper time.
+\nivtrois Geodesics: $\dfrac{d^2x^\mu}{d\tau^2} + \Gamma^\mu_{\alpha\beta}\,u^\alpha u^\beta = 0$, with
+$g_{\mu\nu}u^\mu u^\nu = -c^2$. Thrust adds a four-acceleration $a^\mu$ orthogonal to $u^\mu$.
+\end{niveaux}
+
+\begin{niveaux}{At rest: moving through time}
+\nivun At rest in space, you still move: through time. Your ``speed through spacetime'' is always
+$c$; here it points entirely towards the future (see the dial). But near a body, staying at rest
+requires constant thrust.
+\nivdeux For a local observer: $\left(\dfrac{d\tau}{dt}\right)^2 + \left(\dfrac{v}{c}\right)^2 = 1$.
+The faster you go through space, the less proper time you gain per second of the observer.
+\nivtrois $u^\mu = dx^\mu/d\tau$. Static observer: $u = (1/\sqrt{-g_{tt}},0,0,0)$; its proper
+acceleration $\dfrac{GM}{r^2\sqrt{1-2GM/rc^2}}$ becomes infinite at the horizon.
+\end{niveaux}
+
+\begin{niveaux}{At high speed: Doppler and aberration}
+\nivun At high speed the sky crowds ahead (aberration) and turns blue (Doppler effect); behind, it
+reddens and fades. Compared with those left at rest, your clock counts fewer seconds.
+\nivdeux $\gamma = 1/\sqrt{1-v^2/c^2}$. Doppler straight ahead: $\nu' = \nu\,\gamma\,(1+v/c)$.
+Aberration: $\cos\theta' = \dfrac{\cos\theta+\beta}{1+\beta\cos\theta}$.
+\nivtrois The interval $ds^2 = -c^2dt^2 + dx^2$ is the same for everyone. Timelike ($ds^2<0$):
+inside the light cone, where your worldline lives. Lightlike ($ds^2=0$): the edge of the cone.
+Spacelike ($ds^2>0$): outside, which no signal can connect.
+\end{niveaux}
+
+\begin{niveaux}{Close to the body: the clocks drift apart, the cones lean}
+\nivun Time has no ``speed'' of its own: only the gap between two clocks you compare means
+something. Here, while yours advances one second, a clock left far away advances more than one
+second. On the diagram the light cones lean towards the body: the future of everything tilts
+towards it.
+\nivdeux Hovering observer: $d\tau = dt\,\sqrt{1-2GM/rc^2}$. Tide: radial stretch
+$2GM/r^3$ per metre, transverse squeeze $GM/r^3$.
+\nivtrois Kerr-Schild form: $g = \eta + f\,l\otimes l$, with $l$ lightlike and ingoing.
+On the diagram ingoing rays are at 45°; outgoing ones follow
+$dr/dt = \Delta/(r^2+2Mr+a^2)$, zero at the horizon.
+\end{niveaux}
+
+\begin{niveaux}{Inside the last stable orbit}
+\nivun No circular orbit holds here: the slightest disturbance makes you plunge. Lower down, only
+light can still circle, on the photon orbit.
+\nivdeux Without spin: last stable orbit at $6\,\GM$, photon orbit at $3\,\GM$, horizon at
+$2\,\GM$. With spin, orbits turning with the hole move closer to the horizon.
+\nivtrois Effective potential $V^2 = (1-2M/r)(1+L^2/r^2)$: its minimum vanishes for $L^2<12M^2$.
+In Kerr: radii of Bardeen, Press and Teukolsky (1972).
+\end{niveaux}
+
+\begin{niveaux}{Inside the ergosphere}
+\nivun Space itself is dragged by the spin of the black hole. Staying at rest relative to the
+stars is impossible, whatever the thrust; but you can still get out.
+\nivdeux The static limit is the surface where $g_{tt}=0$. Between it and the horizon, everything
+turns with the hole. Rotational energy can be extracted there (Penrose process).
+\nivtrois The Killing vector $\partial_t$ is spacelike there: the energy
+$E = -p\cdot\partial_t$ can be negative. Horizon at $r_+ = M + \sqrt{M^2-a^2}$; dragging rate
+$\omega = 2Mar/\big((r^2+a^2)^2 - a^2\Delta\sin^2\theta\big)$.
+\end{niveaux}
+
+\begin{niveaux}{Below the horizon}
+\nivun You crossed the horizon without feeling anything special. But your light cone points
+entirely towards the centre. Getting out would mean outrunning light. The centre is no longer a
+place ahead of you: it is your future.
+\nivdeux Below the horizon, $r$ decreases as surely as time passes. Without spin, at most
+$\pi GM/c^3$ of proper time remains, obtained by \textbf{not} thrusting: any thrust shortens it.
+\nivtrois In Schwarzschild coordinates, $r$ becomes timelike ($g_{rr}<0$). The singularity
+$r=0$ is a spacelike surface: a moment, not a place.
+\end{niveaux}
+
+\capture{vol_neutrons_en.jpg}{Above a neutron star: more than half of its surface is visible at once, by gravitational mirage.}
+
+% =====================================================================
+\section{Constant-acceleration journeys}
+
+\subsection{The principle}
+
+The ship accelerates steadily up to mid-course, then brakes just as hard to stop on arrival. On
+board, you feel a constant weight. Seen from the starting point, the speed approaches that of
+light without reaching it; far less time elapses on board than at the starting point.
+
+\begin{niveaux}{Constant-acceleration trip}
+\nivun So little time elapses on board, compared with the starting point, that galaxies are within
+reach of a human lifetime… but not within reach of an energy budget: watch the cost.
+\nivdeux Hyperbolic motion: $\gamma = 1 + ad/c^2$, $\tau = (c/a)\,\mathrm{acosh}\,\gamma$ over
+each half. At 1~g, $c/a\approx 0.97$ year. Perfect photon rocket:
+$m_0/m_1 = e^{a\tau/c}$.
+\nivtrois Worldline: $x = \dfrac{c^2}{a}\big(\cosh\dfrac{a\tau}{c}-1\big)$,
+$t = \dfrac{c}{a}\sinh\dfrac{a\tau}{c}$: a hyperbola of the Minkowski diagram, asymptotic to the
+light cone. Behind you, at distance $c^2/a$, a Rindler horizon.
+\end{niveaux}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Destination, at 1~g with a stop} & \textbf{Distance (ly)} & \textbf{On board} & \textbf{At the start} \\
+\midrule
+Proxima Centauri & 4.25 & 3.54 years & 5.87 years \\
+Sirius & 8.6 & 4.61 years & 10.4 years \\
+Cygnus X-1 & 7,200 & 17.3 years & 7,202 years \\
+Galactic centre & 26,996 & 19.8 years & 26,998 years \\
+Andromeda galaxy & $2.5\cdot10^{6}$ & 28.6 years & $2.5\cdot10^{6}$ years \\
+Galaxy M87 & $5.5\cdot10^{7}$ & 34.6 years & $5.5\cdot10^{7}$ years \\
+Quasar 3C 273 & $2.4\cdot10^{9}$ & 41.9 years & $2.4\cdot10^{9}$ years \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{attention}[Two caveats]
+For 3C 273, the expansion of the universe is not taken into account: the computation, done in flat
+space, underestimates the journey. And the price is out of reach: for Proxima alone, a perfect
+rocket leaves with 38.7 tonnes for each tonne on arrival.
+\end{attention}
+
+\capture{voyage_sirius.jpg}{On the way to Sirius at 1~g: the sky crowds ahead and turns blue (screenshot of the French interface).}
+
+\subsection{The invisible lights of the sky}
+
+At extreme speeds, the stars leave the visible: their light becomes X-rays or gamma rays.
+What then shines straight ahead was invisible at departure.
+
+\begin{niveaux}{The invisible lights of the sky}
+\nivun First the infrared glow of the Galaxy's dust, then the cosmic background (the afterglow of
+the Big Bang), finally radio waves. The illuminance, in lux, ends up exceeding full sunlight.
+\nivdeux Shift $D = \nu_{\text{received}}/\nu_{\text{emitted}} = \dfrac{1}{\gamma(1-\beta\cos\theta')}$,
+up to $e^{\eta}$ straight ahead. A black body at temperature $T$ becomes a black body at $D\,T$:
+the 2.7~K background reaches 6,000~K for $D\approx 2{,}200$. Dust (20~K) lights up from
+$D\approx100$, radio dominates beyond $D\approx10^6$.
+\nivtrois Lorentz invariant: $I_\nu/\nu^3$. The received intensity is $D^3 I(\nu/D)$, and the solid
+angle contracts as $D^{-2}$. Illuminance of a forward-facing surface:
+$E = \displaystyle\int L(D)\cos\theta'\,d\Omega' = \frac{2\pi}{\gamma\beta}\int L(D)\cos\theta'\,\frac{dD}{D^2}$.
+Veiling glare of the eye: $10\,E/\theta^2$ ($E$ in lux, $\theta$ in degrees).
+\end{niveaux}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}Xrrl@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Source} & \textbf{Maximum} & \textbf{Around $\gamma$} & \textbf{Comparable to} \\
+\midrule
+Dust of the Galaxy & 50 lux & 300 & a lit living room \\
+Cosmic background & 11,000 lux & 7,000 & an overcast day \\
+Radio emission & $2\cdot10^{6}$ lux & $4\cdot10^{8}$ & twenty times full sunlight \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capture{voyage_lueurs.jpg}{Towards the Galactic centre at 1.61 million g: the spot of the cosmic background and its halo of glare (screenshot of the French interface).}
+
+\begin{info}[A reference journey]
+Reaching the Galactic centre (26,700 light-years) at 1.61 million g takes 15.5 minutes on board
+and 26,700 years at the starting point; the Lorentz factor reaches $2.2\cdot10^{10}$ and a perfect
+photon rocket would burn $2\cdot10^{21}$ times the mass of the ship. These values, recomputed with
+SageMath, serve as a test for the program.
+\end{info}
+
+% =====================================================================
+\section{The gravitational lens}\label{sec:lentille}
+
+A galaxy placed in front of a distant quasar bends its light. Depending on the alignment and on
+the shape of the galaxy, the quasar appears as a ring, a cross of four images, an arc or a double
+image. The \menu{Lens} tab of the launcher opens this scene.
+
+\capture{lentille_croix_en.jpg}{The Einstein cross: four images of the same quasar around the galaxy. Top right, the source plane and its caustic.}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{4.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Key} & \textbf{Effect} \\
+\midrule
+\touche{$\leftarrow$} \touche{$\rightarrow$} \touche{$\uparrow$} \touche{$\downarrow$} & move the quasar behind the galaxy \\
+\touche{A} \touche{E} & flatten or round the galaxy \\
+\touche{1} to \touche{5} & ready-made figures: ring, cross, arc, double image, single image \\
+\touche{L} & show or hide the galaxy's own light \\
+\touche{C} & draw the critical curve on the picture \\
+\touche{S} & remove the lens, to see the sky as it would be without it \\
+\touche{N} / \touche{R} / \touche{Esc} & course level / restart / quit \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\capture{lentille_figures.jpg}{Einstein ring (perfect alignment, round galaxy), giant arc (three images merging), double image.}
+
+\begin{niveaux}{Gravitational lens}
+\nivun A mass curves spacetime, and light passing nearby is bent. The galaxy acts as a distorting
+magnifying glass: perfectly aligned, light arrives from all sides and draws a ring; with an
+elongated galaxy, four images remain, in a cross. As the source is moved, the images slide, merge
+into an arc and vanish in pairs.
+\nivdeux A ray passing at distance $b$ from a mass $M$ is bent by
+$\alpha = \dfrac{4GM}{c^2 b}$, twice the Newtonian value. Lens equation:
+$\beta = \theta - \alpha(\theta)$, with $\beta$ the true position of the source and $\theta$ that
+of the image. Perfect alignment: a ring of radius
+$\theta_E = \sqrt{\dfrac{4GM}{c^2}\,\dfrac{D_{ls}}{D_l D_s}}$. Surface brightness is conserved:
+a larger image is therefore brighter.
+\nivtrois Lens potential $\psi$: $\alpha = \nabla\psi$, $\nabla^2\psi = 2\kappa$,
+$\kappa = \Sigma/\Sigma_{cr}$, $\Sigma_{cr} = \dfrac{c^2 D_s}{4\pi G D_l D_{ls}}$. Magnification
+$\mu = 1/\det(\partial\beta/\partial\theta)$, infinite on the critical curves, whose images in the
+source plane are the caustics. Crossing a caustic creates or destroys two images of opposite
+parity. Model used by the program: singular isothermal ellipsoid,
+$\kappa = \dfrac{\sqrt q}{2\sqrt{q^2x^2+y^2}}$.
+\end{niveaux}
+
+\begin{info}[The real example]
+The Einstein Cross (Q2237+0305, in Pegasus): a quasar at $z = 1.695$ seen four times around the
+core of a galaxy at $z = 0.039$. The four images fit within 1.8 arcseconds. In the program, the
+quasar, its host galaxy and the field of galaxies are drawings; the geometry of the images,
+however, is computed.
+\end{info}
+
+% =====================================================================
+\section{What is exact, what is approximate}\label{sec:limites}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Exact (checked by tests)} & \textbf{How} \\
+\midrule
+Trajectory of the ship, clocks & Kerr geodesics with thrust, double precision; energy and angular
+momentum conserved to within $10^{-10}$ \\
+Path of light, black hole shadow & one ray per point of the screen; diameter of the shadow checked
+to the pixel ($\sqrt{27}\,\GM$ without spin) \\
+Doppler, aberration, tides & closed-form formulas, cross-checked by two methods \\
+Accelerated journeys & closed-form formulas of hyperbolic motion, correct at any speed \\
+Gravitational lens & lens equation solved at each point of the picture; deflection checked
+($\nabla\cdot\alpha = 2\kappa$) \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}X@{}}
+\toprule
+\rowcolor{alertl}\textbf{Approximate, and announced} & \textbf{In what way} \\
+\midrule
+Disc of gas & thin, opaque model of Novikov and Thorne (relativistic temperature profile exact for
+this model, spin included); luminosity specific to each body (2\% of the Eddington luminosity for
+Cygnus X-1, of the order of 100\% for 3C~273, 8\% for TON~618, a second-hand value); disc followed
+until it drops to 1,000~K, where it no longer gives visible light; neither thickness nor
+turbulence \\
+Stars with a surface & rotation neglected; surface temperature estimated \\
+Sky & stars of the Sun's neighbourhood (about 9,000, down to magnitude 6.5), placed at infinity:
+the sky does not change on arrival \\
+Dust and radio & average models (exponential disc, spectrum of the poles), not measured maps; the
+plane of the Galaxy in radio is underestimated \\
+Illuminance in lux & without the stars; value 1 of the Milky Way image set by convention to
+$2.5\cdot10^{-3}$~cd/m$^2$ \\
+Gravitational lens & thin lens in the weak-field limit (excellent for a galaxy); idealised mass
+profile, drawn sources \\
+Distant universe & expansion ignored \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\section{Troubleshooting}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{5.2cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{What you observe} & \textbf{What to do} \\
+\midrule
+The picture stutters & lower the \menu{Image quality} in the launcher; the program also reduces
+the resolution by itself to keep up the frame rate \\
+The body has vanished from the screen & the ship keeps its orientation: turn with the arrow keys,
+or \touche{R} to restart \\
+Everything is black on a journey & normal at very high speeds: light is concentrated in a point
+straight ahead; look at the ``illuminance'' line \\
+The simulation goes too fast or too slowly & keys \touche{,} and \touche{.} \\
+The scene does not open & \menu{Help} menu, \menu{Report a problem}: the report attaches the
+useful information \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Sources and credits}
+
+Kerr metric in Kerr-Schild form; orbit radii: Bardeen, Press and Teukolsky
+(1972). Masses and distances: GRAVITY (2018, 2022), Event Horizon Telescope (2019), Miller-Jones
+\textit{et al.} (2021), Gaia DR3. Sky: Milky Way from NASA's Scientific Visualization Studio
+(public domain); stars from the Bright Star Catalogue, 5th edition (Hoffleit and Warren, 1991);
+rendering method after A.~Riazuelo (arXiv:1511.06025). Accretion disc: Novikov and
+Thorne (1973), Page and Thorne (1974). Dust: Planck 2013, results XI.
+Radio: Cane (1979). Cosmic background: Fixsen (2009). Glare: Stiles-Holladay formula as adopted by
+the CIE. Lens: Kormann, Schneider and Bartelmann (1994); Einstein
+Cross: Huchra \textit{et al.} (1985).
+
+The program is free software, under the MIT licence. The details of the checks are given in two
+files of the repository: \fichier{docs/PHYSIQUE.md} and \fichier{docs/AUDIT.md}.
+
+\end{document}

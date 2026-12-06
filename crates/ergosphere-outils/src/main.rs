@@ -12,6 +12,7 @@ use ergosphere_coeur::metrique::Kerr;
 use ergosphere_coeur::restreinte::{self, Profil};
 use ergosphere_coeur::unites::{ANNEE, ANNEE_LUMIERE, C, G0};
 use ergosphere_coeur::vaisseau::{Etat, mesurer};
+use ergosphere_coeur::{couleur, disque};
 use serde_json::{Value, json};
 use std::process::ExitCode;
 
@@ -111,6 +112,67 @@ fn voyage(cible: &str, g: f64, survol: bool, ejection: f64) -> Result<Value, Str
     }))
 }
 
+/// Une scène de la visite guidée, prête pour un rendu hors du moteur (page web) : paramètres de l'astre,
+/// repère du vaisseau au départ (position, puis covecteurs u, droite, haut, avant), table du disque.
+/// `immobile` : vaisseau statique ; sinon orbite circulaire inclinée, partie de son point le plus haut.
+fn scene_visite(cle: &str, r0: f64, immobile: bool) -> Result<Value, String> {
+    let astre = catalogue::astre(cle).ok_or("astre inconnu")?;
+    let trou = astre.genre == Genre::TrouNoir;
+    let a = if trou { astre.rotation } else { 0.0 };
+    let m = Kerr::new(a);
+    let inclinaison = if astre.disque { 18.0_f64 } else { 8.0_f64 }.to_radians();
+    let (ci, si) = (inclinaison.cos(), inclinaison.sin());
+    let rho = (r0 * r0 + a * a).sqrt();
+    let pos = [rho * ci, 0.0, r0 * si];
+    let etat = if immobile {
+        Etat::statique(&m, pos)
+    } else {
+        Etat::depuis_vitesse(&m, pos, [0.0, m.omega_kepler(r0) * rho, 0.0])
+    }
+    .ok_or("départ impossible")?;
+    let mut camera = vec![etat.x[1], etat.x[2], etat.x[3]];
+    for v in [&etat.u, &etat.e[0], &etat.e[1], &etat.e[2]] {
+        camera.extend(m.abaisse(&etat.x, v));
+    }
+    let ech = astre.echelle();
+    let isco = m.isco(true);
+    let (profil, r_ext, t_max) = if astre.disque {
+        let r_ext = disque::rayon_visible(ech.masse_kg, a, astre.eddington);
+        let t_max = disque::table(ech.masse_kg, a, astre.eddington, 4.0 * isco, 4096).1;
+        (disque::table(ech.masse_kg, a, astre.eddington, r_ext, 4096).0, r_ext, t_max)
+    } else {
+        (Vec::new(), 0.0, 0.0)
+    };
+    Ok(json!({
+        "astre": cle, "r0": r0, "rotation": a,
+        "horizon": if trou { m.horizon() } else { 0.0 },
+        "surface": astre.rayon_geometrique(),
+        "temperature_surface": if trou { 0.0 } else { astre.temperature_k.unwrap_or(0.0) },
+        "disque": astre.disque, "disque_interne": isco, "disque_externe": r_ext, "disque_temperature": t_max,
+        "disque_profil": profil,
+        "camera": camera,
+        // Orbite (sans rotation de l'astre, l'espace-temps est à symétrie sphérique : le repère du vaisseau qui
+        // regarde l'astre tourne en bloc autour de la normale au plan de l'orbite).
+        "immobile": immobile,
+        "normale": [-si, 0.0, ci],
+        "temps_s": ech.temps(),
+    }))
+}
+
+fn visite() -> Result<Value, String> {
+    let table: Vec<f32> = couleur::table(256).into_iter().flatten().collect();
+    Ok(json!({
+        "table_couleur": table,
+        "log_cd_table": couleur::LOG_CD_M2,
+        "scenes": [
+            scene_visite("sgr_a", 30.0, false)?,
+            scene_visite("sgr_a", 8.0, false)?,
+            scene_visite("cygnus_x1", 80.0, true)?,
+            scene_visite("j0740", 12.0, false)?,
+        ],
+    }))
+}
+
 fn nombre(args: &[String], i: usize, nom: &str) -> Result<f64, String> {
     args.get(i)
         .ok_or_else(|| format!("il manque : {nom}"))?
@@ -126,6 +188,7 @@ fn executer(args: &[String]) -> Result<Value, String> {
             Ok(json!({ "hote": h, "reglage": r }))
         }
         Some("astres") => Ok(astres()),
+        Some("visite") => visite(),
         Some("situation") => {
             let cle = args.get(1).ok_or("il manque : astre")?;
             situation(cle, nombre(args, 2, "rayon")?, args.get(3).and_then(|s| s.parse().ok()))
@@ -137,7 +200,7 @@ fn executer(args: &[String]) -> Result<Value, String> {
             let ejection = args.iter().skip(3).find_map(|a| a.parse::<f64>().ok()).unwrap_or(1.0);
             voyage(cible, g, survol, ejection)
         }
-        _ => Err("usage : ergosphere hote | astres | situation <astre> <r/M> [rotation] | voyage <clé ou années-lumière> <g> [survol] [éjection/c]".into()),
+        _ => Err("usage : ergosphere hote | astres | visite | situation <astre> <r/M> [rotation] | voyage <clé ou années-lumière> <g> [survol] [éjection/c]".into()),
     }
 }
 

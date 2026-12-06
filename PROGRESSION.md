@@ -221,3 +221,10 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   traversait le disque. Corrigé : `viser_centre` à chaque image, vaisseau immobile et temps figé au-dessus du
   disque, exposition appliquée d'un coup au changement de scène. Leçon : essayer une séquence à sa vraie durée
   (`--images=N`), pas seulement étape par étape.
+- **Manuel anglais** : `docs/src/manuel-en.tex` → `docs/manuel-en.pdf` (17 pages), captures `_en` ; trois captures
+  (chute, voyages) restent celles de l'interface française. Corrections tirées de sa relecture : étoile à neutrons,
+  « plus de la moitié de la surface » (pas toute) ; phrase du lanceur sur les horloges reformulée ; captures du
+  lanceur refaites ; visite guidée décrite dans les deux manuels ; bouton « Visite guidée » dans le lanceur.
+- **Coupole Web** : sous-commande `ergosphere visite` (scènes de la visite en JSON) pour la page « Autour d'un trou
+  noir » de Coupole Web, qui reprend le nuanceur tel quel (GLSL ES 3.00). Validée en local là-bas, non publiée.
+  Restes : captures françaises de la chute et des voyages à refaire ; workflow de binaires ; vol libre sur le web.
