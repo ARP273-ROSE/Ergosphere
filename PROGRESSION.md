@@ -234,3 +234,5 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   --inclinaison=15 --images=52`, `--croisiere=sirius --g=1 --images=150`, `--croisiere=centre_galactique --g=1610000
   --images=77`. Leçon : après un changement d'exposition, rejouer aussi une scène de voyage.
 - Catalogue : champ `source_en` (astres et destinations) ; le lanceur anglais affiche les sources en anglais.
+- `ergosphere visite` : chaque scène porte un film de 480 images clés (orbite intégrée, chute dans Sgr A*, tour de
+  Cygnus X-1 par observateurs immobiles) ; Coupole Web 0.13.0 les rejoue, la page y était jugée statique.

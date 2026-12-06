@@ -11,7 +11,7 @@ use ergosphere_coeur::hote::Hote;
 use ergosphere_coeur::metrique::Kerr;
 use ergosphere_coeur::restreinte::{self, Profil};
 use ergosphere_coeur::unites::{ANNEE, ANNEE_LUMIERE, C, G0};
-use ergosphere_coeur::vaisseau::{Etat, mesurer};
+use ergosphere_coeur::vaisseau::{Commande, Etat, mesurer};
 use ergosphere_coeur::{couleur, disque};
 use serde_json::{Value, json};
 use std::process::ExitCode;
@@ -112,10 +112,34 @@ fn voyage(cible: &str, g: f64, survol: bool, ejection: f64) -> Result<Value, Str
     }))
 }
 
-/// Une scène de la visite guidée, prête pour un rendu hors du moteur (page web) : paramètres de l'astre,
-/// repère du vaisseau au départ (position, puis covecteurs u, droite, haut, avant), table du disque.
-/// `immobile` : vaisseau statique ; sinon orbite circulaire inclinée, partie de son point le plus haut.
-fn scene_visite(cle: &str, r0: f64, immobile: bool) -> Result<Value, String> {
+/// Nombre d'images clés d'un film de la visite.
+const IMAGES_FILM: usize = 480;
+
+/// Mouvement du vaisseau dans une scène de la visite.
+#[derive(Clone, Copy, PartialEq)]
+enum Mouvement {
+    /// Orbite circulaire en chute libre (une révolution, qui boucle).
+    Orbite,
+    /// Chute libre radiale depuis le repos à l'infini, jusqu'au centre (astre sans rotation).
+    Chute,
+    /// Suite d'observateurs immobiles le long d'un tour de l'astre, à hauteur et distance variables.
+    Tour,
+}
+
+/// Position et repère (covecteurs u, droite, haut, avant), 19 valeurs.
+fn image_cle(m: &Kerr, etat: &Etat, film: &mut Vec<f32>) {
+    #[allow(clippy::cast_possible_truncation)]
+    {
+        film.extend(etat.x[1..4].iter().map(|&v| v as f32));
+        for v in [&etat.u, &etat.e[0], &etat.e[1], &etat.e[2]] {
+            film.extend(m.abaisse(&etat.x, v).iter().map(|&c| c as f32));
+        }
+    }
+}
+
+/// Une scène de la visite guidée, pour un rendu hors du moteur (page web) : le film du mouvement, calculé ici image
+/// par image (géodésique intégrée ou observateurs immobiles), et le disque d'accrétion.
+fn scene_visite(cle: &str, r0: f64, mouvement: Mouvement) -> Result<Value, String> {
     let astre = catalogue::astre(cle).ok_or("astre inconnu")?;
     let trou = astre.genre == Genre::TrouNoir;
     let a = if trou { astre.rotation } else { 0.0 };
@@ -124,15 +148,50 @@ fn scene_visite(cle: &str, r0: f64, immobile: bool) -> Result<Value, String> {
     let (ci, si) = (inclinaison.cos(), inclinaison.sin());
     let rho = (r0 * r0 + a * a).sqrt();
     let pos = [rho * ci, 0.0, r0 * si];
-    let etat = if immobile {
-        Etat::statique(&m, pos)
-    } else {
-        Etat::depuis_vitesse(&m, pos, [0.0, m.omega_kepler(r0) * rho, 0.0])
+    let n = IMAGES_FILM;
+    let mut film: Vec<f32> = Vec::with_capacity(19 * n);
+    #[allow(clippy::cast_precision_loss)]
+    match mouvement {
+        Mouvement::Orbite => {
+            let mut etat = Etat::depuis_vitesse(&m, pos, [0.0, m.omega_kepler(r0) * rho, 0.0])
+                .ok_or("départ impossible")?;
+            // une révolution : période vue de loin 2π/Ω, soit 2π/(Ω u^t) de temps de bord
+            let dtau = std::f64::consts::TAU / (m.omega_kepler(r0) * etat.u[0]) / n as f64;
+            for _ in 0..n {
+                etat.viser_centre(&m);
+                image_cle(&m, &etat, &mut film);
+                etat.avancer(&m, &Commande::COUPEE, dtau, 0.0);
+            }
+        }
+        Mouvement::Chute => {
+            if a != 0.0 {
+                return Err("chute : astre sans rotation seulement".into());
+            }
+            // durée de bord de r0 jusqu'à r_fin : τ = (2/3)(r0^1,5 − r_fin^1,5)/√2 (chute depuis le repos à l'infini)
+            let r_fin = 0.25_f64;
+            let duree = (2.0 / 3.0) * (r0.powf(1.5) - r_fin.powf(1.5)) / 2.0_f64.sqrt();
+            let dtau = duree / (n - 1) as f64;
+            let mut etat = Etat::pluie(&m, pos).ok_or("départ impossible")?;
+            for _ in 0..n {
+                etat.viser_centre(&m);
+                image_cle(&m, &etat, &mut film);
+                etat.avancer(&m, &Commande::COUPEE, dtau, 0.0);
+            }
+        }
+        Mouvement::Tour => {
+            for k in 0..n {
+                let az = std::f64::consts::TAU * k as f64 / n as f64;
+                let lat = (22.0 + 15.0 * (2.0 * az).sin()).to_radians();
+                let r = r0 * (0.65 + 0.35 * az.cos());
+                let rho = (r * r + a * a).sqrt();
+                let p = [rho * lat.cos() * az.cos(), rho * lat.cos() * az.sin(), r * lat.sin()];
+                let etat = Etat::statique(&m, p).ok_or("départ impossible")?;
+                image_cle(&m, &etat, &mut film);
+            }
+        }
     }
-    .ok_or("départ impossible")?;
-    let mut camera = vec![etat.x[1], etat.x[2], etat.x[3]];
-    for v in [&etat.u, &etat.e[0], &etat.e[1], &etat.e[2]] {
-        camera.extend(m.abaisse(&etat.x, v));
+    if film.iter().any(|v| !v.is_finite()) {
+        return Err(format!("film de {cle} : valeur non finie"));
     }
     let ech = astre.echelle();
     let isco = m.isco(true);
@@ -150,11 +209,10 @@ fn scene_visite(cle: &str, r0: f64, immobile: bool) -> Result<Value, String> {
         "temperature_surface": if trou { 0.0 } else { astre.temperature_k.unwrap_or(0.0) },
         "disque": astre.disque, "disque_interne": isco, "disque_externe": r_ext, "disque_temperature": t_max,
         "disque_profil": profil,
-        "camera": camera,
-        // Orbite (sans rotation de l'astre, l'espace-temps est à symétrie sphérique : le repère du vaisseau qui
-        // regarde l'astre tourne en bloc autour de la normale au plan de l'orbite).
-        "immobile": immobile,
-        "normale": [-si, 0.0, ci],
+        "film": film,
+        "images": n,
+        // le film d'une orbite ou d'un tour se referme sur lui-même ; la chute se rejoue depuis le début
+        "boucle": mouvement != Mouvement::Chute,
         "temps_s": ech.temps(),
     }))
 }
@@ -165,10 +223,11 @@ fn visite() -> Result<Value, String> {
         "table_couleur": table,
         "log_cd_table": couleur::LOG_CD_M2,
         "scenes": [
-            scene_visite("sgr_a", 30.0, false)?,
-            scene_visite("sgr_a", 8.0, false)?,
-            scene_visite("cygnus_x1", 80.0, true)?,
-            scene_visite("j0740", 12.0, false)?,
+            scene_visite("sgr_a", 30.0, Mouvement::Orbite)?,
+            scene_visite("sgr_a", 8.0, Mouvement::Orbite)?,
+            scene_visite("sgr_a", 20.0, Mouvement::Chute)?,
+            scene_visite("cygnus_x1", 80.0, Mouvement::Tour)?,
+            scene_visite("j0740", 12.0, Mouvement::Orbite)?,
         ],
     }))
 }
