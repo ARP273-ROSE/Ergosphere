@@ -1,0 +1,389 @@
+% Chapter "From the course to the simulator": each formula of general relativity, where to read it on screen,
+% which experiment to run, and in which session of the course it is established.
+\newcommand{\seance}[1]{\textcolor{sapin}{\sffamily\small\bfseries session~#1}}
+\newcommand{\seances}[1]{\textcolor{sapin}{\sffamily\small\bfseries sessions~#1}}
+\newcommand{\val}[1]{\textcolor{ambre!70!black}{\mathbf{#1}}}
+
+\section{From the course to the simulator: the equations, live}\label{sec:equations}
+
+This chapter ties three things together: a \textbf{formula} from a general relativity course, what it
+\textbf{means}, and the place on screen where its numbers \textbf{move} during the flight. The references
+(\seance{9c}, for instance) follow the numbering of Étienne Parizot's general relativity course (master's
+level, 2025-2026, in French); any general relativity course goes through the same steps, in a similar
+order.
+
+The \touche{Q} key opens the \menu{The equations, live} panel on the left of the screen. It has five
+cards, numbered like subsections \ref{sec:eq-metrique} to \ref{sec:eq-courbure}. Every number in the panel
+comes from the same computation as the picture: none is an illustrative value.
+
+\capture[0.62]{equations_en.png}{The \menu{The equations, live} panel, in orbit around Sagittarius~A*, engines braking.}
+
+\subsection{Before starting: the units of the panel}
+
+The panel works in \textbf{geometric units}: $G = c = 1$, and the mass $M$ of the body is the unit.
+Lengths are then counted in $GM/c^2$ and durations in $GM/c^3$. The horizon of a non-spinning black hole is
+at $r = 2$ and the last stable orbit at $r = 6$, whatever the body.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Body} & \textbf{1 unit of length} & \textbf{1 unit of time} & \textbf{1 unit of acceleration} \\
+\midrule
+Sagittarius A* ($4.3$ million solar masses) & $6.35$ million km & $21.2$ s & $1.4\times10^{7}$ m/s$^2$ \\
+Cygnus X-1 ($21.2$ solar masses) & $31.3$ km & $0.104$ ms & $2.9\times10^{12}$ m/s$^2$ \\
+\bottomrule
+\end{tabularx}\end{center}
+
+The coordinates are $(t, x, y, z)$, called Kerr-Schild coordinates: the body sits at the origin and its
+spin axis is the $z$ axis. Why not the Schwarzschild coordinates $(t, r, \theta, \varphi)$ of
+\seance{14b}? Because they become unusable at the horizon, although nothing physical happens there: the map
+is bad, not the world (\seances{14b and 15}). Kerr-Schild coordinates cross the horizon without incident,
+like the Eddington-Finkelstein ones, of which they are the Cartesian version. The ship can therefore fall
+all the way to the centre without changing maps.
+
+\begin{attention}[The numbers depend on the map]
+The components $g_{\mu\nu}$, $u^\mu$ or $\Gamma^\mu_{\alpha\beta}$ change when the coordinates change:
+those of the panel are not those of the table in \seance{14b}. What does not change are the quantities with
+no free index: $g_{\mu\nu}u^\mu u^\nu = -1$, the energy $E$, the invariant $K$. Those are the ones to
+compare with the course.
+\end{attention}
+
+\subsection{The correspondence table}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{1.25cm}p{4.6cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Session} & \textbf{What the course establishes} & \textbf{Where to see it, what to do} \\
+\midrule
+1b & Spacetime, interval between two events & \menu{Spacetime} diagram: the yellow line is the ship's \\
+2a & Equivalence principle: in free fall you feel nothing & Engines off: thrust $0$~g, \menu{engines} column of card~3 at zero \\
+5a, 5b & Vectors and covectors, upper and lower indices, Einstein convention & Card~2: $u^\mu$ (upper); card~4: $u_t$, $u_x$, $u_y$ (lower). See \ref{sec:eq-indices} \\
+7a, 7b & Connection $\nabla$, coefficients $\Gamma$; $\Gamma$ is not a tensor & Card~3, \menu{curvature} column: a number that depends on the map, felt by nobody \\
+8 & Parallel transport & The ship's frame (forward, right, up) is transported along the trajectory at every computation step \\
+9a & Geodesic equation & The whole of card~3 \\
+9b & Torsion, Riemann tensor & Card~5: $K$; \menu{head-to-feet tide} instrument \\
+9c & Metric, raising and lowering indices & Card~1; going from $u^\mu$ to $u_\mu$ \\
+10a & Length of a curve, Levi-Civita connection, proper time & \menu{on board} clock; card~2 \\
+10b & Ricci, scalar curvature, Einstein tensor & Card~5: $\max|R_{\mu\nu}|$ \\
+11a & Light cone, worldlines, observer, tetrad, proper time & \menu{Total speed} dial; \menu{Spacetime} diagram: yellow line and blue cones \\
+12a, 12b & Einstein's equations & Card~5: in vacuum $R_{\mu\nu} = 0$, recomputed every frame \\
+13b & Killing fields, conserved quantities & Card~4: $E$ and $L_z$ \\
+13c & Stationary observer, gravitational shift & \menu{Hovering} start; \menu{rate} and \menu{Light from distant stars} instruments \\
+14a & Newtonian limit & Far from the body: card~1 turns grey, card~3 gives back $GM/r^2$ \\
+14b & Schwarzschild solution; $r$ is not a distance & Card~1; \menu{Curvature of space} diagram \\
+15 & The horizon is not singular; $r = 0$ is & Fall into Sagittarius~A* with \touche{Q} open \\
+Suppl. & Effective potential, last stable orbit & \menu{Trajectory seen from above} diagram; dashed circles \\
+\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Reading a formula with indices}\label{sec:eq-indices}
+
+This is the obstacle of \seance{5a}: a formula such as $g_{\mu\nu}\,u^\mu u^\nu = -1$ does not say what to
+compute until the sum has been seen written out. The panel gives the two ingredients; here is the sum.
+
+\begin{niveaux}{Indices, sum, up and down}
+\nivun An index is a slot number. $\mu$ takes four values: $t$, $x$, $y$, $z$. An object with one index is
+a list of four numbers; an object with two indices is a $4\times4$ table. When the same letter appears once
+up and once down, one adds over its four values without writing it.
+\nivdeux $g_{\mu\nu}\,u^\mu u^\nu$ therefore stands for a sum of sixteen terms:
+$g_{tt}u^tu^t + g_{tx}u^tu^x + \dots + g_{zz}u^zu^z$. The result has no index left: it is a number, the
+same in every map.
+\nivtrois $u^\mu$ are the components of a tangent vector in the basis $\partial_\mu$;
+$u_\mu = g_{\mu\nu}u^\nu$ are those of the associated covector in the dual basis $dx^\mu$. The metric sets
+up the isomorphism between the two (\seance{9c}); the contraction $u_\mu u^\mu$ is the action of the
+covector on the vector, with no reference to any basis.
+\end{niveaux}
+
+\textbf{Worked example}, to be read on screen on a circular orbit at $r = 8$ around Sagittarius~A*, when the
+ship passes through $(x, y, z) = (8, 0, 0)$. Cards 1 and 2 show
+\[
+g_{\mu\nu} = \begin{pmatrix} \val{-0.75} & \val{0.25} & 0 & 0 \\ \val{0.25} & \val{1.25} & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix},
+\qquad u^\mu = (\val{1.2649} \,;\ 0 \,;\ \val{0.4472} \,;\ 0).
+\]
+Of the sixteen terms, only two are non-zero:
+\[
+g_{\mu\nu}u^\mu u^\nu = \underbrace{(-0.75)(1.2649)^2}_{-1.2000} + \underbrace{(1)(0.4472)^2}_{+0.2000} = -1.0000 .
+\]
+This is the ``always $-1$'' line of card~2. Lowering the index works the same way, row by row of the table:
+$u_t = g_{tt}u^t + g_{ty}u^y = -0.75\times1.2649 = -0.9487$, hence the energy $E = -u_t = 0.9487$ of card~4.
+Likewise $u_x = g_{xt}u^t = 0.3162$ and $u_y = g_{yy}u^y = 0.4472$.
+
+\subsection{Card 1 --- the metric}\label{sec:eq-metrique}
+
+\[
+ds^2 = g_{\mu\nu}\,dx^\mu dx^\nu, \qquad g_{\mu\nu} = \eta_{\mu\nu} + f\,l_\mu l_\nu, \qquad f = \frac{2r^3}{r^4 + a^2z^2}.
+\]
+
+\begin{niveaux}{The metric: the ruler}
+\nivun Coordinates are only labels. The metric is the rule that turns a difference of labels into a real
+duration or a real length. Far from everything it is $(-1, 1, 1, 1)$ on the diagonal and zero elsewhere:
+that is special relativity. Whatever departs from it is gravity; the panel shows it in yellow.
+\nivdeux Without spin ($a = 0$), $f = 2/r$ and $l_\mu = (1, x/r, y/r, z/r)$. On the $x$ axis:
+$g_{tt} = -(1 - 2/r)$, $g_{tx} = 2/r$, $g_{xx} = 1 + 2/r$. A clock at rest ticks
+$\sqrt{-g_{tt}} = \sqrt{1 - 2/r}$ second per far-away second.
+\nivtrois Kerr-Schild form: flat metric $\eta$ plus a term $f\,l\otimes l$ where $l$ is a covector that is
+\emph{null} for $\eta$ as well as for $g$. Consequence: $g^{\mu\nu} = \eta^{\mu\nu} - f\,l^\mu l^\nu$ exactly,
+and $\det g = -1$. For $a = 0$ this is Schwarzschild written with the ingoing Eddington-Finkelstein time,
+$t = t_S + 2\ln|r/2 - 1|$.
+\end{niveaux}
+
+\textbf{What to look at.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \emph{The time-time corner.} At $r = 8$ it is $-0.75$: the clock at rest ticks
+$\sqrt{0.75} = 0.866$. This is the ``rate'' of the \menu{Clocks} instrument for a hovering start.
+\item \emph{The cross term $g_{tx}$.} It does not exist in the Schwarzschild table of the course: it is the
+signature of the change of map. It mixes time and the radial direction, and this mixing is what lets one
+cross the horizon.
+\item \emph{The term $g_{xx} = 1.25$.} In this map, a radial step of one coordinate unit measures
+$\sqrt{1.25}$ at fixed $t$. In the Schwarzschild map the same fact reads $1/\sqrt{1 - 2/r}$: ``$r$ is not a
+distance'' (\seance{14b}). The \menu{Curvature of space} diagram states it plainly: ``here, 1~m of radius
+$=$ 1.10~m of real path'' at $r = 12$.
+\end{itemize}
+
+\begin{astuce}[Experiment 1 --- watching gravity fade out]
+Start in orbit at $r = 8$ around Sagittarius~A*, \touche{Q}, then hold \touche{$\downarrow$}: the ship
+moves away. The yellow numbers of card~1 melt towards $(-1, 1, 1, 1)$; when the departure drops below one
+ten-thousandth they turn grey. $f$ follows $2/r$: at $r = 20$, $f = 0.1$; at $r = 200$, $f = 0.01$.
+\end{astuce}
+
+\begin{astuce}[Experiment 2 --- the sign that flips below the horizon]
+Start in free fall towards Sagittarius~A*, \touche{Q}. At $r = 2$ the time-time corner goes through zero,
+then becomes positive: at $r = 1.5$ it is $+0.3333$. The direction ``only $t$ advances, nothing moves'' is
+no longer timelike: no observer can stay at rest, and the \menu{Total speed} dial shows ``here, nothing can
+stay at rest''. The ship itself goes on its way without noticing anything.
+\end{astuce}
+
+\subsection{Card 2 --- four-velocity and proper time}
+
+\[
+u^\mu = \frac{dx^\mu}{d\tau}, \qquad g_{\mu\nu}\,u^\mu u^\nu = -1 .
+\]
+
+\begin{niveaux}{The four-velocity}
+\nivun It is the ship's direction in spacetime, measured with its own watch. Its first number, $u^t$, says
+by how much the time $t$ advances during one second on board. The other three say by how much $x$, $y$, $z$
+advance.
+\nivdeux The constraint $g_{\mu\nu}u^\mu u^\nu = -1$ is the definition of proper time, $d\tau^2 = -ds^2$
+(\seance{10a}). On a circular orbit of radius $r$ around a non-spinning body: $u^t = 1/\sqrt{1 - 3/r}$.
+\nivtrois $u$ is the unit tangent vector of the worldline, first vector of the observer's tetrad
+(\seance{11a}); the other three are the ship's axes, transported with it.
+\end{niveaux}
+
+At $r = 8$: $u^t = 1/\sqrt{5/8} = 1.2649$. This number holds two effects that special relativity kept
+apart: gravity ($\sqrt{1-2/r} = 0.866$) and orbital speed ($v = 0.4082\,c$ for the hovering observer being
+passed, a factor $\sqrt{1 - v^2} = 0.9129$). Their product, $0.866\times0.9129 = 0.7906 = 1/1.2649$, is the
+``rate'' shown by the \menu{Clocks} instrument.
+
+The \menu{Total speed} dial shows the same constraint for the observer hovering on the spot: the arrow
+always has the same length, $c$; what it gains ``through space'' it loses ``through time''.
+
+\begin{astuce}[Experiment 3 --- the norm never moves]
+Thrust in every direction, fall, change bodies: the line $g_{\mu\nu}u^\mu u^\nu$ stays at $-1.0000$. If it
+drifted, that would be a computation error; the program monitors it for that very reason.
+\end{astuce}
+
+\subsection{Card 3 --- the geodesic equation}
+
+\[
+\frac{d^2x^\mu}{d\tau^2} = -\,\Gamma^\mu_{\alpha\beta}\,u^\alpha u^\beta + a^\mu, \qquad
+\Gamma^\mu_{\alpha\beta} = \tfrac12\,g^{\mu\sigma}\left(\partial_\alpha g_{\sigma\beta} + \partial_\beta g_{\sigma\alpha} - \partial_\sigma g_{\alpha\beta}\right).
+\]
+
+\begin{niveaux}{Going straight in a curved spacetime}
+\nivun Engines off, the ship goes ``straight''. But the coordinate grid is distorted by the mass: seen in
+that grid, the trajectory looks accelerated. The \menu{curvature} column measures this appearance. It is
+not a force: on board, nothing is felt.
+\nivdeux The $\Gamma$ are computed from the derivatives of the metric. If the metric were the same
+everywhere they would vanish, and one would recover $d^2x^\mu/d\tau^2 = 0$, the straight line of special
+relativity.
+\nivtrois Geodesic: $\nabla_u u = 0$, the velocity is parallel-transported along itself (\seance{9a}), for
+the Levi-Civita connection, the only one that is metric-compatible and torsion-free (\seance{10a}). The
+$\Gamma$ do not form a tensor (\seance{7b}): they can be cancelled at a point by a choice of map, which is
+the equivalence principle.
+\end{niveaux}
+
+\textbf{Worked example}, orbit at $r = 8$, ship at $(8, 0, 0)$, engines off. The card shows
+\[
+-\Gamma^\mu_{\alpha\beta}u^\alpha u^\beta = (0 \,;\ \val{-0.0250} \,;\ 0 \,;\ 0).
+\]
+A single number: $-0.025$ along $x$, towards the body. It can be recovered by hand: on a circle of radius
+$r$ travelled at angular velocity $\Omega = r^{-3/2}$, the acceleration towards the centre is
+$r\,\Omega^2\,(u^t)^2 = 8\times\frac{1}{512}\times1.6 = 0.025$. With the units of Sagittarius~A*:
+$0.025\times1.4\times10^{7} \approx 3.5\times10^{5}$ m/s$^2$, which nobody on board feels.
+
+\menu{Hovering} start at the same place: the \menu{curvature} column gives
+$(-0.0052 \,;\ -0.0156 \,;\ 0 \,;\ 0)$, and in order not to fall the engines must supply exactly the
+opposite. The length of that vector, measured with the metric, is
+$\dfrac{1}{r^2\sqrt{1 - 2/r}} = 0.0180$: this is the \menu{to hover} instrument
+($0.0180\times1.4\times10^{7}$ m/s$^2$, about $26{,}000$~g). Far from the body this number tends to $1/r^2$,
+that is $GM/r^2$: the Newtonian limit of \seance{14a}.
+
+\begin{astuce}[Experiment 4 --- the only real force on board]
+In orbit, \touche{Q} open, press \touche{$\uparrow$}: the \menu{engines} column lights up in red, the
+\menu{total} column no longer equals the \menu{curvature} column, and the ship leaves its geodesic. Release:
+it immediately follows another one.
+\end{astuce}
+
+\begin{info}[Why the course does not solve this equation]
+\seance{9a} and the celestial-mechanics supplement say so: four coupled second-order equations are not
+integrated by hand. One goes through the conserved quantities (card~4). The simulator integrates them as
+they stand, step by step, which is what lets it also handle the case where the engines are thrusting.
+\end{info}
+
+\subsection{Card 4 --- symmetries and what is conserved}
+
+\[
+E = -u_t, \qquad L_z = x\,u_y - y\,u_x .
+\]
+
+\begin{niveaux}{One symmetry, one conserved quantity}
+\nivun Spacetime around the body is the same today and tomorrow, and the same when one turns around the
+axis. To each of these two symmetries corresponds a number that does not change along a free fall: the
+energy and the angular momentum, per kilogram of ship.
+\nivdeux $E$ is $1$ for an object dropped from rest very far away, less than $1$ for an object bound to the
+body. On a circular orbit around a non-spinning body:
+$E = \dfrac{1 - 2/r}{\sqrt{1 - 3/r}}$, $L_z = \dfrac{r}{\sqrt{r - 3}}$.
+\nivtrois If $\xi$ is a Killing field ($\mathcal{L}_\xi g = 0$), then $\xi_\mu u^\mu$ is constant along any
+geodesic (\seance{13b}). Here $\xi = \partial_t$ gives $E$ and $\xi = \partial_\varphi =
+x\,\partial_y - y\,\partial_x$ gives $L_z$. Without spin there are two more rotation fields: the motion is
+planar.
+\end{niveaux}
+
+At $r = 8$: $E = 0.75/\sqrt{0.625} = 0.9487$ and $L_z = 8/\sqrt5 = 3.5777$, read as such on the card. The
+gap $1 - E = 0.051$ is the binding energy: $5.1~\%$ of the ship's mass energy would have to be supplied to
+send it to infinity (\menu{to escape} instrument).
+
+These two numbers make up the whole celestial-mechanics supplement of the course: eliminating $u^t$ and
+$u^\varphi$ with $E$ and $L_z$, the constraint of card~2 becomes a radial equation with a single degree of
+freedom and an effective potential. Its consequences can be read on the \menu{Trajectory seen from above}
+diagram:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item green dashed circle, $r = 6$: the last stable circular orbit; there $E = \sqrt{8/9} = 0.9428$;
+\item blue dashed circle, $r = 3$: the photon orbit; $u^t$ becomes infinite there, no mass can circle on it;
+\item red circle, $r = 2$: the horizon.
+\end{itemize}
+
+\begin{astuce}[Experiment 5 --- seeing a conservation law]
+In orbit, engines off: $E$ and $L_z$ do not move by a digit while everything else in the panel scrolls.
+Thrust sideways (\touche{$\leftarrow$} or \touche{$\rightarrow$}): $L_z$ changes. Thrust towards the body:
+$E$ changes first.
+\end{astuce}
+
+\begin{astuce}[Experiment 6 --- below the last stable orbit]
+Start in orbit at $r = 8$, then thrust towards the body (\touche{$\uparrow$}) until you pass below $r = 6$,
+and cut the engines. No circular orbit is stable any more: the trace on the \menu{seen from above} diagram
+winds towards the horizon without the engines doing anything. $E$ and $L_z$ nevertheless stay constant to
+the end.
+\end{astuce}
+
+\subsection{Card 5 --- curvature and Einstein's equation}\label{sec:eq-courbure}
+
+\[
+G_{\mu\nu} \equiv R_{\mu\nu} - \tfrac12 R\,g_{\mu\nu} = \frac{8\pi G}{c^4}\,T_{\mu\nu}, \qquad
+K = R_{\mu\alpha\nu\beta}\,R^{\mu\alpha\nu\beta} .
+\]
+
+\begin{niveaux}{Two curvatures not to be confused}
+\nivun Matter tells spacetime how to curve. Outside the body there is no matter: one part of the curvature,
+the Ricci part, vanishes there. The other remains, the tidal part, which stretches in one direction and
+squeezes in the other two. That is the one that grows as one approaches the centre.
+\nivdeux Without spin, $K = 48/r^6$ (in geometric units). The stretch between the head and the feet of a
+passenger of height $h$ in radial fall is $2GM\,h/r^3$.
+\nivtrois The Riemann tensor measures the failure of covariant derivatives to commute (\seance{9b}). Its
+trace $R_{\mu\nu}$ is fixed by matter (\seances{10b and 12b}); in vacuum $R_{\mu\nu} = 0$ and Riemann reduces
+to its trace-free part, the Weyl tensor. ``$R_{\mu\nu} = 0$ does not say that spacetime is flat''
+(\seance{14b}).
+\end{niveaux}
+
+\textbf{What the program does.} At every refresh of the panel it differentiates the metric twice at the
+ship's position (automatic differentiation, no finite differences), builds the Riemann tensor, contracts
+it, and shows the largest component of $R_{\mu\nu}$ in absolute value. One reads $10^{-16}$ to $10^{-18}$:
+zero up to machine rounding. It is a live check that the metric displayed on card~1 does solve Einstein's
+equations in vacuum.
+
+At $r = 8$: $K = 48/8^6 = 1.83\times10^{-4}$. At $r = 1.5$, below the horizon: $K = 4.21$. At $r = 0.25$:
+$K \approx 2\times10^{5}$. No map can remove this divergence: at $r = 0$ it is the world that ends
+(\seance{15}), whereas at $r = 2$ only the Schwarzschild map ended.
+
+\begin{info}[Why one dies at the horizon of a small black hole and not of a large one]
+At the horizon, $r = 2GM/c^2$, the stretch per metre is $c^6/(4G^2M^2)$: it falls off as the square of the
+mass. For a passenger $1.8$~m tall:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item Sagittarius~A*: $10^{-3}$ m/s$^2$, one ten-thousandth of a~g. Imperceptible. One crosses the horizon
+alive, with $\frac43\,GM/c^3 \approx 28$ seconds of ship time left before the centre;
+\item Cygnus~X-1: $4\times10^{7}$ m/s$^2$, four million~g. One is destroyed well before the horizon, and
+what follows lasts only a tenth of a millisecond.
+\end{itemize}
+The \menu{head-to-feet tide} instrument gives this value at every moment, with its effect on the body.
+\end{info}
+
+\begin{astuce}[Experiment 7 --- curvature blowing up]
+Start in free fall towards Sagittarius~A*, \touche{Q}. Follow $K$ during the fall: it is multiplied by $64$
+each time $r$ is halved. Near and below the horizon, ship time is slowed down on screen so that the descent
+can be seen (the \menu{time flow} line says so).
+\end{astuce}
+
+\subsection{The horizon, the map and the world}
+
+\seance{15} fits in one sentence: at the horizon nothing happens to the one who falls, and everything
+changes for what they can still do. The simulator shows both.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \emph{Nothing happens.} The picture shows no incident at $r = 2$, the norm of card~2 stays at $-1$,
+$K$ is $48/64 = 0.75$, a finite value. In this map the components of the metric are finite too.
+\item \emph{Everything changes.} On the \menu{Spacetime} diagram, the outgoing edge of the light cone has
+slope $dr/dt = (r - 2)/(r + 2)$: vertical at the horizon, leaning towards the centre below it. The whole
+future of the ship then lies on the side of decreasing $r$. Staying at constant $r$, or climbing back, has
+moved into the ``spacelike: out of reach'' zone; it would take going faster than light.
+\item \emph{Seen from afar.} The \menu{far away (computed)} clock shows $\infty$: in Schwarzschild time
+$t_S$, the crossing never happens. The \menu{far away (seen by telescope)} clock gives what a distant
+observer would actually read on the ship's watch: it freezes, and its light reddens (\menu{Light from
+distant stars} instrument).
+\end{itemize}
+
+\begin{attention}[What ``time becomes space'' means]
+Nothing is transformed on board. The sentence describes the Schwarzschild map: below the horizon its
+coordinate $t_S$ becomes spacelike and its coordinate $r$ timelike. Physically: $r$ decreases as inevitably
+as time passes, and $r = 0$ is not a place one reaches, it is a moment that comes.
+\end{attention}
+
+\subsection{Beyond the course: spin}
+
+With a spin $a \neq 0$ (Cygnus~X-1 spins almost maximally, $a = 0.998$), the course stops but the panel
+goes on: card~1 fills up with $y$ terms (the table has no zeros left in the equatorial plane), $f$ depends
+on $z$, and $L_z$ remains conserved while the other two rotations are no longer symmetries. Two new facts
+can be read on screen:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \emph{the ergosphere}, between the horizon and the surface where $g_{tt} = 0$: the time-time corner
+of card~1 is already positive there although one can still get out; staying at rest is impossible, one has
+to turn with the body;
+\item \emph{frame dragging}: the \menu{Dragging of space} diagram plots the angular velocity imposed by the
+body as a function of radius.
+\end{itemize}
+In orbit at $r = 6$ around Cygnus~X-1: $E = 0.9212$, $L_z = 2.7397$, $K = 1.03\times10^{-3}$,
+$\max|R_{\mu\nu}| \sim 10^{-17}$: the Kerr metric is a vacuum solution too.
+
+\subsection{Reproducing the examples without flying}
+
+The command-line tool gives the same quantities as the panel, at the starting point of a situation:
+\begin{center}
+\fichier{ergosphere equations sgr\_a 8 orbite} \qquad \fichier{ergosphere equations sgr\_a 1.5 chute}
+\end{center}
+The third argument is \fichier{orbite} (orbit), \fichier{immobile} (hovering) or \fichier{chute} (fall).
+All the worked examples of this chapter come from it; they were cross-checked against the closed-form
+formulas quoted.
+
+\subsection{What the simulator does not show}
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \seances{2b to 6b} (topology, manifolds, charts, tangent space, bundles): that is the language; the
+simulator only shows its outcome, one map and components.
+\item \seances{11b to 12b} (Einstein-Hilbert action, variation, Palatini identity): the program checks the
+solution, it does not derive it.
+\item The Riemann tensor component by component, and the $\Gamma$ one by one: only their effects (tide,
+\menu{curvature} column) are displayed.
+\item The Kruskal-Szekeres extension (\seance{15}): the Kerr-Schild map covers the outside and the inside
+of the black hole, not the white hole nor the other universe of the maximal extension.
+\item The interior of bodies with a surface (neutron star, Sun, Earth): the flight stops at the surface;
+inside, $T_{\mu\nu} \neq 0$ and the metric is no longer the vacuum one.
+\end{itemize}

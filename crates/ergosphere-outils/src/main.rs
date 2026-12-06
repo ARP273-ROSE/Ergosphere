@@ -232,6 +232,51 @@ fn visite() -> Result<Value, String> {
     }))
 }
 
+/// Les équations au point de départ d'une situation : mêmes grandeurs que le panneau « Équations en direct »,
+/// en unités géométriques (G = c = M = 1), coordonnées de Kerr-Schild. `depart` : orbite (circulaire, dans le plan
+/// équatorial), immobile, ou chute (depuis le repos à l'infini, astre sans rotation).
+fn equations(cle: &str, r0: f64, depart: &str) -> Result<Value, String> {
+    let astre = catalogue::astre(cle).ok_or("astre inconnu")?;
+    let a = if astre.genre == Genre::TrouNoir { astre.rotation } else { 0.0 };
+    let m = Kerr::new(a);
+    let rho = (r0 * r0 + a * a).sqrt();
+    let pos = [rho, 0.0, 0.0];
+    let etat = match depart {
+        "orbite" => Etat::orbite_circulaire(&m, r0),
+        "immobile" => Etat::statique(&m, pos),
+        "chute" if a == 0.0 => Etat::pluie(&m, pos),
+        _ => return Err("départ : orbite, immobile ou chute (chute : astre sans rotation)".into()),
+    }
+    .ok_or("départ impossible ici")?;
+    let x = etat.x;
+    let (f, l3) = m.champs([x[1], x[2], x[3]]);
+    let u_bas = m.abaisse(&x, &etat.u);
+    let gamma = m.christoffel(&x, &etat.u, &etat.u);
+    let riemann = m.riemann(&x);
+    let gi = m.g_inv(&x);
+    let mut ricci_max = 0.0_f64;
+    for al in 0..4 {
+        for be in 0..4 {
+            let mut v = 0.0;
+            for mu in 0..4 {
+                for nu in 0..4 {
+                    v += gi[mu][nu] * riemann[mu][al][nu][be];
+                }
+            }
+            ricci_max = ricci_max.max(v.abs());
+        }
+    }
+    let ech = astre.echelle();
+    Ok(json!({
+        "astre": cle, "rotation": a, "x": x, "r": m.r(&x), "f": f, "l": [1.0, l3[0], l3[1], l3[2]],
+        "g": m.g(&x), "u": etat.u, "u_bas": u_bas, "norme": m.produit(&x, &etat.u, &etat.u),
+        "moins_gamma_uu": gamma.map(|v| -v),
+        "energie": -u_bas[0], "moment_z": x[1] * u_bas[2] - x[2] * u_bas[1],
+        "kretschmann": m.kretschmann(&x), "ricci_max": ricci_max,
+        "unites": { "longueur_m": ech.longueur(), "temps_s": ech.temps(), "acceleration_ms2": ech.acceleration() },
+    }))
+}
+
 fn nombre(args: &[String], i: usize, nom: &str) -> Result<f64, String> {
     args.get(i)
         .ok_or_else(|| format!("il manque : {nom}"))?
@@ -248,6 +293,10 @@ fn executer(args: &[String]) -> Result<Value, String> {
         }
         Some("astres") => Ok(astres()),
         Some("visite") => visite(),
+        Some("equations") => {
+            let cle = args.get(1).ok_or("il manque : astre")?;
+            equations(cle, nombre(args, 2, "rayon")?, args.get(3).map_or("orbite", String::as_str))
+        }
         Some("situation") => {
             let cle = args.get(1).ok_or("il manque : astre")?;
             situation(cle, nombre(args, 2, "rayon")?, args.get(3).and_then(|s| s.parse().ok()))

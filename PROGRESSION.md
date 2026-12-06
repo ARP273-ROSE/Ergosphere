@@ -275,3 +275,9 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   symboles Γ un par un, coordonnées de Boyer-Lindquist, transport parallèle, Kruskal (séance 15).
   Piège : `outils/construire_jeu.sh` peut échouer en silence si on masque sa sortie ; `cargo clippy` de l'espace de
   travail ne compile pas la liaison Godot.
+- **Manuel : chapitre « Du cours au simulateur » (06/12)** — demande : « étoffe à mort ton manuel sur le lien avec le
+  cours, les formules et le simu ». `docs/src/cours-equations-{fr,en}.tex` (inclus dans les manuels, 28 pages) :
+  unités géométriques, tableau séance → écran, lecture d'une formule à indices avec somme écrite en entier, une
+  sous-section par carte (trois niveaux, exemple chiffré, expérience à faire), horizon carte/monde, rotation, limites.
+  Exemples chiffrés produits par `ergosphere equations <astre> <r> orbite|immobile|chute` (nouveau) et recoupés avec
+  les formules fermées. Reste possible : liens cliquables vers les pages du cours (privé, donc hors dépôt).

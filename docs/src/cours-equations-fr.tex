@@ -1,0 +1,394 @@
+% Chapitre « Du cours au simulateur » : chaque formule de la relativité générale, où la lire à l'écran,
+% quelle expérience faire, et dans quelle séance du cours elle est établie.
+\newcommand{\seance}[1]{\textcolor{sapin}{\sffamily\small\bfseries séance~#1}}
+\newcommand{\seances}[1]{\textcolor{sapin}{\sffamily\small\bfseries séances~#1}}
+\newcommand{\val}[1]{\textcolor{ambre!70!black}{\mathbf{#1}}}
+
+\section{Du cours au simulateur : les équations en direct}\label{sec:equations}
+
+Ce chapitre relie trois choses : une \textbf{formule} du cours de relativité générale, ce qu'elle
+\textbf{signifie}, et l'endroit de l'écran où ses nombres \textbf{bougent} pendant le vol. Les renvois
+(\seance{9c}, par exemple) suivent la numérotation du cours de relativité générale d'Étienne Parizot
+(master, 2025-2026) ; n'importe quel cours de relativité générale contient les mêmes étapes, dans un ordre
+voisin.
+
+La touche \touche{Q} ouvre le panneau \menu{Les équations, en direct}, à gauche de l'écran. Il compte cinq
+cartes, numérotées comme les sous-sections \ref{sec:eq-metrique} à \ref{sec:eq-courbure}. Tous les nombres
+du panneau sortent du même calcul que l'image : aucun n'est une valeur d'illustration.
+
+\capture[0.62]{equations.png}{Le panneau \menu{Les équations, en direct}, en orbite autour de Sagittarius~A*, moteurs en freinage.}
+
+\subsection{Avant de commencer : les unités du panneau}
+
+Le panneau travaille en \textbf{unités géométriques} : on pose $G = c = 1$ et l'on prend la masse $M$ de
+l'astre pour unité. Les longueurs se comptent alors en $GM/c^2$, les durées en $GM/c^3$. L'horizon d'un trou
+noir sans rotation est à $r = 2$, la dernière orbite stable à $r = 6$, quel que soit l'astre.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Astre} & \textbf{1 unité de longueur} & \textbf{1 unité de temps} & \textbf{1 unité d'accélération} \\
+\midrule
+Sagittarius A* ($4{,}3$ millions de masses solaires) & $6{,}35$ millions de km & $21{,}2$ s & $1{,}4\times10^{7}$ m/s$^2$ \\
+Cygnus X-1 ($21{,}2$ masses solaires) & $31{,}3$ km & $0{,}104$ ms & $2{,}9\times10^{12}$ m/s$^2$ \\
+\bottomrule
+\end{tabularx}\end{center}
+
+Les coordonnées sont $(t, x, y, z)$, dites de Kerr-Schild : l'astre est à l'origine, son axe de rotation
+est l'axe $z$. Pourquoi pas les coordonnées $(t, r, \theta, \varphi)$ de Schwarzschild, celles de la
+\seance{14b} ? Parce qu'elles deviennent inutilisables à l'horizon, alors que rien de physique ne s'y
+passe : c'est la carte qui est mauvaise, pas le monde (\seances{14b et 15}). Les coordonnées de
+Kerr-Schild traversent l'horizon sans accident, comme celles d'Eddington-Finkelstein dont elles sont la
+version cartésienne. Le vaisseau peut donc tomber jusqu'au centre sans changer de carte.
+
+\begin{attention}[Les nombres dépendent de la carte]
+Les composantes $g_{\mu\nu}$, $u^\mu$ ou $\Gamma^\mu_{\alpha\beta}$ changent quand on change de
+coordonnées : celles du panneau ne sont pas celles du tableau de la \seance{14b}. Ce qui ne change pas, ce
+sont les quantités sans indice libre : $g_{\mu\nu}u^\mu u^\nu = -1$, l'énergie $E$, l'invariant $K$. Ce sont
+elles qu'il faut comparer au cours.
+\end{attention}
+
+\subsection{Le tableau de correspondance}
+
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{1.25cm}p{4.6cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Séance} & \textbf{Ce que le cours établit} & \textbf{Où le voir, quoi faire} \\
+\midrule
+1b & Espace-temps, intervalle entre deux événements & Schéma \menu{Espace-temps} : la ligne jaune est celle du vaisseau \\
+2a & Principe d'équivalence : en chute libre on ne sent rien & Moteurs coupés : poussée $0$~g, colonne \menu{moteurs} de la carte~3 à zéro \\
+5a, 5b & Vecteurs et covecteurs, indices en haut et en bas, convention d'Einstein & Carte~2 : $u^\mu$ (en haut) ; carte~4 : $u_t$, $u_x$, $u_y$ (en bas). Voir \ref{sec:eq-indices} \\
+7a, 7b & Connexion $\nabla$, coefficients $\Gamma$ ; $\Gamma$ n'est pas un tenseur & Carte~3, colonne \menu{courbure} : un nombre qui dépend de la carte, que personne ne ressent \\
+8 & Transport parallèle & Le repère du vaisseau (avant, droite, haut) est transporté le long de la trajectoire à chaque pas de calcul \\
+9a & Équation géodésique & Carte~3 en entier \\
+9b & Torsion, tenseur de Riemann & Carte~5 : $K$ ; instrument \menu{marée tête-pieds} \\
+9c & Métrique, monter et descendre les indices & Carte~1 ; passage de $u^\mu$ à $u_\mu$ \\
+10a & Longueur d'une courbe, connexion de Levi-Civita, temps propre & Horloge \menu{à bord} ; carte~2 \\
+10b & Ricci, courbure scalaire, tenseur d'Einstein & Carte~5 : $\max|R_{\mu\nu}|$ \\
+11a & Cône de lumière, lignes d'univers, observateur, tétrade, temps propre & Cadran \menu{Vitesse totale} ; schéma \menu{Espace-temps} : ligne jaune et cônes bleus \\
+12a, 12b & Équations d'Einstein & Carte~5 : dans le vide, $R_{\mu\nu} = 0$, recalculé à chaque image \\
+13b & Champs de Killing, grandeurs conservées & Carte~4 : $E$ et $L_z$ \\
+13c & Observateur stationnaire, décalage gravitationnel & Départ \menu{Immobile} ; instruments \menu{rythme} et \menu{lumière des étoiles} \\
+14a & Limite newtonienne & Loin de l'astre : la carte~1 passe au gris, la carte~3 redonne $GM/r^2$ \\
+14b & Solution de Schwarzschild ; $r$ n'est pas une distance & Carte~1 ; schéma \menu{Courbure de l'espace} \\
+15 & L'horizon n'est pas singulier ; $r = 0$ l'est & Chute dans Sagittarius~A* avec \touche{Q} ouvert \\
+Compl. & Potentiel effectif, dernière orbite stable & Schéma \menu{Trajectoire vue de dessus} ; cercles en pointillé \\
+\bottomrule
+\end{tabularx}\end{center}
+
+\subsection{Lire une formule à indices}\label{sec:eq-indices}
+
+C'est l'obstacle de la \seance{5a} : une formule comme $g_{\mu\nu}\,u^\mu u^\nu = -1$ ne dit pas ce qu'il
+faut calculer tant qu'on n'a pas vu la somme écrite en entier. Le panneau donne les deux ingrédients ; voici
+la somme.
+
+\begin{niveaux}{Indices, somme, haut et bas}
+\nivun Un indice est un numéro de case. $\mu$ prend quatre valeurs : $t$, $x$, $y$, $z$. Un objet à un
+indice est une liste de quatre nombres ; un objet à deux indices, un tableau de $4\times4$. Quand la même
+lettre apparaît une fois en haut et une fois en bas, on additionne sur ses quatre valeurs sans l'écrire.
+\nivdeux $g_{\mu\nu}\,u^\mu u^\nu$ désigne donc une somme de seize termes :
+$g_{tt}u^tu^t + g_{tx}u^tu^x + \dots + g_{zz}u^zu^z$. Le résultat n'a plus d'indice : c'est un nombre, le
+même dans toutes les cartes.
+\nivtrois $u^\mu$ sont les composantes d'un vecteur de l'espace tangent dans la base $\partial_\mu$ ;
+$u_\mu = g_{\mu\nu}u^\nu$ celles du covecteur associé, dans la base duale $dx^\mu$. La métrique installe
+l'isomorphisme entre les deux (\seance{9c}) ; la contraction $u_\mu u^\mu$ est l'action du covecteur sur le
+vecteur, sans référence à aucune base.
+\end{niveaux}
+
+\textbf{Exemple chiffré}, à lire à l'écran en orbite circulaire à $r = 8$ autour de Sagittarius~A*, au
+moment où le vaisseau passe en $(x, y, z) = (8, 0, 0)$. Les cartes 1 et 2 affichent
+\[
+g_{\mu\nu} = \begin{pmatrix} \val{-0{,}75} & \val{0{,}25} & 0 & 0 \\ \val{0{,}25} & \val{1{,}25} & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{pmatrix},
+\qquad u^\mu = (\val{1{,}2649} \,;\ 0 \,;\ \val{0{,}4472} \,;\ 0).
+\]
+Sur les seize termes, deux seulement ne sont pas nuls :
+\[
+g_{\mu\nu}u^\mu u^\nu = \underbrace{(-0{,}75)(1{,}2649)^2}_{-1{,}2000} + \underbrace{(1)(0{,}4472)^2}_{+0{,}2000} = -1{,}0000 .
+\]
+C'est la ligne « toujours $-1$ » de la carte~2. Descendre l'indice se fait de la même façon, ligne par
+ligne du tableau :
+$u_t = g_{tt}u^t + g_{ty}u^y = -0{,}75\times1{,}2649 = -0{,}9487$, d'où l'énergie $E = -u_t = 0{,}9487$ de la
+carte~4. De même $u_x = g_{xt}u^t = 0{,}3162$ et $u_y = g_{yy}u^y = 0{,}4472$.
+
+\subsection{Carte 1 --- la métrique}\label{sec:eq-metrique}
+
+\[
+ds^2 = g_{\mu\nu}\,dx^\mu dx^\nu, \qquad g_{\mu\nu} = \eta_{\mu\nu} + f\,l_\mu l_\nu, \qquad f = \frac{2r^3}{r^4 + a^2z^2}.
+\]
+
+\begin{niveaux}{La métrique : la règle qui mesure}
+\nivun Les coordonnées ne sont que des étiquettes. La métrique est la règle qui transforme un écart
+d'étiquettes en vraie durée ou en vraie longueur. Loin de tout, elle vaut $(-1, 1, 1, 1)$ sur la diagonale
+et zéro ailleurs : c'est la relativité restreinte. Tout ce qui s'en écarte, c'est la gravitation ; le
+panneau l'affiche en jaune.
+\nivdeux Sans rotation ($a = 0$), $f = 2/r$ et $l_\mu = (1, x/r, y/r, z/r)$. Sur l'axe des $x$ :
+$g_{tt} = -(1 - 2/r)$, $g_{tx} = 2/r$, $g_{xx} = 1 + 2/r$. Une horloge immobile bat
+$\sqrt{-g_{tt}} = \sqrt{1 - 2/r}$ seconde par seconde lointaine.
+\nivtrois Forme de Kerr-Schild : métrique plate $\eta$ plus un terme $f\,l\otimes l$ où $l$ est un covecteur
+\emph{nul} pour $\eta$ comme pour $g$. Conséquence : $g^{\mu\nu} = \eta^{\mu\nu} - f\,l^\mu l^\nu$ exactement,
+et $\det g = -1$. Pour $a = 0$ c'est Schwarzschild écrit avec le temps d'Eddington-Finkelstein entrant,
+$t = t_S + 2\ln|r/2 - 1|$.
+\end{niveaux}
+
+\textbf{Ce qu'il faut regarder.}
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \emph{Le coin temps-temps.} En $r = 8$ il vaut $-0{,}75$ : l'horloge immobile bat
+$\sqrt{0{,}75} = 0{,}866$. C'est le « rythme » de l'instrument \menu{Horloges} pour un départ immobile.
+\item \emph{Le terme croisé $g_{tx}$.} Il n'existe pas dans le tableau de Schwarzschild du cours : c'est la
+signature du changement de carte. Il mélange le temps et la direction radiale, et c'est ce mélange qui
+permet de traverser l'horizon.
+\item \emph{Le terme $g_{xx} = 1{,}25$.} Dans cette carte, un pas radial d'une unité de coordonnée mesure
+$\sqrt{1{,}25}$ à temps $t$ fixé. Dans la carte de Schwarzschild le même fait s'écrit
+$1/\sqrt{1 - 2/r}$ : \og $r$ n'est pas une distance\fg{} (\seance{14b}). Le schéma \menu{Courbure de
+l'espace} l'affiche en clair : « ici, 1~m de rayon $=$ 1,10~m de chemin réel » à $r = 12$.
+\end{itemize}
+
+\begin{astuce}[Expérience 1 --- voir la gravitation s'éteindre]
+Départ en orbite à $r = 8$ autour de Sagittarius~A*, \touche{Q}, puis \touche{$\downarrow$} maintenue : le vaisseau s'éloigne. Les nombres jaunes
+de la carte~1 fondent vers $(-1, 1, 1, 1)$ ; quand l'écart passe sous le dix-millième ils deviennent gris.
+$f$ suit $2/r$ : à $r = 20$, $f = 0{,}1$ ; à $r = 200$, $f = 0{,}01$.
+\end{astuce}
+
+\begin{astuce}[Expérience 2 --- le signe qui bascule sous l'horizon]
+Départ en chute libre vers Sagittarius~A*, \touche{Q}. À $r = 2$ le coin temps-temps passe par zéro, puis
+devient positif : à $r = 1{,}5$ il vaut $+0{,}3333$. La direction « $t$ seul avance, rien ne bouge » n'est
+plus du genre temps : aucun observateur ne peut rester immobile, et le cadran \menu{Vitesse totale} affiche
+« ici, nul ne peut rester immobile ». Le vaisseau, lui, continue sa route sans rien remarquer.
+\end{astuce}
+
+\subsection{Carte 2 --- la quadrivitesse et le temps propre}
+
+\[
+u^\mu = \frac{dx^\mu}{d\tau}, \qquad g_{\mu\nu}\,u^\mu u^\nu = -1 .
+\]
+
+\begin{niveaux}{La quadrivitesse}
+\nivun C'est la direction du vaisseau dans l'espace-temps, mesurée à sa propre montre. Son premier nombre,
+$u^t$, dit de combien avance le temps $t$ pendant une seconde de bord. Les trois autres disent de combien
+avancent $x$, $y$, $z$.
+\nivdeux La contrainte $g_{\mu\nu}u^\mu u^\nu = -1$ est la définition du temps propre,
+$d\tau^2 = -ds^2$ (\seance{10a}). En orbite circulaire de rayon $r$ sans rotation de l'astre :
+$u^t = 1/\sqrt{1 - 3/r}$.
+\nivtrois $u$ est le vecteur tangent unitaire de la ligne d'univers, premier vecteur de la tétrade de
+l'observateur (\seance{11a}) ; les trois autres sont les axes du vaisseau, transportés avec lui.
+\end{niveaux}
+
+En $r = 8$ : $u^t = 1/\sqrt{5/8} = 1{,}2649$. Ce nombre contient deux effets que la relativité restreinte
+séparait : la gravité ($\sqrt{1-2/r} = 0{,}866$) et la vitesse orbitale ($v = 0{,}4082\,c$ pour
+l'observateur immobile croisé, soit un facteur $\sqrt{1 - v^2} = 0{,}9129$). Leur produit,
+$0{,}866\times0{,}9129 = 0{,}7906 = 1/1{,}2649$, est le « rythme » affiché par l'instrument \menu{Horloges}.
+
+Le cadran \menu{Vitesse totale} montre la même contrainte pour l'observateur immobile sur place : la flèche
+a toujours la même longueur, $c$ ; ce qu'elle gagne « dans l'espace », elle le perd « dans le temps ».
+
+\begin{astuce}[Expérience 3 --- la norme ne bouge jamais]
+Poussez dans tous les sens, tombez, changez d'astre : la ligne $g_{\mu\nu}u^\mu u^\nu$ reste à $-1{,}0000$.
+Si elle s'en écartait, ce serait une erreur de calcul ; le programme la surveille pour cette raison.
+\end{astuce}
+
+\subsection{Carte 3 --- l'équation géodésique}
+
+\[
+\frac{d^2x^\mu}{d\tau^2} = -\,\Gamma^\mu_{\alpha\beta}\,u^\alpha u^\beta + a^\mu, \qquad
+\Gamma^\mu_{\alpha\beta} = \tfrac12\,g^{\mu\sigma}\left(\partial_\alpha g_{\sigma\beta} + \partial_\beta g_{\sigma\alpha} - \partial_\sigma g_{\alpha\beta}\right).
+\]
+
+\begin{niveaux}{Aller tout droit dans un espace-temps courbe}
+\nivun Moteurs coupés, le vaisseau va « tout droit ». Mais la grille de coordonnées, elle, est déformée par
+la masse : vue dans cette grille, la trajectoire paraît accélérée. La colonne \menu{courbure} mesure cette
+apparence. Ce n'est pas une force : à bord on ne sent rien.
+\nivdeux Les $\Gamma$ se calculent avec les dérivées de la métrique. Si la métrique était la même partout,
+ils seraient nuls et l'on retrouverait $d^2x^\mu/d\tau^2 = 0$, la droite de la relativité restreinte.
+\nivtrois Géodésique : $\nabla_u u = 0$, la vitesse est transportée parallèlement à elle-même
+(\seance{9a}), pour la connexion de Levi-Civita, la seule compatible avec la métrique et sans torsion
+(\seance{10a}). Les $\Gamma$ ne forment pas un tenseur (\seance{7b}) : on peut les annuler en un point par
+un choix de carte, c'est le principe d'équivalence.
+\end{niveaux}
+
+\textbf{Exemple chiffré}, orbite à $r = 8$, vaisseau en $(8, 0, 0)$, moteurs coupés. La carte affiche
+\[
+-\Gamma^\mu_{\alpha\beta}u^\alpha u^\beta = (0 \,;\ \val{-0{,}0250} \,;\ 0 \,;\ 0).
+\]
+Un seul nombre : $-0{,}025$ selon $x$, vers l'astre. On le retrouve à la main : sur un cercle de rayon $r$
+parcouru à la vitesse angulaire $\Omega = r^{-3/2}$, l'accélération vers le centre vaut
+$r\,\Omega^2\,(u^t)^2 = 8\times\frac{1}{512}\times1{,}6 = 0{,}025$. Avec les unités de Sagittarius~A* :
+$0{,}025\times1{,}4\times10^{7} \approx 3{,}5\times10^{5}$ m/s$^2$, que personne ne ressent à bord.
+
+Départ \menu{Immobile} au même endroit : la colonne \menu{courbure} donne
+$(-0{,}0052 \,;\ -0{,}0156 \,;\ 0 \,;\ 0)$, et pour ne pas tomber les moteurs doivent fournir exactement
+l'opposé. La longueur de ce vecteur, mesurée avec la métrique, vaut
+$\dfrac{1}{r^2\sqrt{1 - 2/r}} = 0{,}0180$ : c'est l'instrument \menu{pour rester sur place}
+($0{,}0180\times1{,}4\times10^{7}$ m/s$^2$, soit environ $26\,000$~g). Loin de l'astre ce nombre tend vers
+$1/r^2$, c'est-à-dire $GM/r^2$ : la limite newtonienne de la \seance{14a}.
+
+\begin{astuce}[Expérience 4 --- la seule vraie force à bord]
+En orbite, \touche{Q} ouvert, appuyez sur \touche{$\uparrow$} : la colonne \menu{moteurs} s'allume en
+rouge, la colonne \menu{total} n'est plus égale à la colonne \menu{courbure}, et le vaisseau quitte sa
+géodésique. Relâchez : il en suit aussitôt une autre.
+\end{astuce}
+
+\begin{info}[Pourquoi le cours ne résout pas cette équation]
+La \seance{9a} et le complément de mécanique céleste le disent : quatre équations du second ordre couplées,
+on ne les intègre pas à la main. On passe par les grandeurs conservées (carte~4). Le simulateur, lui, les
+intègre telles quelles, pas à pas, et c'est ce qui lui permet de traiter aussi le cas où les moteurs
+poussent.
+\end{info}
+
+\subsection{Carte 4 --- les symétries et ce qui se conserve}
+
+\[
+E = -u_t, \qquad L_z = x\,u_y - y\,u_x .
+\]
+
+\begin{niveaux}{Une symétrie, une grandeur conservée}
+\nivun L'espace-temps autour de l'astre est le même aujourd'hui et demain, et le même quand on tourne autour
+de l'axe. À chacune de ces deux symétries correspond un nombre qui ne change pas le long d'une chute libre :
+l'énergie et le moment cinétique, par kilogramme de vaisseau.
+\nivdeux $E$ vaut $1$ pour un objet lâché au repos depuis très loin, moins de $1$ pour un objet lié à
+l'astre. En orbite circulaire sans rotation de l'astre :
+$E = \dfrac{1 - 2/r}{\sqrt{1 - 3/r}}$, $L_z = \dfrac{r}{\sqrt{r - 3}}$.
+\nivtrois Si $\xi$ est un champ de Killing ($\mathcal{L}_\xi g = 0$), alors $\xi_\mu u^\mu$ est constant le
+long de toute géodésique (\seance{13b}). Ici $\xi = \partial_t$ donne $E$ et $\xi = \partial_\varphi =
+x\,\partial_y - y\,\partial_x$ donne $L_z$. Sans rotation il existe deux autres champs de rotation : le
+mouvement est plan.
+\end{niveaux}
+
+En $r = 8$ : $E = 0{,}75/\sqrt{0{,}625} = 0{,}9487$ et $L_z = 8/\sqrt5 = 3{,}5777$, lus tels quels sur la
+carte. L'écart $1 - E = 0{,}051$ est l'énergie de liaison : il faudrait fournir $5{,}1~\%$ de l'énergie de
+masse du vaisseau pour l'envoyer à l'infini (instrument \menu{pour s'échapper}).
+
+Ces deux nombres font tout le complément de mécanique céleste du cours : en éliminant $u^t$ et $u^\varphi$
+grâce à $E$ et $L_z$, la contrainte de la carte~2 devient une équation radiale à un seul degré de liberté,
+avec un potentiel effectif. Ses conséquences se lisent sur le schéma \menu{Trajectoire vue de dessus} :
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item cercle vert en pointillé, $r = 6$ : la dernière orbite circulaire stable ; $E$ y vaut
+$\sqrt{8/9} = 0{,}9428$ ;
+\item cercle bleu en pointillé, $r = 3$ : l'orbite de la lumière ; $u^t$ y devient infini, aucune masse ne
+peut y tourner ;
+\item cercle rouge, $r = 2$ : l'horizon.
+\end{itemize}
+
+\begin{astuce}[Expérience 5 --- voir une loi de conservation]
+En orbite, moteurs coupés : $E$ et $L_z$ ne bougent pas d'un chiffre pendant que tout le reste du panneau
+défile. Poussez de côté (\touche{$\leftarrow$} ou \touche{$\rightarrow$}) : $L_z$ change. Poussez vers
+l'astre : c'est $E$ qui change d'abord.
+\end{astuce}
+
+\begin{astuce}[Expérience 6 --- sous la dernière orbite stable]
+Départ en orbite à $r = 8$, puis poussez vers l'astre (\touche{$\uparrow$}) jusqu'à passer sous
+$r = 6$, et coupez les moteurs. Plus aucune orbite circulaire n'est stable : la trace du schéma \menu{vue de dessus}
+s'enroule vers l'horizon sans que les moteurs fassent rien. $E$ et $L_z$ restent pourtant constants jusqu'au
+bout.
+\end{astuce}
+
+\subsection{Carte 5 --- la courbure et l'équation d'Einstein}\label{sec:eq-courbure}
+
+\[
+G_{\mu\nu} \equiv R_{\mu\nu} - \tfrac12 R\,g_{\mu\nu} = \frac{8\pi G}{c^4}\,T_{\mu\nu}, \qquad
+K = R_{\mu\alpha\nu\beta}\,R^{\mu\alpha\nu\beta} .
+\]
+
+\begin{niveaux}{Deux courbures à ne pas confondre}
+\nivun La matière dit à l'espace-temps comment se courber. Hors de l'astre il n'y a pas de matière : une
+partie de la courbure, celle de Ricci, y est nulle. Il reste l'autre, celle de marée, qui étire dans un sens
+et écrase dans les deux autres. C'est elle qui grandit quand on s'approche du centre.
+\nivdeux Sans rotation, $K = 48/r^6$ (en unités géométriques). L'étirement entre la tête et les pieds d'un
+passager de hauteur $h$ en chute radiale vaut $2GM\,h/r^3$.
+\nivtrois Le tenseur de Riemann mesure le défaut de commutation des dérivées covariantes (\seance{9b}).
+Sa trace $R_{\mu\nu}$ est fixée par la matière (\seances{10b et 12b}) ; dans le vide $R_{\mu\nu} = 0$, et
+Riemann se réduit à sa partie sans trace, le tenseur de Weyl. « $R_{\mu\nu} = 0$ ne dit pas que l'espace-temps
+est plat » (\seance{14b}).
+\end{niveaux}
+
+\textbf{Ce que fait le programme.} À chaque rafraîchissement du panneau, il dérive deux fois la métrique au
+point où se trouve le vaisseau (dérivation automatique, sans différences finies), forme le tenseur de
+Riemann, le contracte, et affiche la plus grande composante de $R_{\mu\nu}$ en valeur absolue. On lit
+$10^{-16}$ à $10^{-18}$ : zéro aux arrondis de la machine. C'est une vérification, en direct, que la
+métrique affichée sur la carte~1 est bien solution des équations d'Einstein dans le vide.
+
+En $r = 8$ : $K = 48/8^6 = 1{,}83\times10^{-4}$. En $r = 1{,}5$, sous l'horizon : $K = 4{,}21$. En $r = 0{,}25$ :
+$K \approx 2\times10^{5}$. Aucune carte ne peut faire disparaître cette divergence : en $r = 0$ c'est le
+monde qui s'arrête (\seance{15}), alors qu'en $r = 2$ seule la carte de Schwarzschild s'arrêtait.
+
+\begin{info}[Pourquoi on meurt à l'horizon d'un petit trou noir et pas d'un gros]
+À l'horizon, $r = 2GM/c^2$, l'étirement par mètre vaut $c^6/(4G^2M^2)$ : il décroît comme le carré de la
+masse. Pour un passager de $1{,}8$~m :
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item Sagittarius~A* : $10^{-3}$ m/s$^2$, soit un dix-millième de~g. Imperceptible. On franchit l'horizon
+vivant, et il reste $\frac43\,GM/c^3 \approx 28$ secondes de bord avant le centre ;
+\item Cygnus~X-1 : $4\times10^{7}$ m/s$^2$, soit quatre millions de~g. On est détruit bien avant
+l'horizon, et la suite ne dure qu'un dixième de milliseconde.
+\end{itemize}
+L'instrument \menu{marée tête-pieds} donne cette valeur à chaque instant, avec son effet sur le corps.
+\end{info}
+
+\begin{astuce}[Expérience 7 --- la courbure qui explose]
+Départ en chute libre vers Sagittarius~A*, \touche{Q}. Suivez $K$ pendant la chute : il est multiplié par $64$ chaque fois que $r$ est
+divisé par deux. Près de l'horizon et dessous, le temps de bord est ralenti à l'écran pour que la descente
+se voie (la ligne \menu{écoulement} l'indique).
+\end{astuce}
+
+\subsection{L'horizon, la carte et le monde}
+
+La \seance{15} tient en une phrase : à l'horizon il ne se passe rien pour celui qui tombe, et tout change
+pour ce qu'il peut encore faire. Le simulateur montre les deux.
+
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item \emph{Rien ne se passe.} L'image ne présente aucun accident à $r = 2$, la norme de la carte~2 reste
+à $-1$, $K$ vaut $48/64 = 0{,}75$, une valeur finie. Dans cette carte les composantes de la métrique sont
+finies elles aussi.
+\item \emph{Tout change.} Sur le schéma \menu{Espace-temps}, le bord sortant du cône de lumière a pour pente
+$dr/dt = (r - 2)/(r + 2)$ : verticale à l'horizon, penchée vers le centre dessous. Tout l'avenir du vaisseau
+est alors du côté des $r$ décroissants. Rester à $r$ constant, ou remonter, est passé dans la zone « genre
+espace : inaccessible » ; il faudrait dépasser la lumière.
+\item \emph{Vu de loin.} L'horloge \menu{au loin (calculée)} affiche $\infty$ : dans le temps de
+Schwarzschild $t_S$, la traversée n'arrive jamais. L'horloge \menu{au loin (vue au télescope)} donne ce
+qu'un observateur lointain lirait réellement sur la montre du vaisseau : elle se fige, et sa lumière rougit
+(instrument \menu{lumière des étoiles}).
+\end{itemize}
+
+\begin{attention}[Ce que « le temps devient de l'espace » veut dire]
+Rien ne se transforme à bord. La phrase décrit la carte de Schwarzschild : sous l'horizon, sa coordonnée
+$t_S$ devient du genre espace et sa coordonnée $r$ du genre temps. Physiquement : $r$ diminue aussi
+inévitablement que le temps passe, et $r = 0$ n'est pas un lieu où l'on arrive, c'est un instant qui vient.
+\end{attention}
+
+\subsection{Au-delà du cours : la rotation}
+
+Avec une rotation $a \neq 0$ (Cygnus~X-1 tourne presque au maximum, $a = 0{,}998$), le cours s'arrête mais le
+panneau continue : la carte~1 se remplit de termes en $y$ (le tableau n'a plus de zéros dans le plan
+équatorial), $f$ dépend de $z$, et $L_z$ reste conservé alors que les deux autres rotations ne sont plus
+des symétries. Deux faits nouveaux se lisent à l'écran :
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item \emph{l'ergosphère}, entre l'horizon et la surface où $g_{tt} = 0$ : le coin temps-temps de la
+carte~1 y est déjà positif alors qu'on peut encore ressortir ; rester immobile est impossible, il faut
+tourner avec l'astre ;
+\item \emph{l'entraînement des référentiels} : le schéma \menu{Entraînement de l'espace} trace la vitesse angulaire imposée
+par l'astre en fonction du rayon.
+\end{itemize}
+En orbite à $r = 6$ autour de Cygnus~X-1 : $E = 0{,}9212$, $L_z = 2{,}7397$, $K = 1{,}03\times10^{-3}$,
+$\max|R_{\mu\nu}| \sim 10^{-17}$ : la métrique de Kerr est, elle aussi, une solution du vide.
+
+\subsection{Reproduire les exemples sans lancer le vol}
+
+L'outil en ligne de commande donne les mêmes grandeurs que le panneau, au point de départ d'une situation :
+\begin{center}
+\fichier{ergosphere equations sgr\_a 8 orbite} \qquad \fichier{ergosphere equations sgr\_a 1.5 chute}
+\end{center}
+Le troisième argument est \fichier{orbite}, \fichier{immobile} ou \fichier{chute}. Tous les exemples
+chiffrés de ce chapitre en sortent ; ils ont été recoupés avec les formules fermées citées.
+
+\subsection{Ce que le simulateur ne montre pas}
+
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item Les \seances{2b à 6b} (topologie, variétés, cartes, espace tangent, fibrés) : c'est le langage ; le
+simulateur n'en montre que le résultat, une carte et des composantes.
+\item Les \seances{11b à 12b} (action d'Einstein-Hilbert, variation, identité de Palatini) : le programme
+vérifie la solution, il ne la dérive pas.
+\item Le tenseur de Riemann composante par composante, et les $\Gamma$ un par un : seuls leurs effets
+(marée, colonne \menu{courbure}) sont affichés.
+\item L'extension de Kruskal-Szekeres (\seance{15}) : la carte de Kerr-Schild couvre l'extérieur et
+l'intérieur du trou noir, pas le trou blanc ni l'autre univers de l'extension maximale.
+\item L'intérieur des astres à surface (étoile à neutrons, Soleil, Terre) : le vol s'arrête à la surface ;
+dedans, $T_{\mu\nu} \neq 0$ et la métrique n'est plus celle du vide.
+\end{itemize}
