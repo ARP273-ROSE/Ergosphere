@@ -1,40 +1,85 @@
 class_name Cockpit
 extends Control
-## Habitacle : un repère fixe par rapport au vaisseau, dessiné par-dessus l'image calculée (ce n'est pas de la
-## physique, c'est un instrument). Il dit de quel côté l'on regarde et ce que font les moteurs :
-##   - vue avant : planche de bord et nez du vaisseau ; vue arrière : les deux tuyères ;
-##   - une flamme sort à l'opposé de la poussée : derrière quand on pousse vers l'avant (visible en vue
-##     arrière), devant quand on freine (visible en vue avant), sur le côté pour une poussée latérale ;
-##   - au centre de la planche, le vaisseau vu de dessus (nez en haut) avec ses flammes, toujours visible.
+## Habitacle discret, en bas de l'image : un repère fixe par rapport au vaisseau (ce n'est pas de la physique,
+## c'est un instrument dessiné par-dessus l'image calculée). Il dit de quel côté l'on regarde et ce que font
+## les moteurs :
+##   - vue avant : le nez du vaisseau ; vue arrière : ses deux tuyères ;
+##   - une flamme sort à l'opposé de la poussée : devant quand on freine (vue avant), derrière quand on pousse
+##     (visible en vue arrière), sur le côté pour une poussée latérale ;
+##   - quand la flamme est hors champ (poussée vue de l'avant, freinage vu de l'arrière), sa lueur borde la coque.
 
-const COQUE := Color(0.09, 0.11, 0.15, 0.96)
-const ARETE := Color(0.54, 0.71, 1.0, 0.9)
-const FEU := Color(1.0, 0.62, 0.18, 0.95)
-const FEU_CLAIR := Color(1.0, 0.93, 0.6, 0.95)
+const COQUE := Color(0.05, 0.06, 0.09, 0.92)
+const ARETE := Color(0.54, 0.71, 1.0, 0.55)
+const LUEUR := Color(1.0, 0.62, 0.2)
 
 var arriere := false            ## vue arrière
 var poussee := Vector3.ZERO     ## direction de la poussée dans le repère de bord (x droite, z avant)
-var etiquette := ""             ## « VUE AVANT » / « VUE ARRIÈRE », déjà traduite
-var _t := 0.0
+var etiquette := ""             ## « AVANT » / « ARRIÈRE », déjà traduite
+
+var _flammes: Array[ColorRect] = []      # 0, 1 : devant ou derrière (gauche, droite) ; 2 : côté gauche ; 3 : côté droit
+var _forces := [0.0, 0.0, 0.0, 0.0]
+var _lueur := 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var nuanceur: Shader = load("res://nuanceurs/flamme.gdshader")
+	for k in 4:
+		var f := ColorRect.new()
+		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		f.show_behind_parent = true
+		var mat := ShaderMaterial.new()
+		mat.shader = nuanceur
+		mat.set_shader_parameter("graine", 3.7 * k)
+		f.material = mat
+		add_child(f)
+		_flammes.append(f)
+
+
+## Place la flamme `k` : base au point `base`, pointe vers `pointe`, largeur `l`.
+func _poser(k: int, base: Vector2, pointe: Vector2, l: float) -> void:
+	var f := _flammes[k]
+	var axe := pointe - base
+	f.size = Vector2(l, axe.length())
+	f.pivot_offset = Vector2(l * 0.5, 0.0)
+	f.position = base - f.pivot_offset
+	f.rotation = axe.angle() - PI / 2.0
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	var w := size.x
+	var h := size.y
+	var u := h / 900.0
+	var cx := w * 0.5
+	var haut := h - 58.0 * u
+	# Forces visées : allumage et extinction progressifs (un quart de seconde).
+	var axial := 0.0
+	var hors_champ := 0.0
+	if poussee.z < 0.0:
+		if arriere: hors_champ = 1.0
+		else: axial = 1.0
+	elif poussee.z > 0.0:
+		if arriere: axial = 1.0
+		else: hors_champ = 1.0
+	# une poussée vers la droite crache à gauche ; en vue arrière, gauche et droite de l'écran s'échangent
+	var cote := poussee.x * (-1.0 if arriere else 1.0)
+	var cibles := [axial, axial, 1.0 if cote > 0.0 else 0.0, 1.0 if cote < 0.0 else 0.0]
+	var pas := minf(delta * 6.0, 1.0)
+	for k in 4:
+		_forces[k] = lerpf(_forces[k], cibles[k], pas)
+		_flammes[k].visible = _forces[k] > 0.01
+		(_flammes[k].material as ShaderMaterial).set_shader_parameter("force", _forces[k])
+	_lueur = lerpf(_lueur, hors_champ, pas)
+	if arriere:
+		_poser(0, Vector2(cx - 46.0 * u, haut + 6.0 * u), Vector2(cx - 30.0 * u, haut - 170.0 * u), 84.0 * u)
+		_poser(1, Vector2(cx + 46.0 * u, haut + 6.0 * u), Vector2(cx + 30.0 * u, haut - 170.0 * u), 84.0 * u)
+	else:
+		_poser(0, Vector2(cx - 74.0 * u, haut + 10.0 * u), Vector2(cx - 44.0 * u, haut - 130.0 * u), 60.0 * u)
+		_poser(1, Vector2(cx + 74.0 * u, haut + 10.0 * u), Vector2(cx + 44.0 * u, haut - 130.0 * u), 60.0 * u)
+	_poser(2, Vector2(cx - 140.0 * u, haut + 34.0 * u), Vector2(cx - 290.0 * u, haut - 14.0 * u), 60.0 * u)
+	_poser(3, Vector2(cx + 140.0 * u, haut + 34.0 * u), Vector2(cx + 290.0 * u, haut - 14.0 * u), 60.0 * u)
 	queue_redraw()
-
-
-## Flamme : triangle effilé de `base` vers `pointe`, de demi-largeur `l`, qui vacille.
-func _flamme(base: Vector2, pointe: Vector2, l: float) -> void:
-	var axe := pointe - base
-	var n := Vector2(-axe.y, axe.x).normalized() * l
-	var k := 0.85 + 0.15 * sin(_t * 31.0 + base.x * 0.05)
-	draw_colored_polygon(PackedVector2Array([base - n, base + axe * k, base + n]), FEU)
-	draw_colored_polygon(PackedVector2Array([base - n * 0.45, base + axe * k * 0.6, base + n * 0.45]), FEU_CLAIR)
 
 
 func _draw() -> void:
@@ -42,56 +87,35 @@ func _draw() -> void:
 	var h := size.y
 	var u := h / 900.0
 	var cx := w * 0.5
-	var haut := h - 150.0 * u          # arête supérieure de la planche de bord, au centre
-	# Planche de bord : bande sombre bombée en bas de l'écran.
+	var haut := h - 58.0 * u          # sommet de la coque, au centre
+	var demi := 190.0 * u             # demi-largeur de la coque
+	# Coque : un dos bas et bombé, au centre du bas de l'écran.
 	var bord := PackedVector2Array()
-	for i in 41:
-		var x := w * (0.24 + 0.52 * i / 40.0)
-		var d := (x - cx) / (w * 0.26)
-		bord.append(Vector2(x, haut + 70.0 * u * d * d))
-	var contour := bord.duplicate()
-	contour.append(Vector2(w * 0.80, h))
-	contour.append(Vector2(w * 0.20, h))
-	draw_colored_polygon(contour, COQUE)
-	draw_polyline(bord, ARETE, 2.0 * u, true)
-
-	var pousse_avant := poussee.z > 0.0
-	var freine := poussee.z < 0.0
-	if not arriere:
-		# Freinage : deux flammes partent de part et d'autre du nez, vers l'avant (le centre de l'image).
-		if freine:
-			_flamme(Vector2(cx - 150.0 * u, haut + 8.0 * u), Vector2(cx - 60.0 * u, haut - 170.0 * u), 16.0 * u)
-			_flamme(Vector2(cx + 150.0 * u, haut + 8.0 * u), Vector2(cx + 60.0 * u, haut - 170.0 * u), 16.0 * u)
-		# Nez du vaisseau, qui dépasse de la planche.
-		var nez := PackedVector2Array([Vector2(cx - 90.0 * u, haut + 6.0 * u), Vector2(cx, haut - 70.0 * u), Vector2(cx + 90.0 * u, haut + 6.0 * u)])
-		draw_colored_polygon(nez, COQUE)
-		draw_polyline(nez, ARETE, 2.0 * u, true)
+	for i in 49:
+		var d := -1.0 + 2.0 * i / 48.0
+		bord.append(Vector2(cx + demi * d, haut + 58.0 * u * d * d))
+	draw_colored_polygon(bord, COQUE)
+	if _lueur > 0.01:
+		# la flamme est de l'autre côté du vaisseau : sa lueur borde la coque
+		draw_polyline(bord, Color(LUEUR, 0.12 * _lueur), 14.0 * u, true)
+		draw_polyline(bord, Color(LUEUR, 0.3 * _lueur), 6.0 * u, true)
+		draw_polyline(bord, Color(LUEUR, 0.9 * _lueur), 1.6 * u, true)
 	else:
-		# Vue arrière : les deux tuyères du moteur principal, et leur flamme quand on pousse vers l'avant.
+		draw_polyline(bord, ARETE, 1.4 * u, true)
+	if arriere:
+		# Vue arrière : les deux tuyères du moteur principal.
 		for s in [-1.0, 1.0]:
-			var c := Vector2(cx + s * 120.0 * u, haut - 4.0 * u)
-			if pousse_avant:
-				_flamme(c, Vector2(cx + s * 40.0 * u, haut - 230.0 * u), 26.0 * u)
-			draw_circle(c, 34.0 * u, COQUE)
-			draw_arc(c, 34.0 * u, 0.0, TAU, 40, ARETE, 2.0 * u, true)
-			draw_arc(c, 20.0 * u, 0.0, TAU, 32, ARETE, 1.5 * u, true)
-
-	# Pictogramme : le vaisseau vu de dessus, nez en haut, avec la flamme à l'opposé de la poussée.
-	var p := Vector2(cx, h - 82.0 * u)
-	var e := 20.0 * u
-	if pousse_avant: _flamme(p + Vector2(0, 1.4 * e), p + Vector2(0, 3.2 * e), 0.5 * e)
-	if freine: _flamme(p + Vector2(0, -1.5 * e), p + Vector2(0, -3.2 * e), 0.4 * e)
-	if poussee.x > 0.0: _flamme(p + Vector2(-0.7 * e, 0.3 * e), p + Vector2(-2.6 * e, 0.3 * e), 0.4 * e)
-	if poussee.x < 0.0: _flamme(p + Vector2(0.7 * e, 0.3 * e), p + Vector2(2.6 * e, 0.3 * e), 0.4 * e)
-	var coque := PackedVector2Array([p + Vector2(0, -1.6 * e), p + Vector2(0.8 * e, 0.9 * e), p + Vector2(0.5 * e, 1.4 * e),
-		p + Vector2(-0.5 * e, 1.4 * e), p + Vector2(-0.8 * e, 0.9 * e), p + Vector2(0, -1.6 * e)])
-	draw_colored_polygon(coque, Color(0.2, 0.25, 0.33))
-	draw_polyline(coque, ARETE, 1.5 * u, true)
-	# Le regard : un petit cône du côté où l'on regarde (devant le nez, ou derrière la queue).
-	var sens := 1.0 if arriere else -1.0
-	var o := p + Vector2(0, sens * 1.5 * e)
-	draw_polyline(PackedVector2Array([o + Vector2(-1.3 * e, sens * 1.6 * e), o, o + Vector2(1.3 * e, sens * 1.6 * e)]), Color(1.0, 0.82, 0.4, 0.9), 1.5 * u, true)
+			var c := Vector2(cx + s * 46.0 * u, haut + 6.0 * u)
+			draw_circle(c, 15.0 * u, COQUE)
+			draw_arc(c, 15.0 * u, 0.0, TAU, 40, ARETE, 1.4 * u, true)
+			draw_arc(c, 8.5 * u, 0.0, TAU, 32, Color(LUEUR, 0.25 + 0.75 * _forces[0]) if _forces[0] > 0.01 else ARETE, 1.2 * u, true)
+	else:
+		# Vue avant : le nez, qui dépasse à peine.
+		var nez := PackedVector2Array([Vector2(cx - 44.0 * u, haut + 3.0 * u), Vector2(cx - 8.0 * u, haut - 20.0 * u),
+			Vector2(cx, haut - 23.0 * u), Vector2(cx + 8.0 * u, haut - 20.0 * u), Vector2(cx + 44.0 * u, haut + 3.0 * u)])
+		draw_colored_polygon(nez, COQUE)
+		draw_polyline(nez, ARETE, 1.4 * u, true)
 	var police := get_theme_default_font()
-	var taille := int(17.0 * u)
+	var taille := int(12.0 * u)
 	var l := police.get_string_size(etiquette, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
-	draw_string(police, Vector2(cx - 210.0 * u - l, h - 76.0 * u), etiquette, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color(1.0, 0.82, 0.4))
+	draw_string(police, Vector2(cx - l * 0.5, haut + 26.0 * u), etiquette, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, Color(1.0, 0.82, 0.4, 0.85))

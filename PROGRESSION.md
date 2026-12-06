@@ -246,3 +246,7 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   l'arrière si je pousse ») : `jeu/scripts/cockpit.gd`, planche de bord, nez en vue avant, tuyères en vue arrière,
   flammes à l'opposé de la poussée, pictogramme du vaisseau vu de dessus. C'est un instrument dessiné par-dessus
   l'image, pas de la physique ; K le masque ; absent en visite et avec `--nu`. Essai sans clavier : `--poussee=avant|frein|droite`.
+- Cockpit refait le soir même (« un truc discret en bas de l'image plutôt qu'un truc qui prend la moitié de l'écran,
+  et de belles flammes ») : coque basse au centre (58 px de haut sur 900), flammes par nuanceur
+  (`jeu/nuanceurs/flamme.gdshader`, bruit fractal, allumage progressif), lueur sur l'arête quand la flamme est hors
+  champ. Goût de l'utilisateur : instruments discrets, jamais envahissants.
