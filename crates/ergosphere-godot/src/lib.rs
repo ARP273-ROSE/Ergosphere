@@ -343,6 +343,14 @@ impl ErgosphereSimulation {
         }
     }
 
+    /// Réoriente le vaisseau face à l'astre (visite guidée : la caméra suit l'astre le long de l'orbite).
+    #[func]
+    fn viser_centre(&mut self) {
+        if let Some(p) = &mut self.partie {
+            p.etat.viser_centre(&p.metrique);
+        }
+    }
+
     /// Impulsion instantanée vers l'avant : `beta` est la vitesse acquise (fraction de c) vue du
     /// vaisseau avant l'impulsion. Négatif : vers l'arrière.
     #[func]

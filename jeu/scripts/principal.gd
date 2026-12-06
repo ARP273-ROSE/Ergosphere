@@ -57,20 +57,22 @@ var _panneau_droit: PanelContainer
 var _niveau := 0
 var _cap := Vector2(90.0, 30.0)   # direction galactique du mouvement (l, b en degrés)
 var _diffus := {}
-# Visite guidée : étapes [durée (s), clé du texte, astre à rejoindre ("" : rester), rayon de départ, action].
+# Visite guidée : étapes [durée (s), clé du texte, astre à rejoindre ("" : rester), rayon de départ, action, départ].
+# Au-dessus d'un disque le vaisseau reste immobile, temps figé : une orbite inclinée traverserait le plan du disque.
 const VISITE := [
-	[14.0, "visite_1", "sgr_a", "30", ""],
-	[14.0, "visite_2", "", "", ""],
-	[16.0, "visite_3", "", "", ""],
-	[16.0, "visite_4", "sgr_a", "8", ""],
-	[16.0, "visite_5", "cygnus_x1", "80", ""],
-	[14.0, "visite_6", "", "", "froid"],
-	[16.0, "visite_7", "", "", "sans_disque"],
-	[16.0, "visite_8", "j0740", "12", ""],
-	[1.0e9, "visite_9", "", "", ""],
+	[14.0, "visite_1", "sgr_a", "30", "", "orbite"],
+	[14.0, "visite_2", "", "", "", ""],
+	[16.0, "visite_3", "", "", "", ""],
+	[16.0, "visite_4", "sgr_a", "8", "", "orbite"],
+	[16.0, "visite_5", "cygnus_x1", "80", "", "immobile"],
+	[14.0, "visite_6", "", "", "froid", ""],
+	[16.0, "visite_7", "", "", "sans_disque", ""],
+	[16.0, "visite_8", "j0740", "12", "", "orbite"],
+	[1.0e9, "visite_9", "", "", "", ""],
 ]
 var _visite := -1            # étape en cours ; −1 hors visite
 var _visite_chrono := 0.0
+var _expo_saut := true       # changement de scène : l'exposition s'applique d'un coup, sans transition
 var _legende: Label
 var _voyage := {}           # vide hors voyage ; sinon destination, distance, durée de bord totale
 const ARRIVEES := {"cygnus_x1": "cygnus_x1", "centre_galactique": "sgr_a", "m87": "m87", "3c273": "3c273", "sirius": "sirius_b"}
@@ -351,7 +353,12 @@ func _visite_suivante() -> void:
 	if etape[2] != "":
 		_args["astre"] = etape[2]
 		_args["r0"] = etape[3]
-		_args["depart"] = "orbite"
+		_args["depart"] = etape[5]
+		# Immobile : le temps est figé, sinon le vaisseau, moteurs coupés, tomberait.
+		if etape[5] == "immobile":
+			_args["fige"] = ""
+		else:
+			_args.erase("fige")
 		_args.erase("rotation")
 		_disque_froid = false
 		_sans_disque = false
@@ -363,6 +370,7 @@ func _visite_suivante() -> void:
 		"sans_disque":
 			_sans_disque = true
 			_materiau.set_shader_parameter("disque", false)
+	_expo_saut = true
 	_legende.text = Textes.t(etape[1]) + "\n" + Textes.t("visite_touches") % [_visite + 1, VISITE.size()]
 	# Lisible aussi en 4K et à travers un bureau à distance : la taille suit la hauteur de la fenêtre.
 	var h := float(get_window().size.y)
@@ -451,6 +459,8 @@ func _process(delta: float) -> void:
 			_fin.text = Textes.t("fin_surface" if _sort == 1 else "fin_singularite") + "\n" + Textes.t("recommencer")
 			_fin.visible = true
 
+	if _visite >= 0:
+		_sim.viser_centre()      # la caméra suit l'astre le long de l'orbite
 	var m: Dictionary = _sim.mesures(_masse_kg)
 	_envoyer_camera(m)
 	var cam: PackedFloat32Array = _sim.camera()
@@ -524,7 +534,8 @@ func _envoyer_camera(m: Dictionary) -> void:
 	if t_expo > 0.0:
 		cible = maxf(cible, _log_luminance(maxf(t_expo, 3000.0)) + LOG_CD_TABLE - 0.5)
 	cible -= _expo_main
-	_log_cd = lerpf(_log_cd, cible, 1.0 if _images < 3 else 0.08)
+	_log_cd = lerpf(_log_cd, cible, 1.0 if _images < 3 or _expo_saut else 0.08)
+	_expo_saut = false
 	var gain := pow(10.0, -_log_cd)
 	_materiau.set_shader_parameter("log_expo", _log_cd - LOG_CD_TABLE)
 	_materiau.set_shader_parameter("voile", v * (10.0 * lux * gain))

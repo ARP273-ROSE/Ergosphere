@@ -90,6 +90,22 @@ impl Etat {
         Some(etat)
     }
 
+    /// Réoriente le vaisseau comme au départ : avant vers l'astre, haut vers l'axe de rotation.
+    pub fn viser_centre(&mut self, m: &Kerr) {
+        let pos = [self.x[1], self.x[2], self.x[3]];
+        let r = (pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2]).sqrt().max(1e-12);
+        let avant = [0.0, -pos[0] / r, -pos[1] / r, -pos[2] / r];
+        let haut = if avant[3].abs() > 0.99 { [0.0, 0.0, 1.0, 0.0] } else { [0.0, 0.0, 0.0, 1.0] };
+        let droite = [
+            0.0,
+            avant[2] * haut[3] - avant[3] * haut[2],
+            avant[3] * haut[1] - avant[1] * haut[3],
+            avant[1] * haut[2] - avant[2] * haut[1],
+        ];
+        self.e = [droite, haut, avant];
+        self.orthonormer(m);
+    }
+
     /// Vaisseau immobile par rapport aux étoiles lointaines (impossible dans l'ergosphère).
     pub fn statique(m: &Kerr, pos: [f64; 3]) -> Option<Self> {
         Self::depuis_vitesse(m, pos, [0.0; 3])

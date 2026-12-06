@@ -217,3 +217,7 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - **Visite guidée** (`--visite`, `--etape=N`) : neuf étapes sans pilotage, légende à l'écran, Espace pour avancer ;
   demandée parce que le vol est difficile à travers un bureau à distance et que l'écran n'était pas compris.
   Raccourci Windows « 0 - Visite guidee ». Pas encore de bouton dans le lanceur ni de page dans le manuel.
+- **Visite guidée, défaut de l'étape 6** (« j'ai rien vu ») : la caméra ne suivait pas l'astre et l'orbite inclinée
+  traversait le disque. Corrigé : `viser_centre` à chaque image, vaisseau immobile et temps figé au-dessus du
+  disque, exposition appliquée d'un coup au changement de scène. Leçon : essayer une séquence à sa vraie durée
+  (`--images=N`), pas seulement étape par étape.
