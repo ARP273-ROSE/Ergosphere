@@ -50,9 +50,9 @@ func _poser(k: int, base: Vector2, pointe: Vector2, l: float) -> void:
 func _process(delta: float) -> void:
 	var w := size.x
 	var h := size.y
-	var u := h / 900.0
+	var u := clampf(h / 900.0, 1.0, 1.2)
 	var cx := w * 0.5
-	var haut := h - 58.0 * u
+	var haut := h - 84.0 * u
 	# Forces visées : allumage et extinction progressifs (un quart de seconde).
 	var axial := 0.0
 	var hors_champ := 0.0
@@ -85,16 +85,19 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	var u := h / 900.0
+	var u := clampf(h / 900.0, 1.0, 1.2)
 	var cx := w * 0.5
-	var haut := h - 58.0 * u          # sommet de la coque, au centre
+	var haut := h - 84.0 * u          # sommet de la coque, au centre
 	var demi := 190.0 * u             # demi-largeur de la coque
 	# Coque : un dos bas et bombé, au centre du bas de l'écran.
 	var bord := PackedVector2Array()
 	for i in 49:
 		var d := -1.0 + 2.0 * i / 48.0
 		bord.append(Vector2(cx + demi * d, haut + 58.0 * u * d * d))
-	draw_colored_polygon(bord, COQUE)
+	var plein := bord.duplicate()
+	plein.append(Vector2(cx + demi, h))
+	plein.append(Vector2(cx - demi, h))
+	draw_colored_polygon(plein, COQUE)
 	if _lueur > 0.01:
 		# la flamme est de l'autre côté du vaisseau : sa lueur borde la coque
 		draw_polyline(bord, Color(LUEUR, 0.12 * _lueur), 14.0 * u, true)

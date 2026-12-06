@@ -77,6 +77,13 @@ var _legende: Label
 var _assiste := true          # pilotage assisté : le vaisseau regarde toujours l'astre, les flèches poussent
 var _etat_pilote: Label
 var _cockpit: Cockpit
+var _interface := 1.0         # échelle de l'interface (1 : un point = un pixel)
+var _infos := 0               # panneau de gauche : 0 l'essentiel, 1 tout, 2 masqué
+var _schemas2: Schemas        # vue de dessus et courbure, sous le panneau de gauche
+var _panneau_s2: PanelContainer
+var _schemas_visibles := true
+var _rythme_reel := 1.0       # secondes de bord par seconde réelle, ralenti près de l'horizon compris
+var _r_courant := 1.0e9
 var _r_avant := -1.0
 var _tendance := 0            # −1 : on s'approche ; +1 : on s'éloigne ; 0 : distance stable
 var _voyage := {}           # vide hors voyage ; sinon destination, distance, durée de bord totale
@@ -90,6 +97,7 @@ func _ready() -> void:
 			_args[morceaux[0]] = morceaux[1] if morceaux.size() > 1 else ""
 	var langue: String = _args.get("langue", OS.get_locale_language())
 	Textes.langue = 0 if langue == "fr" else 1
+	_regler_interface()
 	if _args.has("lentille"):
 		# Scène à part : lentille mince, sans vaisseau ni instruments de vol.
 		var scene := Lentille.new()
@@ -270,9 +278,19 @@ func _construire_scene() -> void:
 	theme_vol.set_font("bold_font", "RichTextLabel", load("res://polices/SourceSans3-Semibold.otf"))
 	panneau.theme = theme_vol
 	panneau.add_theme_stylebox_override("panel", style)
-	panneau.position = Vector2(14, 14)
-	panneau.custom_minimum_size = Vector2(520, 0)
-	add_child(panneau)
+	var gauche := VBoxContainer.new()
+	gauche.position = Vector2(14, 14)
+	gauche.add_theme_constant_override("separation", 12)
+	add_child(gauche)
+	gauche.add_child(panneau)
+	_panneau_s2 = PanelContainer.new()
+	_panneau_s2.add_theme_stylebox_override("panel", style)
+	_panneau_s2.theme = theme_vol
+	_panneau_s2.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	gauche.add_child(_panneau_s2)
+	_schemas2 = Schemas.new()
+	_schemas2.vue = 1
+	_panneau_s2.add_child(_schemas2)
 	_texte = RichTextLabel.new()
 	_texte.bbcode_enabled = true
 	_texte.fit_content = true
@@ -369,6 +387,18 @@ func _redimensionner() -> void:
 	_materiau.set_shader_parameter("angle_pixel", 2.0 * 0.7 / float(cible.y))
 
 
+## Échelle de l'interface : celle que le système demande pour cet écran (150 % sur un écran 4K, par exemple), sans
+## jamais dépasser ce que la fenêtre peut loger. `--interface=1.5` l'impose ; F2 et F3 la règlent en vol.
+func _regler_interface(facteur := 0.0) -> void:
+	if facteur <= 0.0:
+		facteur = float(_args.get("interface", "0"))
+	if facteur <= 0.0:
+		facteur = DisplayServer.screen_get_dpi(get_window().current_screen) / 96.0
+	var fen := Vector2(get_window().size)
+	_interface = clampf(facteur, 0.75, maxf(1.0, minf(fen.x / 1500.0, fen.y / 840.0)))
+	get_window().content_scale_factor = _interface
+
+
 ## Pilotage assisté en service (jamais pendant un voyage au pilote automatique ni pendant la visite).
 func _pilote_assiste() -> bool:
 	return _assiste and _voyage.is_empty() and _visite < 0
@@ -425,7 +455,7 @@ func _visite_suivante() -> void:
 	_expo_saut = true
 	_legende.text = Textes.t(etape[1]) + "\n" + Textes.t("visite_touches") % [_visite + 1, VISITE.size()]
 	# Lisible aussi en 4K et à travers un bureau à distance : la taille suit la hauteur de la fenêtre.
-	var h := float(get_window().size.y)
+	var h := float(get_window().size.y) / _interface
 	_legende.add_theme_font_size_override("font_size", int(maxf(24.0, h / 34.0)))
 	_legende.offset_top = -0.3 * h
 	_legende.visible = true
@@ -465,16 +495,17 @@ func _unhandled_key_input(evenement: InputEvent) -> void:
 		KEY_M:
 			_voie_lactee = not _voie_lactee
 			_materiau.set_shader_parameter("ciel_diffus", _voie_lactee)
-		KEY_H: _texte.get_parent().visible = not _texte.get_parent().visible
+		KEY_H:
+			# Trois états : l'essentiel, tout, masqué.
+			_infos = (_infos + 1) % 3
+			_texte.get_parent().visible = _infos < 2
+			_chrono_texte = 0.0
 		KEY_G:
-			# Trois états : espace-temps, vue de dessus et courbure, masqué.
-			if not _panneau_droit.visible:
-				_panneau_droit.visible = true
-				_schemas.vue = 0
-			elif _schemas.vue == 0:
-				_schemas.vue = 1
-			else:
-				_panneau_droit.visible = false
+			_schemas_visibles = not _schemas_visibles
+			_panneau_droit.visible = _schemas_visibles
+			_panneau_s2.visible = _schemas_visibles
+		KEY_F2: _regler_interface(_interface - 0.1)
+		KEY_F3: _regler_interface(_interface + 0.1)
 		KEY_N: _niveau = (_niveau + 1) % 3
 		KEY_R: _demarrer()
 
@@ -506,7 +537,13 @@ func _process(delta: float) -> void:
 		"avant": _poussee_active = Vector3(0, 0, 1)
 		"frein": _poussee_active = Vector3(0, 0, -1)
 		"droite": _poussee_active = Vector3(1, 0, 0)
-	var duree := minf(delta, 0.1) * _rythme
+	# Près de l'horizon et dessous, le temps de bord est ralenti pour que la chute se voie : de 1,5 fois l'horizon
+	# jusqu'au centre, elle dure au moins vingt-cinq secondes réelles (durée de bord d'une chute libre partie de loin).
+	_rythme_reel = _rythme
+	if _par["genre"] == "trou_noir" and _voyage.is_empty() and _visite < 0 and _r_courant < 1.5 * _par["horizon"]:
+		var chute: float = _par["temps_s"] * (2.0 / 3.0) * pow(1.5 * _par["horizon"], 1.5) / sqrt(2.0)
+		_rythme_reel = minf(_rythme, chute / 25.0)
+	var duree := minf(delta, 0.1) * _rythme_reel
 	if not _voyage.is_empty():
 		# Pilote automatique : pousser jusqu'à la moitié du temps de bord, se retourner, freiner.
 		# Les pas sont coupés exactement à mi-parcours et à l'arrivée : la distance tombe juste.
@@ -536,6 +573,8 @@ func _process(delta: float) -> void:
 	_envoyer_camera(m)
 	var cam: PackedFloat32Array = _sim.camera()
 	_schemas.maj(m, _par, Vector3(cam[0], cam[1], cam[2]))
+	_schemas2.maj(m, _par, Vector3(cam[0], cam[1], cam[2]))
+	_r_courant = m["r"]
 	_chrono_texte -= delta
 	if _chrono_texte <= 0.0:
 		_chrono_texte = 0.1
@@ -683,15 +722,18 @@ func _afficher(m: Dictionary) -> void:
 		s += _ligne("loin", Textes.t("jamais"))
 	else:
 		s += _ligne("loin", Textes.duree(m["t_loin_s"]) + "  (%s ×%s)" % [Textes.t("rythme"), Textes.nombre(1.0 / m["taux"])])
-	s += _ligne("vue", Textes.duree(m["t_vu_s"]) + "  (%s ×%s)" % [Textes.t("rythme"), Textes.nombre(m["taux_vu"])])
+	if _infos == 1:
+		s += _ligne("vue", Textes.duree(m["t_vu_s"]) + "  (%s ×%s)" % [Textes.t("rythme"), Textes.nombre(m["taux_vu"])])
 	s += _titre("vitesses")
 	s += _ligne("v_statique", Textes.vitesse(m["v_statique"], m.get("un_moins_v", -1.0)))
-	if not is_nan(m["v_pluie"]):
-		s += _ligne("v_pluie", Textes.vitesse(m["v_pluie"], m.get("un_moins_v", -1.0)))
-	s += _ligne("v_lib", Textes.vitesse(m["v_liberation"]))
+	if _infos == 1:
+		if not is_nan(m["v_pluie"]):
+			s += _ligne("v_pluie", Textes.vitesse(m["v_pluie"], m.get("un_moins_v", -1.0)))
+		s += _ligne("v_lib", Textes.vitesse(m["v_liberation"]))
 	s += _titre("forces")
 	if _poussee_active == Vector3.ZERO:
-		s += _ligne("poussee", "%s  (%s g)" % [Textes.t("coupee"), Textes.nombre(_poussee_g)])
+		s += _ligne("poussee", "0 g — %s" % Textes.t("coupee"))
+		s += _ligne("poussee_reglee", "%s g" % Textes.nombre(_poussee_g))
 	else:
 		s += _ligne("poussee", "%s g" % Textes.nombre(_poussee_g))
 	s += _ligne("surplace", Textes.acceleration(m["poussee_surplace_ms2"]))
@@ -702,29 +744,30 @@ func _afficher(m: Dictionary) -> void:
 	elif maree_g > 1.0: verdict = "m_dur"
 	elif maree_g > 0.01: verdict = "m_sensible"
 	s += _ligne("maree", "%s g — %s" % [Textes.nombre(maree_g), Textes.t(verdict)])
-	s += "[font_size=6] [/font_size]\n[color=#8ab4ff][b]%s[/b][/color]\n" % (Textes.t("energies") % Textes.nombre(_masse_kg / 1000.0)).to_upper()
-	s += _ligne("etat", "E/mc² = %s — %s" % [Textes.nombre(m["energie"]), Textes.t("lie" if m["energie"] < 1.0 - 1.0e-9 else "libre")])
-	var suffixe := "fr" if Textes.langue == 0 else "en"
-	if m["energie"] < 1.0 - 1.0e-9 and not m["sous_horizon"]:
-		s += _ligne("evasion", "Δv ≥ %s\n      %s J ≈ %s" % [Textes.vitesse(tanh(m["rapidite_evasion"])), Textes.nombre(m["energie_evasion_j"]),
-			Textes.t("fois") % [Textes.nombre(m["evasion_fois"]), m["evasion_repere_" + suffixe]]])
-	if m["rapidite_depensee"] > 0.0:
-		s += _ligne("depense", "%s J ≈ %s" % [Textes.nombre(m["energie_depensee_j"]),
-			Textes.t("fois") % [Textes.nombre(m["depense_fois"]), m["depense_repere_" + suffixe]]])
-		if m["rapport_masse"] > 1.01:
-			s += _ligne("carburant", "%s × %s" % [Textes.nombre(m["rapport_masse"] - 1.0), Textes.t("masse_vaisseau")])
-	s += _titre("lumiere")
-	s += _ligne("avant", "ν × %s" % Textes.nombre(m["doppler_avant"]))
-	s += _ligne("arriere", "ν × %s" % Textes.nombre(m["doppler_arriere"]))
-	if not is_nan(m["doppler_avant"]):
-		s += _ligne("fond", "%s K" % Textes.nombre(_par["fond_cosmologique_k"] * m["doppler_avant"]))
-	if not _diffus.is_empty():
-		var lux: float = _diffus["lux_fond"] + _diffus["lux_poussiere"] + _diffus["lux_radio"]
-		if lux > 1.0e-3:
-			s += _ligne("eclairement", "%s lux = %s × %s" % [Textes.nombre(lux), Textes.nombre(lux / _diffus["lux_soleil"]), Textes.t("plein_soleil")])
-			s += "      [color=#8a93a3]%s %s · %s %s · %s %s lux[/color]\n" % [Textes.t("src_poussiere"), Textes.nombre(_diffus["lux_poussiere"]),
-				Textes.t("src_fond"), Textes.nombre(_diffus["lux_fond"]), Textes.t("src_radio"), Textes.nombre(_diffus["lux_radio"])]
-	s += "[color=#8a93a3]%s : %s %s · %s : %d×%d, %.0f/s" % [Textes.t("temps"), Textes.duree(_rythme), Textes.t("par_s"),
+	if _infos == 1:
+		s += "[font_size=6] [/font_size]\n[color=#8ab4ff][b]%s[/b][/color]\n" % (Textes.t("energies") % Textes.nombre(_masse_kg / 1000.0)).to_upper()
+		s += _ligne("etat", "E/mc² = %s — %s" % [Textes.nombre(m["energie"]), Textes.t("lie" if m["energie"] < 1.0 - 1.0e-9 else "libre")])
+		var suffixe := "fr" if Textes.langue == 0 else "en"
+		if m["energie"] < 1.0 - 1.0e-9 and not m["sous_horizon"]:
+			s += _ligne("evasion", "Δv ≥ %s\n      %s J ≈ %s" % [Textes.vitesse(tanh(m["rapidite_evasion"])), Textes.nombre(m["energie_evasion_j"]),
+				Textes.t("fois") % [Textes.nombre(m["evasion_fois"]), m["evasion_repere_" + suffixe]]])
+		if m["rapidite_depensee"] > 0.0:
+			s += _ligne("depense", "%s J ≈ %s" % [Textes.nombre(m["energie_depensee_j"]),
+				Textes.t("fois") % [Textes.nombre(m["depense_fois"]), m["depense_repere_" + suffixe]]])
+			if m["rapport_masse"] > 1.01:
+				s += _ligne("carburant", "%s × %s" % [Textes.nombre(m["rapport_masse"] - 1.0), Textes.t("masse_vaisseau")])
+		s += _titre("lumiere")
+		s += _ligne("avant", "ν × %s" % Textes.nombre(m["doppler_avant"]))
+		s += _ligne("arriere", "ν × %s" % Textes.nombre(m["doppler_arriere"]))
+		if not is_nan(m["doppler_avant"]):
+			s += _ligne("fond", "%s K" % Textes.nombre(_par["fond_cosmologique_k"] * m["doppler_avant"]))
+		if not _diffus.is_empty():
+			var lux: float = _diffus["lux_fond"] + _diffus["lux_poussiere"] + _diffus["lux_radio"]
+			if lux > 1.0e-3:
+				s += _ligne("eclairement", "%s lux = %s × %s" % [Textes.nombre(lux), Textes.nombre(lux / _diffus["lux_soleil"]), Textes.t("plein_soleil")])
+				s += "      [color=#8a93a3]%s %s · %s %s · %s %s lux[/color]\n" % [Textes.t("src_poussiere"), Textes.nombre(_diffus["lux_poussiere"]),
+					Textes.t("src_fond"), Textes.nombre(_diffus["lux_fond"]), Textes.t("src_radio"), Textes.nombre(_diffus["lux_radio"])]
+	s += "[color=#8a93a3]%s : %s %s · %s : %d×%d, %.0f/s" % [Textes.t("temps"), Textes.duree(_rythme_reel) + ("" if _rythme_reel == _rythme else " (%s)" % Textes.t("ralenti")), Textes.t("par_s"),
 		Textes.t("image"), _vue.size.x, _vue.size.y, 1.0 / maxf(_duree_image, 1.0e-4)]
 	if _filtre_ciel > 1.5:
 		s += "\n%s ÷%s" % [Textes.t("filtre"), Textes.nombre(_filtre_ciel)]
@@ -734,7 +777,12 @@ func _afficher(m: Dictionary) -> void:
 	if _arriere:
 		s += " · [color=#ffd166]%s[/color]" % Textes.t("vue_arriere")
 	s += "[/color]"
+	if _infos == 0:
+		s += "\n[color=#8a93a3]%s[/color]" % Textes.t("infos_plus")
 	_texte.text = s
+	# La vue de dessus se place sous le panneau s'il reste la place ; sinon elle s'efface.
+	var haut_libre := float(get_window().size.y) / _interface - 80.0
+	_panneau_s2.visible = _schemas_visibles and _visite < 0 and not _args.has("nu") and (_infos == 2 or _texte.get_parent().size.y + 540.0 < haut_libre)
 
 
 func _afficher_cours(m: Dictionary) -> void:

@@ -250,3 +250,14 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   et de belles flammes ») : coque basse au centre (58 px de haut sur 900), flammes par nuanceur
   (`jeu/nuanceurs/flamme.gdshader`, bruit fractal, allumage progressif), lueur sur l'arête quand la flamme est hors
   champ. Goût de l'utilisateur : instruments discrets, jamais envahissants.
+- **Retours du 06/12 au soir (écran 32 pouces 4K)** : « tout est énorme et pas très bien défini », « schémas moches,
+  un peu flous », « dommage de devoir choisir quoi afficher », « plein d'infos à gauche », « mort direct à l'horizon ».
+  - Interface : étirement du projet désactivé ; `content_scale_factor` = échelle du système (ppp/96), plafonnée par
+    la taille de la fenêtre ; `--interface=X`, F2/F3. En 4K à 150 % : 2560×1440 points, tracés nets au pixel.
+  - Schémas : deux blocs visibles ensemble (cadran + espace-temps à droite ; vue de dessus + courbure sous le
+    panneau de gauche, s'il reste la place). G affiche ou masque. Le dessin lui-même n'a pas été refait.
+  - Panneau de gauche : H fait défiler l'essentiel / tout / masqué (l'essentiel par défaut).
+  - Chute : sous 1,5 fois l'horizon, le temps de bord est ralenti pour que la descente au centre dure ~25 s.
+  - « poussée : 0 g — moteurs coupés » puis « moteurs allumés, ils donneraient N g » (au lieu de « (N g) »).
+  - Essais en grande fenêtre : `godot --resolution 3840x2160 … -- --interface=1.5` (sans `--resolution`, la fenêtre
+    reste en 1600×900 sous xvfb quel que soit l'écran virtuel).
