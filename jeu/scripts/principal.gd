@@ -507,9 +507,12 @@ func _envoyer_camera(m: Dictionary) -> void:
 	_materiau.set_shader_parameter("disque_facteur", t_disque / maxf(_par["disque_temperature"], 1.0))
 	# Corps lumineux en vue (disque, surface) : le plus chaud fixe l'exposition.
 	var t_expo := 0.0
-	if _par["disque"] and not _sans_disque:
+	# Un corps ne règle l'exposition que s'il occupe une part visible du champ (plus d'un demi-degré environ) :
+	# en voyage, l'étoile de départ n'est bientôt plus qu'un point parmi les autres.
+	var r_ici: float = m["r"]
+	if _par["disque"] and not _sans_disque and r_ici < 100.0 * _par["disque_externe"]:
 		t_expo = t_disque * (0.5 if _disque_froid else 1.0)
-	if _par["genre"] != "trou_noir":
+	if _par["genre"] != "trou_noir" and r_ici < 100.0 * _par["surface"]:
 		t_expo = maxf(t_expo, _par["temperature_surface"])
 	var d_avant: float = m["doppler_avant"]
 	# Filtre du ciel : à grande vitesse les étoiles de l'avant deviennent aveuglantes ; on assombrit

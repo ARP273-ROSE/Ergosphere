@@ -228,3 +228,8 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - **Coupole Web** : sous-commande `ergosphere visite` (scènes de la visite en JSON) pour la page « Autour d'un trou
   noir » de Coupole Web, qui reprend le nuanceur tel quel (GLSL ES 3.00). Validée en local là-bas, non publiée.
   Restes : captures françaises de la chute et des voyages à refaire ; workflow de binaires ; vol libre sur le web.
+- **Régression corrigée (06/12)** : depuis l'exposition unique, les voyages étaient noirs (l'exposition se réglait sur
+  la surface de l'étoile de départ, même à des années-lumière). Un corps ne règle plus l'exposition qu'à moins de
+  cent fois sa taille. Captures de la chute et des voyages refaites (FR et EN) : `--astre=sgr_a --depart=chute --r0=7
+  --inclinaison=15 --images=52`, `--croisiere=sirius --g=1 --images=150`, `--croisiere=centre_galactique --g=1610000
+  --images=77`. Leçon : après un changement d'exposition, rejouer aussi une scène de voyage.
