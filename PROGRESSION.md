@@ -281,3 +281,6 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   sous-section par carte (trois niveaux, exemple chiffré, expérience à faire), horizon carte/monde, rotation, limites.
   Exemples chiffrés produits par `ergosphere equations <astre> <r> orbite|immobile|chute` (nouveau) et recoupés avec
   les formules fermées. Reste possible : liens cliquables vers les pages du cours (privé, donc hors dépôt).
+- **Équations portées dans Coupole Web (07/12)** — `ergosphere visite` : 25 valeurs par image clé (les 19 du repère,
+  puis −Γuu, Kretschmann, max |Ricci|), plus `longueur_m`, `acceleration_ms2`, `moteurs` par scène. Tout changement
+  de ce format impose de relancer `outils/exporter_ergosphere.py` côté Coupole Web (`VALEURS_PAR_IMAGE`).

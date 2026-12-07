@@ -126,7 +126,30 @@ enum Mouvement {
     Tour,
 }
 
-/// Position et repère (covecteurs u, droite, haut, avant), 19 valeurs.
+/// Plus grande composante, en valeur absolue, du tenseur de Ricci R_αβ = g^{μν} R_μανβ (nul dans le vide).
+fn ricci_max(m: &Kerr, x: &[f64; 4]) -> f64 {
+    let riemann = m.riemann(x);
+    let gi = m.g_inv(x);
+    let mut max = 0.0_f64;
+    for al in 0..4 {
+        for be in 0..4 {
+            let mut v = 0.0;
+            for mu in 0..4 {
+                for nu in 0..4 {
+                    v += gi[mu][nu] * riemann[mu][al][nu][be];
+                }
+            }
+            max = max.max(v.abs());
+        }
+    }
+    max
+}
+
+/// Valeurs par image clé d'un film.
+const VALEURS_FILM: usize = 25;
+
+/// Position et repère (covecteurs u, droite, haut, avant), 19 valeurs ; puis, pour l'affichage des équations,
+/// −Γ^μ_αβ u^α u^β (4), l'invariant de Kretschmann et la plus grande composante du tenseur de Ricci.
 fn image_cle(m: &Kerr, etat: &Etat, film: &mut Vec<f32>) {
     #[allow(clippy::cast_possible_truncation)]
     {
@@ -134,6 +157,9 @@ fn image_cle(m: &Kerr, etat: &Etat, film: &mut Vec<f32>) {
         for v in [&etat.u, &etat.e[0], &etat.e[1], &etat.e[2]] {
             film.extend(m.abaisse(&etat.x, v).iter().map(|&c| c as f32));
         }
+        film.extend(m.christoffel(&etat.x, &etat.u, &etat.u).iter().map(|&c| -c as f32));
+        film.push(m.kretschmann(&etat.x) as f32);
+        film.push(ricci_max(m, &etat.x) as f32);
     }
 }
 
@@ -149,7 +175,7 @@ fn scene_visite(cle: &str, r0: f64, mouvement: Mouvement) -> Result<Value, Strin
     let rho = (r0 * r0 + a * a).sqrt();
     let pos = [rho * ci, 0.0, r0 * si];
     let n = IMAGES_FILM;
-    let mut film: Vec<f32> = Vec::with_capacity(19 * n);
+    let mut film: Vec<f32> = Vec::with_capacity(VALEURS_FILM * n);
     #[allow(clippy::cast_precision_loss)]
     match mouvement {
         Mouvement::Orbite => {
@@ -214,6 +240,10 @@ fn scene_visite(cle: &str, r0: f64, mouvement: Mouvement) -> Result<Value, Strin
         // le film d'une orbite ou d'un tour se referme sur lui-même ; la chute se rejoue depuis le début
         "boucle": mouvement != Mouvement::Chute,
         "temps_s": ech.temps(),
+        "longueur_m": ech.longueur(),
+        "acceleration_ms2": ech.acceleration(),
+        // observateurs immobiles : les moteurs compensent exactement le terme de courbure
+        "moteurs": mouvement == Mouvement::Tour,
     }))
 }
 
@@ -252,20 +282,7 @@ fn equations(cle: &str, r0: f64, depart: &str) -> Result<Value, String> {
     let (f, l3) = m.champs([x[1], x[2], x[3]]);
     let u_bas = m.abaisse(&x, &etat.u);
     let gamma = m.christoffel(&x, &etat.u, &etat.u);
-    let riemann = m.riemann(&x);
-    let gi = m.g_inv(&x);
-    let mut ricci_max = 0.0_f64;
-    for al in 0..4 {
-        for be in 0..4 {
-            let mut v = 0.0;
-            for mu in 0..4 {
-                for nu in 0..4 {
-                    v += gi[mu][nu] * riemann[mu][al][nu][be];
-                }
-            }
-            ricci_max = ricci_max.max(v.abs());
-        }
-    }
+    let ricci_max = ricci_max(&m, &x);
     let ech = astre.echelle();
     Ok(json!({
         "astre": cle, "rotation": a, "x": x, "r": m.r(&x), "f": f, "l": [1.0, l3[0], l3[1], l3[2]],
