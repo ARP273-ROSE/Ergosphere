@@ -284,3 +284,9 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 - **Équations portées dans Coupole Web (07/12)** — `ergosphere visite` : 25 valeurs par image clé (les 19 du repère,
   puis −Γuu, Kretschmann, max |Ricci|), plus `longueur_m`, `acceleration_ms2`, `moteurs` par scène. Tout changement
   de ce format impose de relancer `outils/exporter_ergosphere.py` côté Coupole Web (`VALEURS_PAR_IMAGE`).
+- **Formules composées comme en LaTeX (07/12)** — demande : « des équations et chiffres en LaTeX dans le programme,
+  bien écrites, claires ». `equations.gd` : petite composition mathématique (italique mathématique, indices et
+  exposants superposés, fractions, `\text{}`) dans la police Latin Modern Math (GUST Font License, embarquée dans
+  `jeu/polices/`). Tout est tracé en vectoriel par Godot : net à toute échelle, nombres vivants compris. Limite :
+  seules les constructions prévues (pas de racines ni de grands délimiteurs extensibles). À faire : même rendu côté
+  Coupole Web (MathML natif + même police).

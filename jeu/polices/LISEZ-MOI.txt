@@ -11,3 +11,10 @@ Source Sans 3 (Regular, Semibold, Bold)
 Distribuées sous la SIL Open Font License, version 1.1 :
 https://openfontlicense.org — texte et FAQ également sur http://scripts.sil.org/OFL
 (mentions relevées dans la table « name » de chaque fichier).
+
+Latin Modern Math (formules du panneau « Les équations, en direct »)
+  © 2012-2014 B. Jackowski, P. Strzelczyk et P. Pianowski, pour le compte des
+  groupes d'utilisateurs de TeX. C'est la police mathématique de LaTeX.
+
+Distribuée sous la GUST Font License (GFL), qui en permet l'usage et la
+redistribution sans modification : http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt

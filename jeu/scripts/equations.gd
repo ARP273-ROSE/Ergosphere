@@ -53,11 +53,13 @@ const T := {
 var _e := {}
 var _police: Font
 var _gras: Font
+var _maths: Font          # Latin Modern Math, la police mathématique de LaTeX
 
 
 func _ready() -> void:
 	_police = load("res://polices/SourceSans3-Regular.otf")
 	_gras = load("res://polices/SourceSans3-Semibold.otf")
+	_maths = load("res://polices/latinmodern-math.otf")
 	custom_minimum_size = Vector2(LARGEUR, 900)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -79,7 +81,7 @@ static func _n(v: float, signe := true) -> String:
 	var s: String
 	if a != 0.0 and (a < 1.0e-3 or a >= 1.0e5):
 		var ex := int(floorf(log(a) / log(10.0)))
-		s = ("%.2f" % (a / pow(10.0, ex))) + "·10^{" + str(ex).replace("-", "−") + "}"
+		s = ("%.2f" % (a / pow(10.0, ex))) + "×10^{" + str(ex).replace("-", "−") + "}"
 	else:
 		s = "%.4f" % a
 	if Textes.langue == 0:
@@ -87,37 +89,134 @@ static func _n(v: float, signe := true) -> String:
 	return ("−" if v < 0.0 else ("+" if signe else "")) + s
 
 
-## Écrit une formule avec indices `_{…}` et exposants `^{…}` ; rend l'abscisse de fin.
-func _f(pos: Vector2, texte: String, couleur := CLAIR, taille := 17, gras := false, mesure := false) -> float:
-	var police := _gras if gras else _police
-	var x := pos.x
+# ───────────────────────────── composition des formules ─────────────────────────────
+# Petite composition mathématique dans la police de LaTeX (Latin Modern Math) : lettres en italique mathématique,
+# indices `_{…}`, exposants `^{…}` (superposés quand ils se suivent), fractions `\frac{…}{…}`, mots droits
+# `\text{…}`.  Une boîte : largeur `l`, hauteur `h` au-dessus de la ligne de base, profondeur `p` en dessous, et
+# ses tracés `t` : [x, y, texte, taille] ou [x1, y1, x2, y2] (barre de fraction).
+
+## Lettres latines et grecques en italique mathématique (plans Unicode mathématiques), comme le fait LaTeX.
+static func _italique(texte: String) -> String:
+	var r := ""
+	for i in texte.length():
+		var c := texte.unicode_at(i)
+		if c == 0x68:
+			c = 0x210E                       # h : constante de Planck, seule lettre hors du bloc
+		elif c >= 0x61 and c <= 0x7A:
+			c += 0x1D44E - 0x61
+		elif c >= 0x41 and c <= 0x5A:
+			c += 0x1D434 - 0x41
+		elif c >= 0x3B1 and c <= 0x3C9:
+			c += 0x1D6FC - 0x3B1
+		elif c == 0x2202:
+			c = 0x1D715
+		r += String.chr(c)
+	return r
+
+
+## Groupe entre accolades commençant à `i` (sur l'accolade ouvrante) : [contenu, indice après la fermante].
+static func _groupe(texte: String, i: int) -> Array:
+	var niveau := 0
+	var j := i
+	while j < texte.length():
+		if texte[j] == "{":
+			niveau += 1
+		elif texte[j] == "}":
+			niveau -= 1
+			if niveau == 0:
+				break
+		j += 1
+	return [texte.substr(i + 1, j - i - 1), j + 1]
+
+
+func _boite(texte: String, taille: float, maths: bool) -> Dictionary:
+	var police := _maths if maths else _police
+	var b := {"l": 0.0, "h": taille * 0.72, "p": taille * 0.22, "t": []}
 	var i := 0
 	var n := texte.length()
-	while i < n:
-		var mode := 0
-		if i + 1 < n and texte[i + 1] == "{" and (texte[i] == "_" or texte[i] == "^"):
-			mode = 1 if texte[i] == "_" else 2
-			i += 2
-		var j := i
-		if mode != 0:
-			j = texte.find("}", i)
+	var courant := ""
+	while i <= n:
+		var c := texte[i] if i < n else ""
+		var commande := ""
+		if c == "\\" and texte.substr(i, 6) == "\\frac{":
+			commande = "frac"
+		elif c == "\\" and texte.substr(i, 6) == "\\text{":
+			commande = "text"
+		elif (c == "_" or c == "^") and i + 1 < n and texte[i + 1] == "{":
+			commande = "indice"
+		if i < n and commande == "":
+			courant += c
+			i += 1
+			continue
+		if courant != "":
+			var s := _italique(courant) if maths else courant
+			b["t"].append([b["l"], 0.0, s, taille, police])
+			b["l"] += police.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(taille)).x
+			courant = ""
+		if i >= n:
+			break
+		if commande == "text":
+			var g := _groupe(texte, i + 5)
+			b["t"].append([b["l"], 0.0, g[0], taille, _maths])
+			b["l"] += _maths.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, int(taille)).x
+			i = g[1]
+		elif commande == "frac":
+			var g1 := _groupe(texte, i + 5)
+			var g2 := _groupe(texte, g1[1])
+			var num := _boite(g1[0], taille * 0.86, maths)
+			var den := _boite(g2[0], taille * 0.86, maths)
+			var large := maxf(num["l"], den["l"]) + taille * 0.3
+			var axe := taille * 0.27                      # hauteur de la barre au-dessus de la ligne de base
+			var x0: float = b["l"] + taille * 0.08
+			_poser(b, num, x0 + (large - num["l"]) * 0.5, -(axe + taille * 0.16 + num["p"]))
+			_poser(b, den, x0 + (large - den["l"]) * 0.5, -(axe - taille * 0.14 - den["h"]))
+			b["t"].append([x0, -axe, x0 + large, -axe])
+			b["h"] = maxf(b["h"], axe + taille * 0.16 + num["p"] + num["h"])
+			b["p"] = maxf(b["p"], -axe + taille * 0.14 + den["h"] + den["p"])
+			b["l"] = x0 + large + taille * 0.08
+			i = g2[1]
 		else:
-			while j < n and not (j + 1 < n and texte[j + 1] == "{" and (texte[j] == "_" or texte[j] == "^")):
-				j += 1
-		var morceau := texte.substr(i, j - i)
-		var t := taille if mode == 0 else int(taille * 0.68)
-		var dy := 0.0 if mode == 0 else (taille * 0.22 if mode == 1 else -taille * 0.42)
-		if not mesure:
-			draw_string(police, Vector2(x, pos.y + dy), morceau, HORIZONTAL_ALIGNMENT_LEFT, -1, t, couleur)
-		x += police.get_string_size(morceau, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x
-		i = j + (1 if mode != 0 else 0)
-	return x
+			# indice, exposant, ou les deux à la suite : superposés à la même abscisse
+			var large := 0.0
+			while i + 1 < n and (texte[i] == "_" or texte[i] == "^") and texte[i + 1] == "{":
+				var bas := texte[i] == "_"
+				var g := _groupe(texte, i + 1)
+				var petit := _boite(g[0], taille * 0.7, maths)
+				_poser(b, petit, b["l"] + (-taille * 0.05 if bas else taille * 0.02), taille * 0.2 if bas else -taille * 0.4)
+				large = maxf(large, petit["l"] - (taille * 0.07 if bas else 0.0))
+				if bas:
+					b["p"] = maxf(b["p"], taille * 0.2 + petit["p"])
+				else:
+					b["h"] = maxf(b["h"], taille * 0.4 + petit["h"])
+				i = g[1]
+			b["l"] += large + taille * 0.05
+	return b
+
+
+## Pose la boîte `e` dans `b`, décalée de (dx, dy).
+static func _poser(b: Dictionary, e: Dictionary, dx: float, dy: float) -> void:
+	for t in e["t"]:
+		if t.size() == 5:
+			b["t"].append([t[0] + dx, t[1] + dy, t[2], t[3], t[4]])
+		else:
+			b["t"].append([t[0] + dx, t[1] + dy, t[2] + dx, t[3] + dy])
+
+
+## Écrit une formule, ligne de base en `pos` ; rend l'abscisse de fin.  `maths` faux : texte courant (notes), avec
+## indices et exposants mais sans italique mathématique.
+func _f(pos: Vector2, texte: String, couleur := CLAIR, taille := 19.0, maths := true) -> float:
+	var b := _boite(texte, taille, maths)
+	for t in b["t"]:
+		if t.size() == 5:
+			draw_string(t[4], pos + Vector2(t[0], t[1]), t[2], HORIZONTAL_ALIGNMENT_LEFT, -1, int(t[3]), couleur)
+		else:
+			draw_line(pos + Vector2(t[0], t[1]), pos + Vector2(t[2], t[3]), couleur, maxf(1.0, taille * 0.055))
+	return pos.x + b["l"]
 
 
 ## Formule alignée à droite sur l'abscisse `x_fin`.
-func _f_droite(x_fin: float, y: float, texte: String, couleur := CLAIR, taille := 17) -> void:
-	var l := _f(Vector2.ZERO, texte, couleur, taille, false, true)
-	_f(Vector2(x_fin - l, y), texte, couleur, taille)
+func _f_droite(x_fin: float, y: float, texte: String, couleur := CLAIR, taille := 19.0) -> void:
+	_f(Vector2(x_fin - _boite(texte, taille, true)["l"], y), texte, couleur, taille)
 
 
 ## Titre de carte, avec le renvoi au cours à droite ; rend l'ordonnée suivante.
@@ -153,27 +252,27 @@ func _draw() -> void:
 
 	# 1 · métrique
 	y = _carte(y, "t1", "9c, 14b")
-	_f(Vector2(0, y), "ds² = g_{μν} dx^{μ} dx^{ν}")
-	_f(Vector2(250, y), "g_{μν} = η_{μν} + f l_{μ} l_{ν}")
-	y += 28.0
-	var fx := _f(Vector2(0, y), "f = 2r³ / (r⁴ + a²z²) = ", CLAIR, 16)
-	fx = _f(Vector2(fx, y), _n(_e["f"], false), AMBRE, 16)
-	_f(Vector2(fx + 18, y), "(" + _t("plat") + ")", GRIS, 13)
-	y += 30.0
+	_f(Vector2(0, y), "ds^{2} = g_{μν} dx^{μ} dx^{ν}")
+	_f(Vector2(280, y), "g_{μν} = η_{μν} + f l_{μ} l_{ν}")
+	y += 42.0
+	var fx := _f(Vector2(0, y), "f = \\frac{2r^{3}}{r^{4} + a^{2}z^{2}} = ")
+	fx = _f(Vector2(fx, y), _n(_e["f"], false), AMBRE)
+	_f(Vector2(fx + 18, y), "(" + _t("plat") + ")", GRIS, 13, false)
+	y += 40.0
 	for k in 4:
-		_f(Vector2(150.0 + 118.0 * k + 60.0, y), AXES[k], GRIS, 13)
+		_f(Vector2(150.0 + 118.0 * k + 60.0, y), AXES[k], GRIS, 15)
 	y += 6.0
 	var haut := y
 	for i in 4:
 		y += 24.0
 		if i == 0:
-			_f(Vector2(40, y + 36.0), "g_{μν} =", CLAIR, 17)
-		_f(Vector2(126, y), AXES[i], GRIS, 13)
+			_f(Vector2(40, y + 36.0), "g_{μν} =")
+		_f(Vector2(126, y), AXES[i], GRIS, 15)
 		for k in 4:
 			var v: float = g[4 * i + k]
 			var plat := -1.0 if (i == 0 and k == 0) else (1.0 if i == k else 0.0)
 			# en couleur : ce qui s'écarte de l'espace-temps plat
-			_f_droite(150.0 + 118.0 * k + 104.0, y, _n(v), AMBRE if absf(v - plat) > 5.0e-5 else GRIS, 16)
+			_f_droite(150.0 + 118.0 * k + 104.0, y, _n(v), AMBRE if absf(v - plat) > 5.0e-5 else GRIS, 18)
 	# crochets de la matrice
 	for cote in [[146.0, 1.0], [150.0 + 118.0 * 3 + 112.0, -1.0]]:
 		var bx: float = cote[0]
@@ -187,21 +286,23 @@ func _draw() -> void:
 
 	# 2 · quadrivitesse
 	y = _carte(y, "t2", "11a")
-	fx = _f(Vector2(0, y), "u^{μ} = dx^{μ}/dτ = ( ")
+	y += 10.0
+	fx = _f(Vector2(0, y), "u^{μ} = \\frac{dx^{μ}}{dτ} = ( ")
 	for k in 4:
 		fx = _f(Vector2(fx, y), _n(u[k]) + (" ;  " if k < 3 else ""), AMBRE)
 	_f(Vector2(fx, y), " )")
-	y += 28.0
+	y += 40.0
 	fx = _f(Vector2(0, y), "g_{μν} u^{μ} u^{ν} = ")
 	fx = _f(Vector2(fx, y), _n(_e["norme"]), AMBRE)
-	_f(Vector2(fx + 18, y), "(" + _t("toujours") + ")", GRIS, 13)
+	_f(Vector2(fx + 18, y), "(" + _t("toujours") + ")", GRIS, 13, false)
 	y += 26.0
 	y = _explication(y, _t("e2") % _n(u[0], false).replace("^{", "").replace("}", ""))
 
 	# 3 · géodésique
 	y = _carte(y, "t3", "7a, 9a")
-	_f(Vector2(0, y), "d²x^{μ}/dτ² = − Γ^{μ}_{αβ} u^{α} u^{β} + a^{μ}")
-	y += 30.0
+	y += 10.0
+	_f(Vector2(0, y), "\\frac{d^{2}x^{μ}}{dτ^{2}} = − \\text{Γ}^{μ}_{αβ} u^{α} u^{β} + a^{μ}")
+	y += 42.0
 	var cols := [250.0, 420.0, 590.0]
 	var noms := ["courbure", "moteurs", "total"]
 	for c in 3:
@@ -210,11 +311,11 @@ func _draw() -> void:
 	var pousse := false
 	for k in 4:
 		y += 24.0
-		_f(Vector2(40, y), "μ = " + AXES[k], GRIS, 15)
-		_f_droite(cols[0], y, _n(-gam[k]), AMBRE, 16)
+		_f(Vector2(40, y), "μ = " + AXES[k], GRIS, 16)
+		_f_droite(cols[0], y, _n(-gam[k]), AMBRE, 18)
 		pousse = pousse or mot[k] != 0.0
-		_f_droite(cols[1], y, _n(mot[k]), ROUGE if mot[k] != 0.0 else GRIS, 16)
-		_f_droite(cols[2], y, _n(mot[k] - gam[k]), CLAIR, 16)
+		_f_droite(cols[1], y, _n(mot[k]), ROUGE if mot[k] != 0.0 else GRIS, 18)
+		_f_droite(cols[2], y, _n(mot[k] - gam[k]), CLAIR, 18)
 	y += 32.0
 	y = _explication(y, _t("e3_pousse" if pousse else "e3_libre"))
 
@@ -222,25 +323,26 @@ func _draw() -> void:
 	y = _carte(y, "t4", "13b")
 	fx = _f(Vector2(0, y), "E = − u_{t} = ")
 	fx = _f(Vector2(fx, y), _n(_e["energie"], false), AMBRE)
-	_f(Vector2(fx + 14, y), "(" + _t("lie" if _e["energie"] < 1.0 else "libre") + ")", GRIS, 13)
-	fx = _f(Vector2(360, y), "L_{z} = x u_{y} − y u_{x} = ")
+	_f(Vector2(fx + 14, y), "(" + _t("lie" if _e["energie"] < 1.0 else "libre") + ")", GRIS, 13, false)
+	fx = _f(Vector2(380, y), "L_{z} = x u_{y} − y u_{x} = ")
 	_f(Vector2(fx, y), _n(_e["moment_z"]), AMBRE)
 	y += 26.0
 	y = _explication(y, _t("e4"))
 
 	# 5 · courbure
 	y = _carte(y, "t5", "9b, 10b, 12b")
-	_f(Vector2(0, y), "G_{μν} = (8πG/c⁴) T_{μν}")
-	_f(Vector2(270, y), _t("vide"), CLAIR, 15)
-	y += 28.0
-	fx = _f(Vector2(0, y), "max |R_{μν}| = ")
+	y += 8.0
+	_f(Vector2(0, y), "G_{μν} = \\frac{8πG}{c^{4}} T_{μν}")
+	_f(Vector2(300, y), _t("vide"), CLAIR, 15, false)
+	y += 40.0
+	fx = _f(Vector2(0, y), "\\text{max} |R_{μν}| = ")
 	fx = _f(Vector2(fx, y), _n(_e["ricci_max"], false), AMBRE)
-	_f(Vector2(fx + 14, y), "(" + _t("verifie") + ")", GRIS, 13)
-	y += 28.0
+	_f(Vector2(fx + 14, y), "(" + _t("verifie") + ")", GRIS, 13, false)
+	y += 30.0
 	fx = _f(Vector2(0, y), "K = R_{μανβ} R^{μανβ} = ")
 	fx = _f(Vector2(fx, y), _n(_e["kretschmann"], false), AMBRE)
 	if _e["rotation"] == 0.0:
-		_f(Vector2(fx + 18, y), _t("schw") + " " + _n(48.0 / pow(_e["r"], 6.0), false), GRIS, 13)
+		_f(Vector2(fx + 18, y), _t("schw") + " " + _n(48.0 / pow(_e["r"], 6.0), false), GRIS, 13, false)
 	y += 26.0
 	y = _explication(y, _t("e5"))
 	if absf(custom_minimum_size.y - y) > 1.0:
