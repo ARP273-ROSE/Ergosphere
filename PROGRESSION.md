@@ -293,3 +293,14 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   `jeu/polices/`). Tout est tracé en vectoriel par Godot : net à toute échelle, nombres vivants compris. Limite :
   seules les constructions prévues (pas de racines ni de grands délimiteurs extensibles). À faire : même rendu côté
   Coupole Web (MathML natif + même police).
+
+## Vol pour le navigateur (08/12/2026)
+
+- `crates/ergosphere-web` : six fonctions exportées (`demarrer`, `avancer`, `valeur`, `disposition`, `nombre_valeurs`,
+  `arreter`), état interne, aucune adresse mémoire échangée. Les 25 premières valeurs ont la disposition d'une image
+  de film de `ergosphere visite`. Seule entorse à `unsafe_code = deny` : l'attribut `#[unsafe(no_mangle)]`.
+- Compiler : `docker build -t ergosphere-rust-web -f outils/Dockerfile.web outils` une fois, puis
+  `outils/construire_web.sh` (61 Ko). Coupole Web le reprend par son `outils/exporter_ergosphere.py`, qui inscrit
+  l'empreinte du module : **toute recompilation demande de relancer cet export**, sinon la page refuse le module.
+- `Kerr::ricci_max` est passé dans le cœur (il était recopié dans l'outil et dans la liaison Godot).
+- Essais : `outils/cargo.sh test -p ergosphere-web` (4) ; clippy strict : `-p ergosphere-web --all-targets`.

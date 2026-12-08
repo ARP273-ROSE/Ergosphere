@@ -126,25 +126,6 @@ enum Mouvement {
     Tour,
 }
 
-/// Plus grande composante, en valeur absolue, du tenseur de Ricci R_αβ = g^{μν} R_μανβ (nul dans le vide).
-fn ricci_max(m: &Kerr, x: &[f64; 4]) -> f64 {
-    let riemann = m.riemann(x);
-    let gi = m.g_inv(x);
-    let mut max = 0.0_f64;
-    for al in 0..4 {
-        for be in 0..4 {
-            let mut v = 0.0;
-            for mu in 0..4 {
-                for nu in 0..4 {
-                    v += gi[mu][nu] * riemann[mu][al][nu][be];
-                }
-            }
-            max = max.max(v.abs());
-        }
-    }
-    max
-}
-
 /// Valeurs par image clé d'un film.
 const VALEURS_FILM: usize = 25;
 
@@ -159,7 +140,7 @@ fn image_cle(m: &Kerr, etat: &Etat, film: &mut Vec<f32>) {
         }
         film.extend(m.christoffel(&etat.x, &etat.u, &etat.u).iter().map(|&c| -c as f32));
         film.push(m.kretschmann(&etat.x) as f32);
-        film.push(ricci_max(m, &etat.x) as f32);
+        film.push(m.ricci_max(&etat.x) as f32);
     }
 }
 
@@ -282,7 +263,7 @@ fn equations(cle: &str, r0: f64, depart: &str) -> Result<Value, String> {
     let (f, l3) = m.champs([x[1], x[2], x[3]]);
     let u_bas = m.abaisse(&x, &etat.u);
     let gamma = m.christoffel(&x, &etat.u, &etat.u);
-    let ricci_max = ricci_max(&m, &x);
+    let ricci_max = m.ricci_max(&x);
     let ech = astre.echelle();
     Ok(json!({
         "astre": cle, "rotation": a, "x": x, "r": m.r(&x), "f": f, "l": [1.0, l3[0], l3[1], l3[2]],

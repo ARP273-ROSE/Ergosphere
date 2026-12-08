@@ -254,6 +254,26 @@ impl Kerr {
         k
     }
 
+    /// Plus grande composante, en valeur absolue, du tenseur de Ricci R_αβ = g^{μν} R_μανβ
+    /// (nul dans le vide : ce qu'il en reste mesure l'arrondi du calcul).
+    pub fn ricci_max(&self, x: &V4) -> f64 {
+        let riemann = self.riemann(x);
+        let gi = self.g_inv(x);
+        let mut max = 0.0_f64;
+        for al in 0..4 {
+            for be in 0..4 {
+                let mut v = 0.0;
+                for mu in 0..4 {
+                    for nu in 0..4 {
+                        v += gi[mu][nu] * riemann[mu][al][nu][be];
+                    }
+                }
+                max = max.max(v.abs());
+            }
+        }
+        max
+    }
+
     /// Écart t_BL − t_KS au rayon `r` (à une constante près) : t_BL = t_KS − ∫ 2r/Δ dr.
     /// Diverge à l'horizon : c'est le temps de l'observateur lointain qui ne voit jamais la traversée.
     pub fn ecart_temps_bl(&self, r: f64) -> f64 {

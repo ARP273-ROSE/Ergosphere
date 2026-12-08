@@ -1,5 +1,9 @@
 # Journal
 
+## Non publié
+
+- **Vol pour le navigateur** (`crates/ergosphere-web`, `outils/construire_web.sh`) : le cœur de calcul compilé en WebAssembly pour la page « Autour d'un trou noir » de Coupole Web. Le module n'importe rien et n'échange que des nombres ; ses entrées sont bornées.
+
 ## 0.1.0 — première version publiée (08/12/2026)
 
 Première version distribuée avec le lanceur et la mise à jour automatique signée (Windows, Linux x86_64).

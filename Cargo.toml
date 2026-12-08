@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/ergosphere-coeur", "crates/ergosphere-outils", "crates/ergosphere-godot"]
+members = ["crates/ergosphere-coeur", "crates/ergosphere-outils", "crates/ergosphere-godot", "crates/ergosphere-web"]
 # ergosphere-godot tire les liaisons du moteur (longues à compiler) : hors de la série par défaut.
 default-members = ["crates/ergosphere-coeur", "crates/ergosphere-outils"]
 

@@ -47,7 +47,7 @@ jobs:
       - name: Essais du cœur de calcul
         if: matrix.systeme == 'linux'
         shell: bash
-        run: cargo test --release --locked -p ergosphere-coeur
+        run: cargo test --release --locked -p ergosphere-coeur -p ergosphere-web
       - name: Compiler la liaison Rust et l'outil
         shell: bash
         run: |

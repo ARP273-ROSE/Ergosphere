@@ -1,0 +1,4 @@
+# Compilation du vol pour le navigateur (WebAssembly), sans autre outil que la chaîne Rust figée.
+# Construire : docker build -t ergosphere-rust-web -f outils/Dockerfile.web outils
+FROM cimes-rust
+RUN rustup target add wasm32-unknown-unknown

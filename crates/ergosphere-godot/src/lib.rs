@@ -417,20 +417,7 @@ impl ErgosphereSimulation {
             }
         }
         // Ricci R_αβ = g^{μν} R_μανβ : nul dans le vide (équations d'Einstein).
-        let riemann = m.riemann(&x);
-        let gi = m.g_inv(&x);
-        let mut ricci_max = 0.0_f64;
-        for a in 0..4 {
-            for b in 0..4 {
-                let mut v = 0.0;
-                for mu in 0..4 {
-                    for nu in 0..4 {
-                        v += gi[mu][nu] * riemann[mu][a][nu][b];
-                    }
-                }
-                ricci_max = ricci_max.max(v.abs());
-            }
-        }
+        let ricci_max = m.ricci_max(&x);
         let matrice: Vec<f64> = g.iter().flatten().copied().collect();
         let mut d = vdict! {
             "r" => m.r(&x), "f" => f, "norme" => m.produit(&x, &e.u, &e.u),
