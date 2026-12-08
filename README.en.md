@@ -17,6 +17,14 @@ general relativity, computed live.
 Physics comes first: what is exact, what is approximate and how each result is checked is
 described in [`docs/PHYSIQUE.md`](docs/PHYSIQUE.md) (French).
 
+## Install
+
+- **Windows**: [`Ergosphere-Setup.exe`](https://github.com/ARP273-ROSE/Ergosphere/releases/latest/download/Ergosphere-Setup.exe), then run it.
+- **Linux x86_64**: [`Ergosphere-linux-x86_64.tar.gz`](https://github.com/ARP273-ROSE/Ergosphere/releases/latest/download/Ergosphere-linux-x86_64.tar.gz); unpack it, then `./installer.sh`.
+
+The application updates itself (signed archives). The manual is in the Help menu and in
+[`docs/manuel-en.pdf`](docs/manuel-en.pdf).
+
 ## Build
 
 ```sh

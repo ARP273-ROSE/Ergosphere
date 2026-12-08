@@ -121,6 +121,17 @@
         "macos"
       ],
       "executable": true
+    },
+    {
+      "de": "docs",
+      "vers": "docs",
+      "motifs": [
+        "manuel-fr.pdf",
+        "manuel-en.pdf"
+      ]
     }
+  ],
+  "systemes_unix": [
+    "linux-x86_64"
   ]
 }

@@ -1,6 +1,14 @@
 # Journal
 
-## 0.1.0 — non publiée
+## 0.1.0 — première version publiée (08/12/2026)
+
+Première version distribuée avec le lanceur et la mise à jour automatique signée (Windows, Linux x86_64).
+macOS et Linux ARM64 : pas encore.
+
+- **Les équations, en direct** (touche Q en vol) : métrique, quadrivitesse, équation géodésique, grandeurs conservées, courbure et équation d'Einstein, avec leurs valeurs du moment, composées comme dans un livre ; chaque carte renvoie à la séance du cours de relativité générale où la formule est établie.
+- **Manuel** (menu Aide, français et anglais) : commandes, cours en trois niveaux, chapitre « Du cours à l'écran » avec exemple chiffré et sept expériences à refaire.
+- **Visite guidée** sans pilotage (neuf étapes commentées) et **pilotage assisté** : les flèches rapprochent, éloignent ou déplacent de côté, un bandeau dit ce que fait le vaisseau.
+- **Chaîne de fabrication** (`.github/workflows/binaires.yml`) : liaison Rust et outil compilés par système, jeu exporté pour Windows et Linux et essayé sur une image calculée, puis publication du kit (installeur, archives, manifeste de mise à jour signé).
 
 - Cœur de calcul en Rust : espace-temps de Kerr en coordonnées de Kerr-Schild, vaisseau avec poussée et repère de bord, horloges, vitesses locales, marées, énergie d'évasion, voyages à accélération constante, échelle des énergies, catalogue de neuf astres.
 - Scène de vol : un rayon lumineux par pixel sur la carte graphique, disque d'accrétion, surface des étoiles, ciel réel décalé par effet Doppler, fond diffus cosmologique.

@@ -17,6 +17,14 @@ ou d'un trou noir, et tout ce qu'on voit et tout ce qu'affichent les instruments
 La physique passe avant tout : ce qui est exact, ce qui est approché et la façon dont chaque
 résultat est contrôlé sont décrits dans [`docs/PHYSIQUE.md`](docs/PHYSIQUE.md).
 
+## Installer
+
+- **Windows** : [`Ergosphere-Setup.exe`](https://github.com/ARP273-ROSE/Ergosphere/releases/latest/download/Ergosphere-Setup.exe), puis le lancer.
+- **Linux x86_64** : [`Ergosphere-linux-x86_64.tar.gz`](https://github.com/ARP273-ROSE/Ergosphere/releases/latest/download/Ergosphere-linux-x86_64.tar.gz), à décompresser, puis `./installer.sh`.
+
+L'application se met à jour seule (archives signées). Le manuel est dans le menu Aide et dans
+[`docs/manuel-fr.pdf`](docs/manuel-fr.pdf).
+
 ## Construire
 
 ```sh

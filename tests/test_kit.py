@@ -79,7 +79,12 @@ def test_binaires_et_paquet_du_lanceur_dans_les_paquets():
     from ergosphere_lanceur import coeur
     assert KIT["paquets"] == ["ergosphere_lanceur"] and KIT["archive_par_systeme"] is True
     systemes = set()
+    manuels = [r for r in KIT["copies"] if r["de"] == "docs"]
+    assert len(manuels) == 1 and manuels[0]["vers"] == "docs"      # là où le menu Aide cherche le manuel
+    assert manuels[0]["motifs"] == ["manuel-fr.pdf", "manuel-en.pdf"]
     for regle in KIT["copies"]:
+        if regle["de"] == "docs":
+            continue
         assert regle["vers"] == "." and "jeu_exporte/*" in regle["motifs"]
         assert any(m in ("bin/ergosphere", "bin/ergosphere.exe") for m in regle["motifs"])
         systemes |= set(regle["systemes"])
