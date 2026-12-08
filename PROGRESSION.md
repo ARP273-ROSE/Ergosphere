@@ -148,11 +148,14 @@ dossiers ne sont pas versionnés. Sur le PC : `python run.py`, ou les raccourcis
 Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlées : DLL système uniquement).
 
 À reprendre :
-- **Publication impossible en l'état** : `kit.json` attend un artefact `ergosphere-binaires` qu'aucun
-  workflow ne produit (il faut l'équivalent du `binaires.yml` de Cimes) ; préréglages d'export présents pour Linux et
-  Windows seulement (macOS et Linux ARM à écrire).
-- Jamais essayé : Windows, macOS, construction des paquets, mise à jour, envoi d'un rapport.
-- Manuel PDF absent (le menu Aide le dit). `source` des astres seulement en français.
+- **Publication (08/12/2026)** : `.github/workflows/binaires.yml` compile la liaison et l'outil sous Windows et Linux,
+  exporte le jeu pour les deux, l'essaie (image calculée sur écran virtuel), puis appelle `release.yml`. Une étiquette
+  `vX.Y.Z` publie ; le lancement à la main avec « essai » construit tout sans publier. `kit.json` « systemes_unix »
+  limite à Linux x86_64 ; macOS et Linux ARM restent à écrire (préréglages d'export, bibliothèque universelle).
+  Le secret de signature des mises à jour est posé sur le dépôt. Première version : 0.1.0.
+- Jamais essayé : l'installeur Windows sur un vrai PC, la mise à jour automatique d'une version à la suivante
+  (il faudra une 0.1.1 pour la voir), macOS, envoi d'un rapport.
+- Manuel PDF livré dans les paquets (`docs/`, menu Aide). `source` des astres seulement en français.
 - Seuils du verdict de marée (0,01 / 1 / 10 g) : ordres de grandeur, à valider.
 - La scène Godot ne tourne pas en `--headless` : passer par Xvfb pour tout essai automatique.
 
