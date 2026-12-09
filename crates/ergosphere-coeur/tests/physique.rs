@@ -5,7 +5,7 @@ use ergosphere_coeur::metrique::Kerr;
 use ergosphere_coeur::rayon_lumiere::{self, Origine};
 use ergosphere_coeur::restreinte::{self, Profil};
 use ergosphere_coeur::unites::{ANNEE, ANNEE_LUMIERE, C, Echelle, G0};
-use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
+use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, horloge_lointaine, mesurer, u_statique};
 use ergosphere_coeur::{couleur, energie};
 use std::f64::consts::PI;
 
@@ -369,4 +369,53 @@ fn solution_du_vide() {
             }
         }
     }
+}
+
+#[test]
+fn se_mettre_en_orbite_puis_rester_sur_place() {
+    let m = Kerr::new(0.0);
+    // Départ immobile à r = 10 : l'impulsion vers l'orbite circulaire coûte la rapidité atanh(v), v = √(1/(r − 2))
+    // la vitesse de l'orbite pour l'observateur immobile.
+    let mut e = Etat::statique(&m, [10.0, 0.0, 0.0]).unwrap();
+    let cible = e.u_orbite(&m).unwrap();
+    let eta = e.rejoindre(&m, &cible);
+    let v = (1.0_f64 / 8.0).sqrt();
+    proche(eta, v.atanh(), 1e-9);
+    assert!((m.produit(&e.x, &e.u, &e.u) + 1.0).abs() < 1e-12);
+    for i in 0..3 {
+        assert!(m.produit(&e.x, &e.u, &e.e[i]).abs() < 1e-12);
+    }
+    for _ in 0..50 {
+        e.avancer(&m, &Commande::COUPEE, 2.0, 0.0);
+    }
+    assert!((m.r(&e.x) - 10.0).abs() < 1e-6, "r = {}", m.r(&e.x));
+    // Sur place : position fixe, poussée 1/(r²√(1 − 2/r)), dépense proportionnelle au temps de bord.
+    let r0 = e.rapidite;
+    let pos = e.x;
+    let acc = e.tenir_sur_place(&m, 5.0).unwrap();
+    assert_eq!(pos[1..], e.x[1..]);
+    let attendu = 1.0 / (100.0 * 0.8_f64.sqrt());
+    proche(m.produit(&e.x, &acc, &acc).sqrt(), attendu, 1e-6); // r = 10 à 10⁻⁶ près après l'orbite
+    proche(e.rapidite - r0, v.atanh() + 5.0 * attendu, 1e-6);
+    let (_, taux) = horloge_lointaine(&m, &e);
+    proche(taux, 0.8_f64.sqrt(), 1e-6);
+    // Sous l'horizon, nul ne reste immobile ; sous l'orbite de la lumière, aucune orbite circulaire.
+    let mut dedans = Etat::pluie(&m, [1.5, 0.0, 0.0]).unwrap();
+    assert!(dedans.tenir_sur_place(&m, 1.0).is_none());
+    assert!(Etat::pluie(&m, [2.9, 0.0, 0.0]).unwrap().u_orbite(&m).is_none());
+    // Avec rotation : orbite équatoriale seulement, et dans l'ergosphère, pas de sur-place.
+    let k = Kerr::new(0.9);
+    let hors_plan = Etat::statique(&k, [6.0, 0.0, 3.0]).unwrap();
+    assert!(hors_plan.u_orbite(&k).is_none());
+    let mut plan = Etat::statique(&k, [(36.0_f64 + 0.81).sqrt(), 0.0, 0.0]).unwrap();
+    let c = plan.u_orbite(&k).unwrap();
+    plan.rejoindre(&k, &c);
+    for _ in 0..50 {
+        plan.avancer(&k, &Commande::COUPEE, 2.0, 0.0);
+    }
+    assert!((k.r(&plan.x) - 6.0).abs() < 1e-6, "r = {}", k.r(&plan.x));
+    // r = 1,95 dans le plan équatorial : entre l'horizon (1,44) et le bord de l'ergosphère (2)
+    let dans_ergo = [0.0, (1.95_f64 * 1.95 + 0.81).sqrt(), 0.0, 0.0];
+    assert!(u_statique(&k, &dans_ergo).is_none());
+    assert!(u_statique(&k, &[0.0, (2.05_f64 * 2.05 + 0.81).sqrt(), 0.0, 0.0]).is_some());
 }

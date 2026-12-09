@@ -3,6 +3,7 @@
 ## Non publié
 
 - **Vol pour le navigateur** (`crates/ergosphere-web`, `outils/construire_web.sh`) : le cœur de calcul compilé en WebAssembly pour la page « Autour d'un trou noir » de Coupole Web. Le module n'importe rien et n'échange que des nombres ; ses entrées sont bornées.
+- **Aides au pilotage** (cœur) : `Etat::rejoindre` (impulsion idéale vers une quadrivitesse, rapidité comptée), `Etat::u_orbite` (orbite circulaire passant par la position), `Etat::tenir_sur_place` (ligne d'univers statique exacte, moteurs = terme de courbure), `u_statique`, `horloge_lointaine` (temps lointain et dτ/dt). Le module navigateur les expose (`orbite`, `sur_place`, valeurs 38–39, disposition 2).
 
 ## 0.1.0 — première version publiée (08/12/2026)
 

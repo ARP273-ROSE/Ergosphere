@@ -2,7 +2,7 @@
 //!
 //! Même cœur de calcul que l'application, compilé en WebAssembly. Le module n'importe rien de la page
 //! (ni fonction, ni mémoire) et n'échange avec elle que des nombres : la page appelle [`demarrer`], puis
-//! [`avancer`] à chaque image, et lit le résultat valeur par valeur avec [`valeur`]. Aucune adresse mémoire
+//! [`avancer`] (ou [`sur_place`]) à chaque image, [`orbite`] à la demande, et lit le résultat valeur par valeur avec [`valeur`]. Aucune adresse mémoire
 //! ne traverse la frontière ; toute entrée non finie ou hors bornes est refusée ou bornée ici.
 //!
 //! Les 25 premières valeurs ont la disposition d'une image des films de la visite (voir l'outil
@@ -13,13 +13,13 @@
 #![allow(unsafe_code)]
 
 use ergosphere_coeur::metrique::Kerr;
-use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
+use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, horloge_lointaine, mesurer};
 use std::sync::Mutex;
 
 /// Numéro de la disposition des valeurs ; la page refuse un module qui n'annonce pas celui qu'elle attend.
-pub const DISPOSITION: i32 = 1;
+pub const DISPOSITION: i32 = 2;
 /// Nombre de valeurs lisibles par [`valeur`].
-pub const NOMBRE_VALEURS: i32 = 38;
+pub const NOMBRE_VALEURS: i32 = 40;
 /// Plus grande durée de bord avancée en un appel (unités de GM/c³).
 const DUREE_MAX: f64 = 1.0e4;
 /// Plus grande accélération propre acceptée (unités de c⁴/GM).
@@ -38,6 +38,8 @@ struct Vol {
     courbure: Option<(f64, f64)>,
     /// Poussée de sur-place et vitesse pour un observateur immobile, calculées à la demande puis gardées.
     mesures: Option<(f64, f64)>,
+    /// Heure de l'horloge lointaine au départ.
+    t0_loin: f64,
 }
 
 static VOL: Mutex<Option<Vol>> = Mutex::new(None);
@@ -65,8 +67,17 @@ pub extern "C" fn demarrer(a: f64, surface: f64, x: f64, y: f64, z: f64, vx: f64
     }
     let Some(etat) = Etat::depuis_vitesse(&m, [x, y, z], [vx, vy, vz]) else { return 0 };
     let Ok(mut vol) = VOL.lock() else { return 0 };
-    *vol =
-        Some(Vol { m, surface, etat, sort: Sort::EnVol, moteurs: [0.0; 4], courbure: None, mesures: None });
+    let t0_loin = horloge_lointaine(&m, &etat).0;
+    *vol = Some(Vol {
+        m,
+        surface,
+        etat,
+        sort: Sort::EnVol,
+        moteurs: [0.0; 4],
+        courbure: None,
+        mesures: None,
+        t0_loin,
+    });
     1
 }
 
@@ -107,12 +118,54 @@ pub extern "C" fn avancer(duree: f64, acceleration: f64, dx: f64, dy: f64, dz: f
     }
 }
 
+/// Met le vaisseau sur l'orbite circulaire qui passe par sa position (impulsion idéale, rapidité comptée).
+/// Renvoie 1 si c'est fait, 0 si aucune orbite circulaire n'y existe (sous l'orbite de la lumière, hors du plan
+/// équatorial d'un astre en rotation), −1 si aucun vol n'est en cours.
+#[unsafe(no_mangle)]
+pub extern "C" fn orbite() -> i32 {
+    let Ok(mut garde) = VOL.lock() else { return -1 };
+    let Some(vol) = garde.as_mut() else { return -1 };
+    if vol.sort != Sort::EnVol {
+        return 0;
+    }
+    let Some(cible) = vol.etat.u_orbite(&vol.m) else { return 0 };
+    vol.etat.rejoindre(&vol.m, &cible);
+    vol.etat.viser_centre(&vol.m);
+    vol.moteurs = [0.0; 4];
+    vol.courbure = None;
+    vol.mesures = None;
+    1
+}
+
+/// Reste immobile pendant `duree` (temps de bord, GM/c³) : moteurs réglés pour compenser exactement la gravitation.
+/// Renvoie 0 si c'est fait, 3 là où nul ne peut rester immobile (sous l'horizon, dans l'ergosphère), la sorte du
+/// vol s'il est terminé (1, 2), −1 si aucun vol n'est en cours.
+#[unsafe(no_mangle)]
+pub extern "C" fn sur_place(duree: f64) -> i32 {
+    let Ok(mut garde) = VOL.lock() else { return -1 };
+    let Some(vol) = garde.as_mut() else { return -1 };
+    match vol.sort {
+        Sort::EnVol => {}
+        Sort::Surface => return 1,
+        Sort::Singularite => return 2,
+    }
+    let d = if duree.is_finite() { duree.clamp(0.0, DUREE_MAX) } else { 0.0 };
+    let Some(acc) = vol.etat.tenir_sur_place(&vol.m, d) else { return 3 };
+    vol.etat.viser_centre(&vol.m);
+    vol.moteurs = acc;
+    vol.courbure = None;
+    vol.mesures = None;
+    0
+}
+
 /// Valeur numéro `i` de l'état courant, ou NaN (pas de vol, numéro hors bornes, grandeur sans objet).
 ///
 /// 0–2 position ; 3–18 covecteurs u, droite, haut, avant ; 19–22 −Γ^μ_αβ u^α u^β ; 23 invariant de
 /// Kretschmann ; 24 plus grande composante de Ricci ; 25 r ; 26 temps de bord ; 27 temps coordonnée ;
 /// 28–31 quadri-accélération des moteurs ; 32 poussée de sur-place ; 33 vitesse pour un observateur
-/// immobile ; 34 dr/dτ ; 35 rapidité dépensée ; 36 sort (0 en vol, 1 surface, 2 singularité) ; 37 horizon.
+/// immobile ; 34 dr/dτ ; 35 rapidité dépensée ; 36 sort (0 en vol, 1 surface, 2 singularité) ; 37 horizon ;
+/// 38 temps écoulé sur l'horloge lointaine depuis le départ (infini sous l'horizon) ; 39 dτ/dt, temps de bord par
+/// seconde lointaine.
 #[unsafe(no_mangle)]
 pub extern "C" fn valeur(i: i32) -> f64 {
     let Ok(mut garde) = VOL.lock() else { return f64::NAN };
@@ -153,6 +206,13 @@ pub extern "C" fn valeur(i: i32) -> f64 {
             Sort::Singularite => 2.0,
         },
         37 => m.horizon(),
+        38 | 39 => {
+            if m.r(&x) <= m.horizon() {
+                return if i == 38 { f64::INFINITY } else { 0.0 };
+            }
+            let (t, taux) = horloge_lointaine(m, e);
+            if i == 38 { t - vol.t0_loin } else { taux }
+        }
         _ => f64::NAN,
     }
 }
@@ -184,7 +244,7 @@ mod tests {
     // Les essais partagent l'état du module : un seul essai à la fois.
     static SERIE: Mutex<()> = Mutex::new(());
 
-    fn orbite(r: f64) -> i32 {
+    fn depart_orbite(r: f64) -> i32 {
         let om = Kerr::new(0.0).omega_kepler(r);
         demarrer(0.0, 0.0, r, 0.0, 0.0, 0.0, om * r, 0.0)
     }
@@ -192,7 +252,7 @@ mod tests {
     #[test]
     fn orbite_circulaire_libre_conserve_le_rayon_et_reste_unitaire() {
         let _g = SERIE.lock();
-        assert_eq!(orbite(8.0), 1);
+        assert_eq!(depart_orbite(8.0), 1);
         for _ in 0..400 {
             assert_eq!(avancer(1.0, 0.0, 0.0, 0.0, 1.0, 1), 0);
         }
@@ -211,7 +271,7 @@ mod tests {
     #[test]
     fn pousser_vers_l_astre_rapproche_et_la_poussee_se_lit() {
         let _g = SERIE.lock();
-        assert_eq!(orbite(12.0), 1);
+        assert_eq!(depart_orbite(12.0), 1);
         for _ in 0..40 {
             avancer(1.0, 0.01, 0.0, 0.0, 1.0, 1);
         }
@@ -250,6 +310,40 @@ mod tests {
     }
 
     #[test]
+    fn se_mettre_en_orbite_et_rester_sur_place() {
+        let _g = SERIE.lock();
+        arreter();
+        assert_eq!(orbite(), -1);
+        assert_eq!(sur_place(1.0), -1);
+        // immobile à r = 10, puis en orbite : le rayon ne bouge plus moteurs coupés
+        assert_eq!(demarrer(0.0, 0.0, 10.0, 0.0, 0.0, 0.0, 0.0, 0.0), 1);
+        assert_eq!(orbite(), 1);
+        assert!(valeur(35) > 0.3);
+        for _ in 0..100 {
+            avancer(1.0, 0.0, 0.0, 0.0, 1.0, 1);
+        }
+        assert!((valeur(25) - 10.0).abs() < 1e-6);
+        // horloges : le temps lointain avance plus vite que le temps de bord, rythme √(1 − 3/r) en orbite
+        assert!((valeur(39) - (1.0_f64 - 0.3).sqrt()).abs() < 1e-6);
+        assert!(valeur(38) > valeur(26));
+        // sur place : position figée, moteurs = Γuu, total nul dans l'équation géodésique
+        let (x, y) = (valeur(0), valeur(1));
+        assert_eq!(sur_place(10.0), 0);
+        assert_eq!(sur_place(10.0), 0);
+        assert_eq!((valeur(0), valeur(1)), (x, y));
+        for k in 0..4 {
+            assert!((valeur(28 + k) + valeur(19 + k)).abs() < 1e-12);
+        }
+        assert!((valeur(39) - 0.8_f64.sqrt()).abs() < 1e-6);
+        // sous l'horizon : impossible, et l'horloge lointaine n'a plus d'heure
+        assert_eq!(demarrer(0.0, 0.0, 1.5, 0.0, 0.0, -0.5, 0.0, 0.0), 1);
+        assert_eq!(sur_place(1.0), 3);
+        assert_eq!(orbite(), 0);
+        assert!(valeur(38).is_infinite() && valeur(39) == 0.0);
+        arreter();
+    }
+
+    #[test]
     fn les_entrees_absurdes_sont_refusees() {
         let _g = SERIE.lock();
         arreter();
@@ -266,6 +360,8 @@ mod tests {
         assert!((valeur(25) - 8.0).abs() < 1e-12);
         assert!(valeur(-1).is_nan() && valeur(NOMBRE_VALEURS).is_nan());
         assert!((0..NOMBRE_VALEURS).all(|i| valeur(i).is_finite()));
+        assert_eq!(sur_place(f64::NAN), 0);
+        assert!((valeur(25) - 8.0).abs() < 1e-12);
         assert_eq!((disposition(), nombre_valeurs()), (DISPOSITION, NOMBRE_VALEURS));
         arreter();
     }

@@ -190,6 +190,90 @@ impl Etat {
         self.rapidite += eta.abs();
     }
 
+    /// Change la vitesse d'un coup pour `cible` (quadrivitesse unitaire au même point) : impulsion idéale, transformation
+    /// de Lorentz pure qui entraîne le repère sans le tourner. Renvoie la rapidité dépensée (aussi ajoutée au total).
+    pub fn rejoindre(&mut self, m: &Kerr, cible: &V4) -> f64 {
+        let x = self.x;
+        let gamma = -m.produit(&x, &self.u, cible);
+        if !gamma.is_finite() || gamma < 1.0 - 1e-9 {
+            return 0.0;
+        }
+        let gamma = gamma.max(1.0);
+        let u = self.u;
+        let s = [u[0] + cible[0], u[1] + cible[1], u[2] + cible[2], u[3] + cible[3]];
+        // Λw = w − 2 g(w, u) u' + g(w, u + u')/(1 + γ) (u + u') : envoie u sur u', laisse fixe ce qui leur est orthogonal.
+        for i in 0..3 {
+            let w = self.e[i];
+            let (a, b) = (m.produit(&x, &w, &u), m.produit(&x, &w, &s) / (1.0 + gamma));
+            for k in 0..4 {
+                self.e[i][k] = w[k] - 2.0 * a * cible[k] + b * s[k];
+            }
+        }
+        self.u = *cible;
+        self.orthonormer(m);
+        let eta = gamma.acosh();
+        self.rapidite += eta;
+        eta
+    }
+
+    /// Quadrivitesse de l'orbite circulaire qui passe par la position actuelle : dans le plan du mouvement actuel
+    /// sans rotation de l'astre ; avec rotation, seulement dans le plan équatorial (ailleurs, aucune orbite n'est
+    /// plane), dans le sens de la rotation. `None` en deçà de l'orbite de la lumière, où aucune n'existe.
+    pub fn u_orbite(&self, m: &Kerr) -> Option<V4> {
+        let [_, x, y, z] = self.x;
+        let r = m.r(&self.x);
+        if r.is_nan() || r <= m.orbite_photons(true) * 1.0001 {
+            return None;
+        }
+        let v = if m.a() == 0.0 {
+            let rh = [x / r, y / r, z / r];
+            let w = [self.u[1] / self.u[0], self.u[2] / self.u[0], self.u[3] / self.u[0]];
+            let p = w[0] * rh[0] + w[1] * rh[1] + w[2] * rh[2];
+            let mut t = [w[0] - p * rh[0], w[1] - p * rh[1], w[2] - p * rh[2]];
+            let mut n = (t[0] * t[0] + t[1] * t[1] + t[2] * t[2]).sqrt();
+            if n.is_nan() || n <= 1e-9 {
+                // chute purement radiale : n'importe quel plan convient, on prend celui qui contient l'axe z
+                t = [-rh[1], rh[0], 0.0];
+                n = (t[0] * t[0] + t[1] * t[1]).sqrt();
+                if n < 1e-9 {
+                    t = [1.0, 0.0, 0.0];
+                    n = 1.0;
+                }
+            }
+            let vitesse = m.omega_kepler(r) * r / n;
+            [t[0] * vitesse, t[1] * vitesse, t[2] * vitesse]
+        } else {
+            if z.abs() > 0.02 * r {
+                return None;
+            }
+            let om = m.omega_kepler(r);
+            [-om * y, om * x, 0.0]
+        };
+        let w = [1.0, v[0], v[1], v[2]];
+        let n = m.produit(&self.x, &w, &w);
+        if n.is_nan() || n >= 0.0 {
+            return None;
+        }
+        let ut = 1.0 / (-n).sqrt();
+        Some([ut, ut * v[0], ut * v[1], ut * v[2]])
+    }
+
+    /// Reste immobile pendant `dtau` : la vitesse est d'abord ramenée à celle de l'observateur immobile (impulsion),
+    /// puis les moteurs fournissent exactement l'accélération Γ^μ_αβ u^α u^β qui compense la gravitation : la ligne
+    /// d'univers est exacte, sans intégration. Renvoie cette quadri-accélération, ou `None` là où nul ne peut rester
+    /// immobile (sous l'horizon, dans l'ergosphère).
+    pub fn tenir_sur_place(&mut self, m: &Kerr, dtau: f64) -> Option<V4> {
+        let us = u_statique(m, &self.x)?;
+        self.rejoindre(m, &us);
+        let acc = m.christoffel(&self.x, &us, &us);
+        if dtau.is_finite() && dtau > 0.0 {
+            self.x[0] += dtau * us[0];
+            self.tau += dtau;
+            self.rapidite += m.produit(&self.x, &acc, &acc).max(0.0).sqrt() * dtau;
+        }
+        Some(acc)
+    }
+
     fn vers_tableau(&self) -> [f64; N] {
         let mut y = [0.0; N];
         y[..4].copy_from_slice(&self.x);
@@ -264,6 +348,24 @@ impl Etat {
         }
         Sort::EnVol
     }
+}
+
+/// Quadrivitesse de l'observateur immobile au point `x` (le long du champ de Killing ∂t) ; `None` là où nul ne peut
+/// rester immobile (sous l'horizon, dans l'ergosphère).
+pub fn u_statique(m: &Kerr, x: &V4) -> Option<V4> {
+    let gtt = m.g(x)[0][0];
+    (gtt < 0.0).then(|| [1.0 / (-gtt).sqrt(), 0.0, 0.0, 0.0])
+}
+
+/// Horloge lointaine : heure « comptable » de Boyer-Lindquist (diverge à l'horizon), et rythme dτ/dt du temps de
+/// bord par seconde de cette horloge.
+pub fn horloge_lointaine(m: &Kerr, etat: &Etat) -> (f64, f64) {
+    let (x, u) = (etat.x, etat.u);
+    let r = m.r(&x);
+    let gr = m.grad_r(&x);
+    let ur = gr[0] * u[1] + gr[1] * u[2] + gr[2] * u[3];
+    let delta = r * r - 2.0 * r + m.a() * m.a();
+    (x[0] + m.ecart_temps_bl(r), 1.0 / (u[0] - 2.0 * r / delta * ur))
 }
 
 /// Ce que les instruments de bord affichent. Tout est sans dimension (unités de M).
@@ -377,8 +479,7 @@ pub fn mesurer(m: &Kerr, etat: &Etat) -> Mesures {
 
     let gr = m.grad_r(&x);
     let ur = gr[0] * u[1] + gr[1] * u[2] + gr[2] * u[3];
-    let delta = r * r - 2.0 * r + m.a() * m.a();
-    let ut_bl = u[0] - 2.0 * r / delta * ur;
+    let (t_loin, taux_bord_sur_loin) = horloge_lointaine(m, etat);
 
     let riemann = m.riemann(&x);
     let mut marees = [[0.0; 3]; 3];
@@ -409,9 +510,9 @@ pub fn mesurer(m: &Kerr, etat: &Etat) -> Mesures {
         v_liberation,
         rapidite_evasion: rapidite_evasion(energie, un_moins_f),
         sous_horizon,
-        taux_bord_sur_loin: 1.0 / ut_bl,
+        taux_bord_sur_loin,
         taux_loin_vu: u[0] + ur,
-        t_loin: x[0] + m.ecart_temps_bl(r),
+        t_loin,
         t_loin_vu: x[0] + r,
         marees,
         marees_propres: valeurs_propres(&marees),
