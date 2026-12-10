@@ -439,3 +439,18 @@ def test_source_dans_la_langue_de_l_interface():
         assert fenetre._source(objet) == "UAI 2015 ; rayon moyen"
     finally:
         i18n.definir_langue(avant)
+
+
+def test_boite_de_mise_a_jour_survit_au_clic(app, fenetre):
+    """Cliquer dans la boîte « mise à jour disponible » fermait le lanceur d'un coup (la boîte, sans propriétaire,
+    était détruite pendant que Qt traitait encore le clic). Ici « Plus tard » : même chemin, sans téléchargement."""
+    fenetre._update_result({"version": "9.9.9", "notes": ""}, False)
+    box = fenetre._boite_maj
+    assert box is not None
+    plus_tard = [b for b in box.buttons() if box.buttonRole(b) == QtWidgets.QMessageBox.ButtonRole.RejectRole][0]
+    del box                 # (seule la fenêtre la tient, comme dans le lanceur)
+    plus_tard.click()
+    for _ in range(20):
+        app.processEvents()
+        time.sleep(0.01)
+    assert fenetre._boite_maj is None
