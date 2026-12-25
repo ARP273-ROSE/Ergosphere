@@ -323,3 +323,7 @@ valeurs 40–44, disposition 3. Outil `visite` : `table_inverse`. Servent à l'�
 - Le nuanceur a changé (assombrissement du disque, tramage) : la copie de Coupole Web n'a pas été réexportée.
 - Pistes : pousser hors du plan de l'orbite en mode assisté, leçons autour d'un trou noir en rotation, cadence à
   remesurer sur carte graphique.
+- **Publiée le 25/12** (étiquette v0.2.0, une seule page de version en ligne). Vérifié sur les fichiers publiés :
+  somme de contrôle, jeu Linux lancé et image calculée ; la 0.1.0 propose la 0.2.0, accepte sa signature et refuse une
+  archive altérée. Non vérifié : installeur et mise à jour sur un vrai Windows.
+- Fabrication : l'image Windows de GitHub n'a plus `unzip` ; remplacé par le `tar.exe` de Windows.
