@@ -419,3 +419,88 @@ fn se_mettre_en_orbite_puis_rester_sur_place() {
     assert!(u_statique(&k, &dans_ergo).is_none());
     assert!(u_statique(&k, &[0.0, (2.05_f64 * 2.05 + 0.81).sqrt(), 0.0, 0.0]).is_some());
 }
+
+#[test]
+fn constantes_du_mouvement_prevision_et_sens() {
+    use ergosphere_coeur::vaisseau::{Issue, constantes, prevoir, sens_du_mouvement};
+    // Kerr, orbite inclinée : E, L_z et la constante de Carter restent constantes le long de la géodésique.
+    let m = Kerr::new(0.9);
+    let mut e = Etat::depuis_vitesse(&m, [9.0, 0.0, 3.0], [0.0, 0.3, 0.12]).unwrap();
+    let c0 = constantes(&m, &e);
+    assert!(c0.2 > 1.0, "orbite inclinée : Q > 0 ({})", c0.2);
+    for _ in 0..300 {
+        assert_eq!(e.avancer(&m, &Commande::COUPEE, 2.0, 0.0), Sort::EnVol);
+        let c = constantes(&m, &e);
+        for (a, b) in [(c.0, c0.0), (c.1, c0.1), (c.2, c0.2)] {
+            assert!((a - b).abs() < 1e-7 * b.abs().max(1.0), "{a} {b}");
+        }
+    }
+    // Sans rotation : L_z² + Q = L² ; orbite circulaire équatoriale, L² = r²/(r − 3), Q = 0.
+    let s = Kerr::new(0.0);
+    let o = Etat::orbite_circulaire(&s, 10.0).unwrap();
+    let (en, lz, q) = constantes(&s, &o);
+    assert!((lz * lz - 100.0 / 7.0).abs() < 1e-9 && q.abs() < 1e-12);
+    assert!((en - 0.8 / 0.7_f64.sqrt()).abs() < 1e-12);
+    let incline = Etat::depuis_vitesse(&s, [10.0, 0.0, 0.0], [0.0, 0.2, 0.2]).unwrap();
+    let (_, lz, q) = constantes(&s, &incline);
+    let ub = s.abaisse(&incline.x, &incline.u);
+    let l2 = (10.0 * ub[2]).powi(2) + (10.0 * ub[3]).powi(2);
+    assert!((lz * lz + q - l2).abs() < 1e-10);
+
+    // Sens du mouvement : en orbite, perpendiculaire à la direction de l'astre ; immobile, aucun.
+    let mut o = Etat::orbite_circulaire(&s, 10.0).unwrap();
+    o.viser_centre(&s);
+    let d = sens_du_mouvement(&s, &o).unwrap();
+    // (l'axe « avant » est la direction radiale des coordonnées de Kerr-Schild, ramenée dans l'espace du vaisseau :
+    // elle penche de quelques degrés par rapport à la radiale de l'observateur immobile)
+    assert!(d[1].abs() < 1e-9 && d[0].abs() > 0.99 && d[2].abs() < 0.1, "{d:?}");
+    assert!((d[0] * d[0] + d[1] * d[1] + d[2] * d[2] - 1.0).abs() < 1e-12);
+    // une poussée dans ce sens augmente l'énergie, la poussée opposée la diminue
+    for signe in [1.0, -1.0] {
+        let mut v = o;
+        v.avancer(
+            &s,
+            &Commande { acceleration: 1e-3, direction: [signe * d[0], signe * d[1], signe * d[2]] },
+            1.0,
+            0.0,
+        );
+        assert!(signe * (constantes(&s, &v).0 - en) > 1e-5);
+    }
+    assert!(sens_du_mouvement(&s, &Etat::statique(&s, [10.0, 0.0, 0.0]).unwrap()).is_none());
+    // dans l'ergosphère et sous l'horizon : toujours défini pour un vaisseau en mouvement
+    let k = Kerr::new(0.9);
+    let dedans = Etat::depuis_vitesse(&k, [1.8, 0.0, 0.0], [-0.3, 0.3, 0.0]).unwrap();
+    assert!(sens_du_mouvement(&k, &dedans).is_some());
+
+    // Prévision : orbite circulaire, chute, fuite, orbite elliptique entre les racines de E² = V(r).
+    let o = Etat::orbite_circulaire(&s, 10.0).unwrap();
+    let p = prevoir(&s, &o, 0.0, 600);
+    assert_eq!(p.issue, Issue::Orbite);
+    assert!((p.r_min - 10.0).abs() < 1e-6 && (p.r_max - 10.0).abs() < 1e-6);
+    let chute = prevoir(&s, &Etat::statique(&s, [10.0, 0.0, 0.0]).unwrap(), 0.0, 600);
+    assert_eq!(chute.issue, Issue::Horizon);
+    assert!(chute.points.len() > 10 && chute.r_min <= 2.0);
+    assert_eq!(prevoir(&s, &Etat::statique(&s, [10.0, 0.0, 0.0]).unwrap(), 4.0, 600).issue, Issue::Surface);
+    let fuite = Etat::depuis_vitesse(&s, [10.0, 0.0, 0.0], [0.3, 0.5, 0.0]).unwrap();
+    assert_eq!(prevoir(&s, &fuite, 0.0, 600).issue, Issue::Evasion);
+    let ell = Etat::depuis_vitesse(&s, [20.0, 0.0, 0.0], [0.0, 0.2, 0.0]).unwrap();
+    let (en, lz, _) = constantes(&s, &ell);
+    let p = prevoir(&s, &ell, 0.0, 900);
+    assert_eq!(p.issue, Issue::Orbite);
+    let v = |r: f64| (1.0 - 2.0 / r) * (1.0 + lz * lz / (r * r)) - en * en;
+    // racines par dichotomie de part et d'autre du départ (apoastre ou périastre selon la vitesse)
+    let racine = |mut a: f64, mut b: f64| {
+        for _ in 0..80 {
+            let c = 0.5 * (a + b);
+            if v(a) * v(c) <= 0.0 { b = c } else { a = c }
+        }
+        0.5 * (a + b)
+    };
+    let (bas, haut) = if v(20.5) > 0.0 { (racine(6.0, 19.9), 20.0) } else { (20.0, racine(20.1, 400.0)) };
+    assert!(
+        (p.r_min - bas).abs() < 0.02 * bas && (p.r_max - haut).abs() < 0.02 * haut,
+        "{} {} / {bas} {haut}",
+        p.r_min,
+        p.r_max
+    );
+}

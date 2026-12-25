@@ -2,6 +2,7 @@
 
 ## Non publié
 
+- **Cœur** : constantes du mouvement `constantes` (E, L_z, constante de Carter Q), `sens_du_mouvement` (direction du mouvement dans le repère de bord), `prevoir` (chute libre calculée à l'avance : points, issue, rayons extrêmes). Module navigateur : `prevoir`, `prevu`, valeurs 40–44, disposition 3. Outil `visite` : table couleur → température (`table_inverse`).
 - **Vol pour le navigateur** (`crates/ergosphere-web`, `outils/construire_web.sh`) : le cœur de calcul compilé en WebAssembly pour la page « Autour d'un trou noir » de Coupole Web. Le module n'importe rien et n'échange que des nombres ; ses entrées sont bornées.
 - **Aides au pilotage** (cœur) : `Etat::rejoindre` (impulsion idéale vers une quadrivitesse, rapidité comptée), `Etat::u_orbite` (orbite circulaire passant par la position), `Etat::tenir_sur_place` (ligne d'univers statique exacte, moteurs = terme de courbure), `u_statique`, `horloge_lointaine` (temps lointain et dτ/dt). Le module navigateur les expose (`orbite`, `sur_place`, valeurs 38–39, disposition 2).
 

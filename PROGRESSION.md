@@ -304,3 +304,12 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
   l'empreinte du module : **toute recompilation demande de relancer cet export**, sinon la page refuse le module.
 - `Kerr::ricci_max` est passé dans le cœur (il était recopié dans l'outil et dans la liaison Godot).
 - Essais : `outils/cargo.sh test -p ergosphere-web` (4) ; clippy strict : `-p ergosphere-web --all-targets`.
+
+## 25/12/2026 — aides au pilotage, suite (poussé, pas de nouvelle version)
+
+Cœur : `constantes` (E, L_z, constante de Carter), `sens_du_mouvement`, `prevoir` (trajectoire de chute libre à
+l'avance, issue : orbite, surface, horizon, fuite) ; 21 essais de physique. Module navigateur : `prevoir`, `prevu`,
+valeurs 40–44, disposition 3. Outil `visite` : `table_inverse`. Servent à l'école de pilotage de la page web.
+**À faire dans le jeu (Godot)** : reprendre ces trois fonctions pour la trajectoire prévue, le potentiel effectif et
+des leçons de pilotage ; commandes « accélérer / freiner » selon le mouvement. Toujours à faire avant une version :
+reposer le kit (`installer.iss`, `tests/test_kit.py`).

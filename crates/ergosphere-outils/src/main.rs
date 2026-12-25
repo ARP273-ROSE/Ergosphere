@@ -232,6 +232,8 @@ fn visite() -> Result<Value, String> {
     let table: Vec<f32> = couleur::table(256).into_iter().flatten().collect();
     Ok(json!({
         "table_couleur": table,
+        // indice de couleur (R − B)/(R + B) → log₁₀ T : pour décaler la carte de la Voie lactée
+        "table_inverse": couleur::table_inverse(256),
         "log_cd_table": couleur::LOG_CD_M2,
         "scenes": [
             scene_visite("sgr_a", 30.0, Mouvement::Orbite)?,

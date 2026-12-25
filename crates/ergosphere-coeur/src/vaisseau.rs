@@ -368,6 +368,141 @@ pub fn horloge_lointaine(m: &Kerr, etat: &Etat) -> (f64, f64) {
     (x[0] + m.ecart_temps_bl(r), 1.0 / (u[0] - 2.0 * r / delta * ur))
 }
 
+/// Constantes du mouvement en chute libre : énergie E = −u_t, moment cinétique L_z = x u_y − y u_x autour de l'axe de
+/// rotation, constante de Carter Q = p_θ² + cos²θ [a²(1 − E²) + L_z²/sin²θ] (par unité de masse ; Q = 0 dans le plan
+/// équatorial ; sans rotation, L_z² + Q est le carré du moment cinétique total).
+pub fn constantes(m: &Kerr, etat: &Etat) -> (f64, f64, f64) {
+    let x = etat.x;
+    let ub = m.abaisse(&x, &etat.u);
+    let (e, lz) = (-ub[0], x[1] * ub[2] - x[2] * ub[1]);
+    let r = m.r(&x);
+    let cos = (x[3] / r).clamp(-1.0, 1.0);
+    let sin = (1.0 - cos * cos).sqrt().max(1e-9);
+    // θ est le même angle en Boyer-Lindquist et en Kerr-Schild : p_θ = u_μ ∂x^μ/∂θ à r et φ fixés.
+    let p_theta = cos / sin * (x[1] * ub[1] + x[2] * ub[2]) - r * sin * ub[3];
+    let q = p_theta * p_theta + cos * cos * (m.a() * m.a() * (1.0 - e * e) + lz * lz / (sin * sin));
+    (e, lz, q)
+}
+
+/// Sens du mouvement dans le repère de bord (droite, haut, avant), unitaire : la direction dans laquelle le vaisseau
+/// avance par rapport à l'observateur immobile sur place ; là où nul ne peut rester immobile (ergosphère, sous
+/// l'horizon), par rapport à l'observateur normal aux tranches de temps de Kerr-Schild. `None` si le vaisseau est
+/// lui-même immobile (moins de 10⁻⁶ c).
+pub fn sens_du_mouvement(m: &Kerr, etat: &Etat) -> Option<[f64; 3]> {
+    let x = etat.x;
+    let reference = u_statique(m, &x).unwrap_or_else(|| {
+        let gi = m.g_inv(&x);
+        let n = (-gi[0][0]).sqrt();
+        [-gi[0][0] / n, -gi[1][0] / n, -gi[2][0] / n, -gi[3][0] / n]
+    });
+    let gamma = -m.produit(&x, &reference, &etat.u);
+    let s = [
+        m.produit(&x, &reference, &etat.e[0]),
+        m.produit(&x, &reference, &etat.e[1]),
+        m.produit(&x, &reference, &etat.e[2]),
+    ];
+    let n = (s[0] * s[0] + s[1] * s[1] + s[2] * s[2]).sqrt();
+    (n.is_finite() && gamma.is_finite() && n > 1e-6 * gamma).then(|| [-s[0] / n, -s[1] / n, -s[2] / n])
+}
+
+/// Ce que devient le vaisseau si les moteurs restent coupés.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Issue {
+    /// Reste autour de l'astre (orbite liée, entre `r_min` et `r_max`).
+    Orbite,
+    /// Touche la surface de l'astre.
+    Surface,
+    /// Franchit l'horizon.
+    Horizon,
+    /// Part à l'infini (E ≥ 1 et s'éloigne).
+    Evasion,
+    /// Pas de verdict dans la durée calculée.
+    Indecise,
+}
+
+/// Trajectoire de chute libre calculée à l'avance depuis l'état courant.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Prevision {
+    /// Positions (x, y, z) successives, la première étant la position actuelle.
+    pub points: Vec<[f64; 3]>,
+    /// Ce que devient le vaisseau.
+    pub issue: Issue,
+    /// Plus petit rayon rencontré.
+    pub r_min: f64,
+    /// Plus grand rayon rencontré.
+    pub r_max: f64,
+    /// Temps de bord couvert par la prévision.
+    pub duree: f64,
+}
+
+/// Prévoit la chute libre du vaisseau (moteurs coupés) : au plus `n_max` points, espacés d'environ un cent-cinquantième
+/// de tour, jusqu'à un verdict (deux tours accomplis, surface, horizon, fuite).
+pub fn prevoir(m: &Kerr, etat: &Etat, r_surface: f64, n_max: usize) -> Prevision {
+    let mut e = *etat;
+    let energie = -m.abaisse(&e.x, &e.u)[0];
+    let r0 = m.r(&e.x);
+    let trou = r_surface <= 0.0;
+    let mut p = Prevision {
+        points: vec![[e.x[1], e.x[2], e.x[3]]],
+        issue: Issue::Indecise,
+        r_min: r0,
+        r_max: r0,
+        duree: 0.0,
+    };
+    let tau0 = e.tau;
+    let mut angle = 0.0;
+    let mut demi_tours = 0;
+    let mut sens = 0.0;
+    while p.points.len() < n_max.max(2) {
+        let r = m.r(&e.x);
+        let avant = [e.x[1], e.x[2], e.x[3]];
+        let sort = e.avancer(m, &Commande::COUPEE, 0.04 * r.max(1.0).powf(1.5), r_surface);
+        let r = m.r(&e.x);
+        if !r.is_finite() {
+            break;
+        }
+        let ici = [e.x[1], e.x[2], e.x[3]];
+        p.points.push(ici);
+        p.r_min = p.r_min.min(r);
+        p.r_max = p.r_max.max(r);
+        if sort == Sort::Surface {
+            p.issue = Issue::Surface;
+            break;
+        }
+        if sort == Sort::Singularite || (trou && r <= m.horizon()) {
+            p.issue = Issue::Horizon;
+            break;
+        }
+        let g = m.grad_r(&e.x);
+        let ur = g[0] * e.u[1] + g[1] * e.u[2] + g[2] * e.u[3];
+        if energie >= 1.0 && ur > 0.0 && r > 4.0 * r0 + 20.0 {
+            p.issue = Issue::Evasion;
+            break;
+        }
+        if ur * sens < 0.0 {
+            demi_tours += 1;
+        }
+        if ur != 0.0 {
+            sens = ur;
+        }
+        let (na, nb) = (
+            (avant[0] * avant[0] + avant[1] * avant[1] + avant[2] * avant[2]).sqrt(),
+            (ici[0] * ici[0] + ici[1] * ici[1] + ici[2] * ici[2]).sqrt(),
+        );
+        let c = (avant[0] * ici[0] + avant[1] * ici[1] + avant[2] * ici[2]) / (na * nb).max(1e-300);
+        angle += c.clamp(-1.0, 1.0).acos();
+        if energie < 1.0 && (angle > 4.2 * std::f64::consts::PI || demi_tours >= 4) {
+            p.issue = Issue::Orbite;
+            break;
+        }
+    }
+    if p.issue == Issue::Indecise && energie < 1.0 && demi_tours >= 2 {
+        p.issue = Issue::Orbite;
+    }
+    p.duree = e.tau - tau0;
+    p
+}
+
 /// Ce que les instruments de bord affichent. Tout est sans dimension (unités de M).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Mesures {

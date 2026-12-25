@@ -2,7 +2,7 @@
 //!
 //! Même cœur de calcul que l'application, compilé en WebAssembly. Le module n'importe rien de la page
 //! (ni fonction, ni mémoire) et n'échange avec elle que des nombres : la page appelle [`demarrer`], puis
-//! [`avancer`] (ou [`sur_place`]) à chaque image, [`orbite`] à la demande, et lit le résultat valeur par valeur avec [`valeur`]. Aucune adresse mémoire
+//! [`avancer`] (ou [`sur_place`]) à chaque image, [`orbite`] et [`prevoir`] à la demande, et lit le résultat valeur par valeur avec [`valeur`]. Aucune adresse mémoire
 //! ne traverse la frontière ; toute entrée non finie ou hors bornes est refusée ou bornée ici.
 //!
 //! Les 25 premières valeurs ont la disposition d'une image des films de la visite (voir l'outil
@@ -13,13 +13,18 @@
 #![allow(unsafe_code)]
 
 use ergosphere_coeur::metrique::Kerr;
-use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, horloge_lointaine, mesurer};
+use ergosphere_coeur::vaisseau::{
+    Commande, Etat, Issue, Prevision, Sort, constantes, horloge_lointaine, mesurer, prevoir as prevoir_coeur,
+    sens_du_mouvement,
+};
 use std::sync::Mutex;
 
 /// Numéro de la disposition des valeurs ; la page refuse un module qui n'annonce pas celui qu'elle attend.
-pub const DISPOSITION: i32 = 2;
+pub const DISPOSITION: i32 = 3;
 /// Nombre de valeurs lisibles par [`valeur`].
-pub const NOMBRE_VALEURS: i32 = 40;
+pub const NOMBRE_VALEURS: i32 = 45;
+/// Plus grand nombre de points d'une trajectoire prévue.
+const PREVISION_MAX: usize = 900;
 /// Plus grande durée de bord avancée en un appel (unités de GM/c³).
 const DUREE_MAX: f64 = 1.0e4;
 /// Plus grande accélération propre acceptée (unités de c⁴/GM).
@@ -40,6 +45,8 @@ struct Vol {
     mesures: Option<(f64, f64)>,
     /// Heure de l'horloge lointaine au départ.
     t0_loin: f64,
+    /// Dernière trajectoire prévue ([`prevoir`]).
+    prevision: Option<Prevision>,
 }
 
 static VOL: Mutex<Option<Vol>> = Mutex::new(None);
@@ -77,6 +84,7 @@ pub extern "C" fn demarrer(a: f64, surface: f64, x: f64, y: f64, z: f64, vx: f64
         courbure: None,
         mesures: None,
         t0_loin,
+        prevision: None,
     });
     1
 }
@@ -158,6 +166,44 @@ pub extern "C" fn sur_place(duree: f64) -> i32 {
     0
 }
 
+/// Calcule la trajectoire que suivra le vaisseau moteurs coupés, en au plus `n` points (bornés à 900), et la garde
+/// pour [`prevu`]. Renvoie le nombre de points, 0 si le vol est terminé, −1 si aucun vol n'est en cours.
+#[unsafe(no_mangle)]
+pub extern "C" fn prevoir(n: i32) -> i32 {
+    let Ok(mut garde) = VOL.lock() else { return -1 };
+    let Some(vol) = garde.as_mut() else { return -1 };
+    if vol.sort != Sort::EnVol {
+        vol.prevision = None;
+        return 0;
+    }
+    let p = prevoir_coeur(&vol.m, &vol.etat, vol.surface, (n.max(2) as usize).min(PREVISION_MAX));
+    let k = p.points.len() as i32;
+    vol.prevision = Some(p);
+    k
+}
+
+/// Lit la trajectoire prévue : 0 issue (0 orbite liée, 1 surface, 2 horizon, 3 fuite, 4 indécise), 1 plus petit
+/// rayon, 2 plus grand rayon, 3 temps de bord couvert, puis x, y, z de chaque point à partir de 4. NaN hors bornes.
+#[unsafe(no_mangle)]
+pub extern "C" fn prevu(i: i32) -> f64 {
+    let Ok(garde) = VOL.lock() else { return f64::NAN };
+    let Some(p) = garde.as_ref().and_then(|v| v.prevision.as_ref()) else { return f64::NAN };
+    match i {
+        0 => match p.issue {
+            Issue::Orbite => 0.0,
+            Issue::Surface => 1.0,
+            Issue::Horizon => 2.0,
+            Issue::Evasion => 3.0,
+            Issue::Indecise => 4.0,
+        },
+        1 => p.r_min,
+        2 => p.r_max,
+        3 => p.duree,
+        _ if i >= 4 => p.points.get(((i - 4) / 3) as usize).map_or(f64::NAN, |q| q[((i - 4) % 3) as usize]),
+        _ => f64::NAN,
+    }
+}
+
 /// Valeur numéro `i` de l'état courant, ou NaN (pas de vol, numéro hors bornes, grandeur sans objet).
 ///
 /// 0–2 position ; 3–18 covecteurs u, droite, haut, avant ; 19–22 −Γ^μ_αβ u^α u^β ; 23 invariant de
@@ -165,7 +211,8 @@ pub extern "C" fn sur_place(duree: f64) -> i32 {
 /// 28–31 quadri-accélération des moteurs ; 32 poussée de sur-place ; 33 vitesse pour un observateur
 /// immobile ; 34 dr/dτ ; 35 rapidité dépensée ; 36 sort (0 en vol, 1 surface, 2 singularité) ; 37 horizon ;
 /// 38 temps écoulé sur l'horloge lointaine depuis le départ (infini sous l'horizon) ; 39 dτ/dt, temps de bord par
-/// seconde lointaine.
+/// seconde lointaine ; 40–42 sens du mouvement dans le repère de bord (droite, haut, avant ; nul immobile) ;
+/// 43 moment cinétique L_z ; 44 constante de Carter Q.
 #[unsafe(no_mangle)]
 pub extern "C" fn valeur(i: i32) -> f64 {
     let Ok(mut garde) = VOL.lock() else { return f64::NAN };
@@ -213,6 +260,9 @@ pub extern "C" fn valeur(i: i32) -> f64 {
             let (t, taux) = horloge_lointaine(m, e);
             if i == 38 { t - vol.t0_loin } else { taux }
         }
+        40..=42 => sens_du_mouvement(m, e).map_or(0.0, |d| d[(i - 40) as usize]),
+        43 => constantes(m, e).1,
+        44 => constantes(m, e).2,
         _ => f64::NAN,
     }
 }
@@ -341,6 +391,43 @@ mod tests {
         assert_eq!(orbite(), 0);
         assert!(valeur(38).is_infinite() && valeur(39) == 0.0);
         arreter();
+    }
+
+    #[test]
+    fn trajectoire_prevue_sens_du_mouvement_et_constantes() {
+        let _g = SERIE.lock();
+        arreter();
+        assert_eq!(prevoir(100), -1);
+        assert!(prevu(0).is_nan());
+        assert_eq!(depart_orbite(10.0), 1);
+        assert!(prevu(0).is_nan());
+        let n = prevoir(1_000_000);
+        assert!(n > 100 && n <= 900);
+        assert_eq!(prevu(0), 0.0);
+        assert!((prevu(1) - 10.0).abs() < 1e-6 && (prevu(2) - 10.0).abs() < 1e-6 && prevu(3) > 100.0);
+        // premier point : la position actuelle ; hors bornes : NaN ; le vol lui-même n'a pas bougé
+        assert_eq!((prevu(4), prevu(5), prevu(6)), (valeur(0), valeur(1), valeur(2)));
+        assert!(prevu(4 + 3 * n).is_nan() && prevu(-1).is_nan() && prevu(i32::MAX).is_nan());
+        assert_eq!(valeur(26), 0.0);
+        // constantes : L_z² = r²/(r − 3), Q = 0 ; sens du mouvement unitaire, sur le côté
+        assert!((valeur(43).powi(2) - 100.0 / 7.0).abs() < 1e-9 && valeur(44).abs() < 1e-12);
+        let d = [valeur(40), valeur(41), valeur(42)];
+        assert!((d[0] * d[0] + d[1] * d[1] + d[2] * d[2] - 1.0).abs() < 1e-12 && d[0].abs() > 0.99);
+        // pousser dans le sens du mouvement fait monter l'énergie, et la prévision s'élargit
+        let e0 = -valeur(3);
+        for _ in 0..20 {
+            avancer(1.0, 2e-3, valeur(40), valeur(41), valeur(42), 1);
+        }
+        assert!(-valeur(3) > e0 + 1e-3);
+        assert!(prevoir(900) > 0 && prevu(2) > 11.0);
+        // immobile : pas de sens du mouvement, et la prévision annonce la chute
+        assert_eq!(demarrer(0.0, 0.0, 10.0, 0.0, 0.0, 0.0, 0.0, 0.0), 1);
+        assert_eq!((valeur(40), valeur(41), valeur(42)), (0.0, 0.0, 0.0));
+        assert!(prevoir(900) > 0);
+        assert_eq!(prevu(0), 2.0);
+        assert_eq!(prevoir(-5), 2);
+        arreter();
+        assert!(prevu(0).is_nan());
     }
 
     #[test]
