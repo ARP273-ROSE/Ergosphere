@@ -86,7 +86,9 @@ jobs:
               curl -sSfL -o g.zip "$base/Godot_v${GODOT_VERSION}_linux.x86_64.zip" && unzip -q g.zip
               echo "GODOT=$PWD/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV" ;;
             windows)
-              curl -sSfL -o g.zip "$base/Godot_v${GODOT_VERSION}_win64.exe.zip" && unzip -q g.zip
+              curl -sSfL -o g.zip "$base/Godot_v${GODOT_VERSION}_win64.exe.zip"
+              # tar de Windows : lit les zip, toujours présent (unzip a disparu de l'image de GitHub)
+              "$(cygpath "$SYSTEMROOT")/System32/tar.exe" -xf g.zip
               echo "GODOT=$PWD/Godot_v${GODOT_VERSION}_win64_console.exe" >> "$GITHUB_ENV" ;;
           esac
       # Godot ouvre le projet et charge la liaison : une bibliothèque refusée laisse une erreur dans le journal.
