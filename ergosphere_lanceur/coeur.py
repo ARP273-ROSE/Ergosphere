@@ -237,7 +237,17 @@ def commande_visite(langue: str = "fr") -> list[str] | None:
     return [*jeu, "--", "--visite", f"--langue={langue}"]
 
 
-def commande_jeu(astre: str, depart: str = "orbite", r0: float = 12.0, rotation: float | None = None,
+def commande_ecole(langue: str = "fr") -> list[str] | None:
+    """Ligne de commande de l'école de pilotage : huit leçons autour de Sagittarius A* (None si la scène manque)."""
+    if langue not in ("fr", "en"):
+        raise ValueError("réglage invalide")
+    jeu = trouver_jeu()
+    if jeu is None:
+        return None
+    return [*jeu, "--", "--ecole", f"--langue={langue}"]
+
+
+def commande_jeu(astre: str, depart: str = "orbite", r0: float = 30.0, rotation: float | None = None,
                  langue: str = "fr", masse_tonnes: float = 1000.0, qualite: int | None = None,
                  disque_froid: bool | None = None, vitesse: float | None = None,
                  inclinaison: float | None = None, niveau: int | None = None) -> list[str] | None:

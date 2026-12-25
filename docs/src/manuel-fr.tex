@@ -135,7 +135,7 @@ stable à 6 (sans rotation), quel que soit l'astre.
 
 \subsection{L'écran}
 
-\capture{vol_cygnus.jpg}{Autour de Cygnus X-1 et de son disque d'accrétion, vus de 300~GM/c². À gauche les instruments, à droite les schémas et le cours, en bas le rappel des touches.}
+\capture{vol_cygnus.jpg}{Autour de Cygnus X-1 et de son disque d'accrétion, vus de 300~GM/c². À gauche les instruments, à droite les schémas de pilotage, en bas les commandes.}
 
 \subsection{Ce qu'on voit autour de l'astre}
 
@@ -173,8 +173,9 @@ sature alors en blanc), \touche{D} retire le disque.
 
 \subsection{Les commandes}
 
-Le vol commence en \textbf{pilotage assisté} : le vaisseau regarde toujours l'astre, et un bandeau en haut de
-l'écran dit si l'on s'approche ou si l'on s'éloigne. \touche{F} passe en pilotage libre (on oriente soi-même le
+Le vol commence en \textbf{pilotage assisté} : la vue suit l'astre, et un bandeau en haut de l'écran dit si l'on
+s'approche ou si l'on s'éloigne, puis ce qui arrivera \emph{moteurs coupés} (orbite, fuite, chute). Les commandes
+sont aussi des boutons en bas de l'écran ; \touche{F1} rappelle toutes les touches. \touche{F} passe en pilotage libre (on oriente soi-même le
 vaisseau), \touche{C} y ramène le regard sur l'astre.
 
 \begin{center}
@@ -184,9 +185,13 @@ vaisseau), \touche{C} y ramène le regard sur l'astre.
 \toprule
 \rowcolor{lightblue}\textbf{Touche} & \textbf{Effet} \\
 \midrule
-\touche{$\leftarrow$} \touche{$\rightarrow$} \touche{$\uparrow$} \touche{$\downarrow$} & assisté : pousser de côté, vers l'astre, à l'opposé ; libre : orienter le vaisseau \\
+\touche{$\leftarrow$} / \touche{$\rightarrow$} & assisté : freiner / accélérer, le long du mouvement ; libre : orienter le vaisseau \\
+\touche{$\uparrow$} / \touche{$\downarrow$} & assisté : pousser vers l'astre / à l'opposé ; libre : orienter le vaisseau \\
+\touche{B} / \touche{S} & se mettre en orbite circulaire ici / rester sur place \\
+\touche{L} & école de pilotage (\touche{Entrée} : leçon suivante, \touche{Retour arrière} : précédente) \\
+\touche{F1} & aide : toutes les touches \\
 \touche{A} \touche{E} & roulis (pilotage libre) \\
-\touche{Espace} / \touche{X} & assisté : pousser vers l'astre / à l'opposé ; libre : pousser vers l'avant / freiner \\
+\touche{Espace} / \touche{X} & pilotage libre : pousser vers l'avant / vers l'arrière \\
 \touche{F} / \touche{C} & pilotage assisté ou libre / regarder l'astre \\
 \touche{K} & afficher ou masquer le cockpit (nez en vue avant, tuyères en vue arrière, flamme à l'opposé de la poussée) \\
 \touche{Page haut} \touche{Page bas} & multiplier ou diviser la poussée par dix \\
@@ -196,7 +201,7 @@ vaisseau), \touche{C} y ramène le regard sur l'astre.
 \touche{D} & retirer ou remettre le disque, pour voir tout le mirage des étoiles \\
 \touche{O} \touche{P} & exposer plus ou moins, comme sur un appareil photo \\
 \touche{M} & ajouter ou retirer la photographie de la Voie lactée \\
-\touche{G} & afficher ou masquer les schémas (les quatre sont visibles ensemble si l'écran est assez haut) \\
+\touche{G} & schémas : pilotage, puis espace-temps et cours, puis masqués \\
 \touche{N} & niveau du cours (1, 2 ou 3) \\
 \touche{H} & instruments : l'essentiel, puis tout, puis masqués \\
 \touche{Q} & équations en direct : métrique, quadrivitesse, équation géodésique, grandeurs conservées et courbure, avec leurs valeurs du moment et la séance du cours correspondante \\
@@ -207,9 +212,44 @@ vaisseau), \touche{C} y ramène le regard sur l'astre.
 \end{center}
 
 \begin{info}[Le vaisseau ne tourne pas tout seul]
-Sans commande, le vaisseau garde la direction de ses gyroscopes. En orbite, l'astre sort donc
+En pilotage libre, sans commande, le vaisseau garde la direction de ses gyroscopes. En orbite, l'astre sort donc
 peu à peu du champ : ce n'est pas un défaut, il faut tourner le vaisseau pour le retrouver.
 \end{info}
+
+\begin{info}[Pourquoi la vue ne regarde pas tout à fait devant le nez]
+À grande vitesse, l'aberration décale tout ce qu'on voit vers l'avant du mouvement : à 0,3~$c$ de côté, l'astre
+apparaît à 18° de sa direction vraie. La vue assistée regarde l'astre là où on le \emph{voit} ; le nez du vaisseau
+vise sa direction vraie. Le repère \emph{cap} montre où l'on va, \emph{arrière} d'où l'on vient.
+\end{info}
+
+\subsection{L'école de pilotage}
+
+\capture{ecole.jpg}{Leçon 2, « freiner pour descendre » : à gauche le but et sa jauge, à droite la trajectoire prévue (tirets) et le potentiel effectif.}
+
+Près d'un astre, les réflexes trompent : pousser vers lui ne fait pas descendre durablement, freiner fait aller plus
+vite. Huit leçons (\touche{L}, ou le bouton du lanceur) l'apprennent autour de Sagittarius~A*, au départ d'une orbite
+circulaire à 30~GM/c². Chaque but est vérifié par le calcul sur l'état réel du vol.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{4.9cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Leçon} & \textbf{Ce qu'on apprend} \\
+\midrule
+1. Ne touchez à rien & une orbite est une chute libre : un quart de tour sans carburant \\
+2. Freiner pour descendre & freiner ici abaisse l'orbite de l'autre côté \\
+3. Arrondir l'orbite en bas & freiner de nouveau, seulement autour du point bas (transfert de Hohmann) \\
+4. Accélérer pour monter & l'énergie $E$ monte, le point haut s'éloigne ; à $E = 1$ on ne revient plus \\
+5. Rester sur place & il faut pousser sans arrêt ; comparer les deux horloges \\
+6. La dernière orbite stable & sous 6~GM/c², plus de cuvette dans le potentiel : plus d'orbite stable \\
+7. S'échapper & accélérer dans le sens du mouvement, là où l'on va déjà vite \\
+8. Franchir l'horizon & rien de spécial à bord ; vu de loin, on n'y arrive jamais \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Si l'on se perd : \touche{B} remet sur une orbite circulaire, \touche{S} immobilise, \touche{R} recommence.
 
 \subsection{Lire les instruments}
 
@@ -250,7 +290,11 @@ $c$ ; ce que vous prenez dans l'espace, vous le perdez dans le temps \\
 \textbf{Espace-temps} & votre ligne d'univers et les cônes de lumière, qui basculent vers l'astre
 et se referment à l'horizon \\
 \textbf{Vue de dessus} & la trajectoire, l'horizon, l'ergosphère, l'orbite de la lumière et la
-dernière orbite stable \\
+dernière orbite stable ; en tirets, la trajectoire à venir moteurs coupés, une croix rouge si elle finit en chute \\
+\textbf{Potentiel effectif} & la courbe $V(r)$ et le niveau d'énergie $E$ : le vaisseau va et vient là où $E$ est
+au-dessus de la courbe et rebrousse chemin là où il la touche ; si la bosse passe sous $E$, plus rien ne le retient \\
+\textbf{Équation radiale} & $(dr/d\tau)^2 = E^2 - (1 - 2GM/rc^2)(1 + L^2/r^2c^2)$, ou l'équation de Carter avec
+rotation ; le membre de droite et la vitesse mesurée sur la trajectoire sont calculés séparément \\
 \textbf{Courbure de l'espace} & l'entonnoir de Flamm (trou noir sans rotation) : les distances
 radiales s'allongent près de l'astre \\
 \textbf{Entraînement de l'espace} & pour un trou noir en rotation : à quelle vitesse l'espace

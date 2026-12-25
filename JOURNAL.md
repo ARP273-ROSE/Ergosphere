@@ -1,6 +1,16 @@
 # Journal
 
-## Non publié
+## 0.2.0 — école de pilotage et trajectoire prévue (25/12/2026)
+
+- **École de pilotage** (touche L, ou bouton du lanceur) : huit leçons, chacune avec un but vérifié par le cœur sur l'état réel du vol (freiner pour descendre, arrondir l'orbite, monter, rester sur place, dernière orbite stable, s'échapper, franchir l'horizon). Un test pilote le vaisseau et réussit les leçons par le geste qu'elles indiquent.
+- **Commandes** : ← freine et → accélère le long du mouvement ; B met en orbite circulaire, S tient sur place ; mêmes commandes en boutons à la souris ; F1 rappelle les touches. Poussée de départ dix fois plus douce, départ à r = 30.
+- **Trajectoire prévue moteurs coupés**, en tirets sur la vue de dessus, et son verdict en une phrase (orbite, fuite, chute et dans combien de temps).
+- **Potentiel effectif** et **équation du mouvement radial** (Schwarzschild, Carter pour un trou noir en rotation), les deux membres calculés séparément.
+- **La vue suit l'astre là où on le voit** : l'aberration le décentrait (18° à 0,3 c). Repères « cap » et « arrière ».
+- **Disque d'accrétion** : assombrissement vers le bord d'une atmosphère diffusante (Chandrasekhar), angle exact dans le repère du gaz. Tramage d'un demi-niveau contre les marches des dégradés lents.
+- Schémas sans halo ni transparence, panneaux opaques, parenthèses des formules à la hauteur des fractions, puissances de dix en exposants (10⁷ et non 10^7).
+- Corrigé : les instruments restaient affichés pendant la visite guidée ; interface trop grande sur un petit écran.
+- La désinstallation (Windows) demande s'il faut aussi effacer les réglages ; par défaut, non.
 
 - **Cœur** : constantes du mouvement `constantes` (E, L_z, constante de Carter Q), `sens_du_mouvement` (direction du mouvement dans le repère de bord), `prevoir` (chute libre calculée à l'avance : points, issue, rayons extrêmes). Module navigateur : `prevoir`, `prevu`, valeurs 40–44, disposition 3. Outil `visite` : table couleur → température (`table_inverse`).
 - **Vol pour le navigateur** (`crates/ergosphere-web`, `outils/construire_web.sh`) : le cœur de calcul compilé en WebAssembly pour la page « Autour d'un trou noir » de Coupole Web. Le module n'importe rien et n'échange que des nombres ; ses entrées sont bornées.

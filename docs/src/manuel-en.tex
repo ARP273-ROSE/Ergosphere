@@ -133,7 +133,7 @@ body.
 
 \subsection{The screen}
 
-\capture{vol_cygnus_en.jpg}{Around Cygnus X-1 and its accretion disc, seen from 300~GM/c². On the left the instruments, on the right the diagrams and the course, at the bottom the key reminder.}
+\capture{vol_cygnus_en.jpg}{Around Cygnus X-1 and its accretion disc, seen from 300~GM/c². On the left the instruments, on the right the piloting diagrams, at the bottom the controls.}
 
 \subsection{What you see around the body}
 
@@ -171,8 +171,9 @@ billions of times fainter; \touche{O} exposes more (the disc then saturates to w
 
 \subsection{The controls}
 
-The flight starts in \textbf{assisted flight}: the ship always faces the body, and a banner at the top of the
-screen says whether you are getting closer or moving away. \touche{F} switches to free flight (you turn the ship
+The flight starts in \textbf{assisted flight}: the view follows the body, and a banner at the top of the screen says
+whether you are getting closer or moving away, then what will happen \emph{with the engines off} (orbit, escape,
+fall). The controls are also buttons at the bottom of the screen; \touche{F1} lists every key. \touche{F} switches to free flight (you turn the ship
 yourself), where \touche{C} brings the view back onto the body.
 
 \begin{center}
@@ -182,9 +183,13 @@ yourself), where \touche{C} brings the view back onto the body.
 \toprule
 \rowcolor{lightblue}\textbf{Key} & \textbf{Effect} \\
 \midrule
-\touche{$\leftarrow$} \touche{$\rightarrow$} \touche{$\uparrow$} \touche{$\downarrow$} & assisted: thrust sideways, towards the body, away from it; free: turn the ship \\
+\touche{$\leftarrow$} / \touche{$\rightarrow$} & assisted: brake / speed up, along the motion; free: turn the ship \\
+\touche{$\uparrow$} / \touche{$\downarrow$} & assisted: thrust towards the body / away from it; free: turn the ship \\
+\touche{B} / \touche{S} & go into a circular orbit here / hover \\
+\touche{L} & flight school (\touche{Enter}: next lesson, \touche{Backspace}: previous) \\
+\touche{F1} & help: every key \\
 \touche{A} \touche{E} & roll (free flight) \\
-\touche{Space} / \touche{X} & assisted: thrust towards the body / away; free: thrust forwards / brake \\
+\touche{Space} / \touche{X} & free flight: thrust forwards / backwards \\
 \touche{F} / \touche{C} & assisted or free flight / face the body \\
 \touche{K} & show or hide the cockpit (nose in front view, nozzles in rear view, flame opposite to the thrust) \\
 \touche{PgUp} \touche{PgDn} & multiply or divide the thrust by ten \\
@@ -194,7 +199,7 @@ yourself), where \touche{C} brings the view back onto the body.
 \touche{D} & remove the disc or put it back, to see the whole mirage of the stars \\
 \touche{O} \touche{P} & expose more or less, as on a camera \\
 \touche{M} & add or remove the photograph of the Milky Way \\
-\touche{G} & show or hide the diagrams (all four are visible together if the screen is tall enough) \\
+\touche{G} & diagrams: piloting, then spacetime and course, then hidden \\
 \touche{N} & course level (1, 2 or 3) \\
 \touche{H} & instruments: the essentials, then everything, then hidden \\
 \touche{Q} & live equations: metric, four-velocity, geodesic equation, conserved quantities and curvature, with their current values and the matching course session \\
@@ -205,10 +210,45 @@ yourself), where \touche{C} brings the view back onto the body.
 \end{center}
 
 \begin{info}[The ship does not turn by itself]
-With no command, the ship keeps the direction of its gyroscopes. On an orbit, the body therefore
+In free flight, with no command, the ship keeps the direction of its gyroscopes. On an orbit, the body therefore
 drifts out of view little by little: this is not a fault, you have to turn the ship to find it
 again.
 \end{info}
+
+\begin{info}[Why the view is not quite straight ahead of the nose]
+At high speed, aberration shifts everything you see towards the front of the motion: at 0.3~$c$ sideways, the body
+appears 18° away from its true direction. The assisted view looks at the body where you \emph{see} it; the nose of the
+ship points at its true direction. The \emph{heading} mark shows where you are going, \emph{behind} where you come from.
+\end{info}
+
+\subsection{The flight school}
+
+\capture{ecole_en.jpg}{Lesson 2, ``brake to go down'': on the left the goal and its gauge, on the right the predicted path (dashes) and the effective potential.}
+
+Near a body, instincts mislead: thrusting towards it does not lower you for long, braking makes you go faster. Eight
+lessons (\touche{L}, or the launcher button) teach this around Sagittarius~A*, starting from a circular orbit at
+30~GM/c². Each goal is checked by computation on the actual state of the flight.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{4.9cm}X@{}}
+\toprule
+\rowcolor{lightblue}\textbf{Lesson} & \textbf{What you learn} \\
+\midrule
+1. Hands off & an orbit is free fall: a quarter turn without fuel \\
+2. Brake to go down & braking here lowers the orbit on the far side \\
+3. Round the orbit off down below & brake again, only around the low point (Hohmann transfer) \\
+4. Speed up to climb & the energy $E$ rises, the high point moves out; at $E = 1$ you do not come back \\
+5. Hover & you must thrust all the time; compare the two clocks \\
+6. The last stable orbit & below 6~GM/c² the potential has no well left: no stable orbit any more \\
+7. Escape & speed up along the motion, where you are already fast \\
+8. Cross the horizon & nothing special on board; seen from afar, you never get there \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+If you get lost: \touche{B} puts you back on a circular orbit, \touche{S} hovers, \touche{R} restarts.
 
 \subsection{Reading the instruments}
 
@@ -249,7 +289,11 @@ take through space, you lose through time \\
 \textbf{Spacetime} & your worldline and the light cones, which tip towards the body and close up
 at the horizon \\
 \textbf{View from above} & the trajectory, the horizon, the ergosphere, the photon orbit and the
-last stable orbit \\
+last stable orbit; dashed, the path ahead with the engines off, with a red cross if it ends in a fall \\
+\textbf{Effective potential} & the curve $V(r)$ and the energy level $E$: the ship moves where $E$ is above the
+curve and turns back where it touches it; if the bump drops below $E$, nothing holds the ship \\
+\textbf{Radial equation} & $(dr/d\tau)^2 = E^2 - (1 - 2GM/rc^2)(1 + L^2/r^2c^2)$, or Carter's equation with spin; the
+right-hand side and the speed measured on the path are computed separately \\
 \textbf{Curvature of space} & Flamm's funnel (non-spinning black hole): radial distances lengthen
 near the body \\
 \textbf{Dragging of space} & for a spinning black hole: how fast space itself turns, depending on

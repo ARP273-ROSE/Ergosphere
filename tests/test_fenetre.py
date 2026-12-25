@@ -111,7 +111,7 @@ def test_bornes_du_depart(app, prete):
     w = prete
     _choisir(w, "sgr_a")
     assert w.rotation.isEnabled() and w.rotation.value() == 0.0 and w.rotation.maximum() == coeur.ROTATION_MAX
-    assert w.rayon.value() == 12.0 and w.rayon.minimum() == pytest.approx(3.06)      # orbite : au-dessus de l'orbite de la lumière
+    assert w.rayon.value() == 30.0 and w.rayon.minimum() == pytest.approx(3.06)      # orbite : au-dessus de l'orbite de la lumière
     assert not w.disque_froid.isEnabled()
     _donnee(w.depart, "chute")
     assert w.rayon.minimum() == pytest.approx(2.04)
@@ -131,7 +131,7 @@ def test_bornes_du_depart(app, prete):
     assert not w.rotation.isEnabled() and w.rotation_choisie() is None
     assert not w.disque_froid.isEnabled() and not w.disque_froid.isChecked()
     surface = w.astre_choisi()["rayon_geometrique"]
-    assert w.rayon.minimum() == pytest.approx(1.05 * surface, abs=1e-3) and w.rayon.value() == 12.0
+    assert w.rayon.minimum() == pytest.approx(1.05 * surface, abs=1e-3) and w.rayon.value() == 30.0
     w.rayon.setValue(1.0)
     assert w.rayon.value() > surface                                                 # jamais sous la surface
     _choisir(w, "soleil")

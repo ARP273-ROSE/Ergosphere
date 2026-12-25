@@ -405,6 +405,22 @@ pub fn sens_du_mouvement(m: &Kerr, etat: &Etat) -> Option<[f64; 3]> {
     (n.is_finite() && gamma.is_finite() && n > 1e-6 * gamma).then(|| [-s[0] / n, -s[1] / n, -s[2] / n])
 }
 
+/// Direction du repère de bord (droite, haut, avant) où l'on VOIT le centre de l'astre, aberration comprise : à
+/// l'opposé de la propagation du rayon lumineux principal sortant, k ∝ (r² + a² + 2r) ∂_t + Δ ∂_r + 2a ∂_φ
+/// (Kerr-Schild). Sans rotation c'est exactement le rayon radial ; à grande vitesse de côté, l'astre apparaît
+/// décalé vers l'avant du mouvement par rapport à sa direction « vraie ».
+pub fn direction_apparente(m: &Kerr, etat: &Etat) -> [f64; 3] {
+    let x = etat.x;
+    let (r, a) = (m.r(&x), m.a());
+    let (_, l) = m.champs([x[1], x[2], x[3]]);
+    let delta = r * r - 2.0 * r + a * a;
+    let k =
+        [r * r + a * a + 2.0 * r, delta * l[0] - 2.0 * a * x[2], delta * l[1] + 2.0 * a * x[1], delta * l[2]];
+    let s = [m.produit(&x, &k, &etat.e[0]), m.produit(&x, &k, &etat.e[1]), m.produit(&x, &k, &etat.e[2])];
+    let n = (s[0] * s[0] + s[1] * s[1] + s[2] * s[2]).sqrt();
+    if n.is_finite() && n > 0.0 { [-s[0] / n, -s[1] / n, -s[2] / n] } else { [0.0, 0.0, 1.0] }
+}
+
 /// Ce que devient le vaisseau si les moteurs restent coupés.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Issue {
@@ -651,5 +667,33 @@ pub fn mesurer(m: &Kerr, etat: &Etat) -> Mesures {
         t_loin_vu: x[0] + r,
         marees,
         marees_propres: valeurs_propres(&marees),
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::panic)]
+mod tests {
+    use super::*;
+
+    /// Le rayon principal est de genre lumière ; immobile, l'astre est droit devant ; en orbite, il est décalé vers
+    /// l'avant du mouvement de l'angle d'aberration, sin δ = v.
+    #[test]
+    fn direction_apparente_de_l_astre() {
+        for (a, pos) in [(0.0, [9.0, 2.0, 1.0]), (0.9, [4.0, -3.0, 2.0]), (0.998, [1.2, 0.3, 0.4])] {
+            let m = Kerr::new(a);
+            let x = [0.0, pos[0], pos[1], pos[2]];
+            let (r, l) = (m.r(&x), m.champs(pos).1);
+            let d = r * r - 2.0 * r + a * a;
+            let t = r * r + a * a + 2.0 * r;
+            let k = [t, d * l[0] - 2.0 * a * x[2], d * l[1] + 2.0 * a * x[1], d * l[2]];
+            assert!(m.produit(&x, &k, &k).abs() < 1e-10 * t * t, "a = {a}");
+        }
+        let m = Kerr::new(0.0);
+        let d = direction_apparente(&m, &Etat::statique(&m, [12.0, 0.0, 0.0]).unwrap());
+        assert!((d[2] - 1.0).abs() < 1e-12);
+        let e = Etat::orbite_circulaire(&m, 12.0).unwrap();
+        let (d, s) = (direction_apparente(&m, &e), sens_du_mouvement(&m, &e).unwrap());
+        let v = mesurer(&m, &e).v_statique.unwrap();
+        assert!((d[0] * s[0] + d[1] * s[1] + d[2] * s[2] - v).abs() < 1e-9, "{d:?} {s:?} {v}");
     }
 }

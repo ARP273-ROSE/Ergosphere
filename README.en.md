@@ -12,6 +12,8 @@ general relativity, computed live.
 - **On the instruments**: ship clock and distant clock (computed, and as actually seen), local
   speeds, thrust needed to hover, head-to-feet tidal forces, energy needed to leave — compared
   with a power plant, world production, the Sun.
+- **Flight school**: eight lessons, from “hands off” to “cross the horizon”, with the predicted path, the
+  effective potential and the equation of motion checked live.
 - **Trip calculator**: ship time to reach Andromeda at 1 g, and what it costs.
 
 Physics comes first: what is exact, what is approximate and how each result is checked is

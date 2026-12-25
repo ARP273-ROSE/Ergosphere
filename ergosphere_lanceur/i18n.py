@@ -210,6 +210,10 @@ TEXTES: dict[str, dict[str, str]] = {
     "bouton.visite.aide": {"fr": "Neuf étapes commentées à l'écran ; Espace passe à la suivante.",
                            "en": "Nine steps with on-screen captions; Space moves to the next."},
     "etat.visite_lancee": {"fr": "Visite guidée ouverte", "en": "Guided tour opened"},
+    "bouton.ecole": {"fr": "École de pilotage (huit leçons)", "en": "Flight school (eight lessons)"},
+    "bouton.ecole.aide": {"fr": "Freiner pour descendre, accélérer pour monter, s'échapper, franchir l'horizon : un but à la fois.",
+                          "en": "Brake to go down, speed up to climb, escape, cross the horizon: one goal at a time."},
+    "etat.ecole_lancee": {"fr": "École de pilotage ouverte", "en": "Flight school opened"},
     "bouton.observer": {"fr": "Observer", "en": "Observe"},
     "etat.lentille_lancee": {"fr": "Lentille gravitationnelle ouverte", "en": "Gravitational lens opened"},
     # ------------------------------------------------------------------ astres

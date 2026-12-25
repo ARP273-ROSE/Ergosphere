@@ -19,6 +19,7 @@ from .i18n import ABSENT, LANGUES, definir_langue, duree, langue, longueur, nomb
 
 RACINE = Path(__file__).resolve().parent.parent
 RAYON_AVEC_DISQUE = 300.0         # GM/c² : assez loin pour voir le disque d'accrétion s'éteindre vers le large
+RAYON_VOL = 30.0                  # GM/c² : assez haut pour piloter sans tomber, assez bas pour voir le mirage
 RAYON_PAR_DEFAUT = 12.0           # GM/c² : au large de la dernière orbite stable d'un trou noir sans rotation
 MOTEURS = (("photons", 1.0), ("fusion", 0.1), ("libre", None))
 # Seuils du verdict de marée, en g entre la tête et les pieds : des ordres de grandeur pour situer
@@ -343,7 +344,7 @@ class Fenetre(QtWidgets.QMainWindow):
         self.depart = QtWidgets.QComboBox()
         self.depart.currentIndexChanged.connect(lambda *_: self._borner_rayon())
         formulaire.addRow(self._etiquette("vol.depart"), self.depart)
-        self.rayon = self._nombre(0.1, 1e13, RAYON_PAR_DEFAUT)
+        self.rayon = self._nombre(0.1, 1e13, RAYON_VOL)
         self.rayon.valueChanged.connect(lambda *_: self._afficher_aide_rayon())
         formulaire.addRow(self._etiquette("vol.rayon"), self.rayon)
         self.aide_rayon = QtWidgets.QLabel()
@@ -370,6 +371,9 @@ class Fenetre(QtWidgets.QMainWindow):
         boite.addLayout(formulaire)
         boite.addStretch(1)
         droite.addWidget(carte, 1)
+        self.btn_ecole = QtWidgets.QPushButton()
+        self.btn_ecole.clicked.connect(self.apprendre)
+        droite.addWidget(self.btn_ecole)
         self.btn_visite = QtWidgets.QPushButton()
         self.btn_visite.clicked.connect(self.visiter)
         droite.addWidget(self.btn_visite)
@@ -475,6 +479,12 @@ class Fenetre(QtWidgets.QMainWindow):
             return
         self._demarrer_jeu(coeur.commande_visite(langue=langue()), tr("etat.visite_lancee"))
 
+    def apprendre(self):
+        """Ouvre l'école de pilotage : huit leçons, chacune avec un but vérifié sur le vol."""
+        if self._jeu is not None:
+            return
+        self._demarrer_jeu(coeur.commande_ecole(langue=langue()), tr("etat.ecole_lancee"))
+
     def _construire_menus(self):
         barre = self.menuBar()
         barre.clear()
@@ -542,6 +552,8 @@ class Fenetre(QtWidgets.QMainWindow):
         self.disque_froid.setText(tr("vol.disque_froid"))
         self.disque_froid.setToolTip(tr("vol.disque_froid.aide"))
         self.btn_lancer.setText(tr("bouton.lancer"))
+        self.btn_ecole.setText(tr("bouton.ecole"))
+        self.btn_ecole.setToolTip(tr("bouton.ecole.aide"))
         self.btn_visite.setText(tr("bouton.visite"))
         self.btn_visite.setToolTip(tr("bouton.visite.aide"))
         self._garnir(self.depart, [(tr(f"depart.{d}"), d) for d in coeur.DEPARTS])
@@ -639,7 +651,7 @@ class Fenetre(QtWidgets.QMainWindow):
     def _rayon_propose(astre: dict, mini: float, en_vol: bool = True) -> float:
         surface = float(astre.get("rayon_geometrique") or 0.0)
         # Autour d'un disque d'accrétion, on part du large : de près on est dedans et on n'en voit rien.
-        large = RAYON_AVEC_DISQUE if en_vol and astre.get("disque") else RAYON_PAR_DEFAUT
+        large = (RAYON_AVEC_DISQUE if astre.get("disque") else RAYON_VOL) if en_vol else RAYON_PAR_DEFAUT
         return max(large, 1.5 * surface, mini)
 
     def rotation_choisie(self) -> float | None:

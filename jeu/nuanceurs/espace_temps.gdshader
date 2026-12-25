@@ -327,13 +327,18 @@ void fragment() {
 				float lv = 1.0 + dot(l, vit);
 				float norme = -1.0 + dot(vit, vit) + (2.0 / rc) * lv * lv;
 				float ut = inversesqrt(max(-norme, 1.0e-6));
-				float g = -echelle / (ut * (pt + dot(ph, vit)));
+				float e_gaz = -ut * (pt + dot(ph, vit));     // énergie du photon pour le gaz
+				float g = echelle / e_gaz;
 				// Température locale : flux relativiste de Page et Thorne (1974), tabulé par le cœur.
 				float u = log(rc / disque_rin) / log(disque_rout / disque_rin);
 				float temp = texture(disque_profil, vec2((u * float(disque_n - 1) + 0.5) / float(disque_n), 0.5)).r;
 				// Disque opaque : corps noir à la température locale, vu avec le décalage g (I_ν/ν³ invariant).
 				// Aucun habillage : ni grain, ni bord adouci.
-				couleur = emission(disque_facteur * temp * max(g, 0.0));
+				// Atmosphère diffusante (électrons libres) : plus brillante vue de face que rasante, loi de
+				// Chandrasekhar I ∝ 1 + 2,06 μ, à flux égal (disque.rs::assombrissement). La normale est ∂_z,
+				// unitaire dans le plan équatorial : μ est exact, |k_z| / énergie, dans le repère du gaz.
+				float mu = clamp(abs(ph.z) / max(e_gaz, 1.0e-9), 0.0, 1.0);
+				couleur = emission(disque_facteur * temp * max(g, 0.0)) * (1.0 + 2.06 * mu) / 2.373333;
 				break;
 			}
 		}
@@ -388,5 +393,10 @@ void fragment() {
 
 	// Rendu : compression des hautes lumières puis codage gamma.
 	couleur = 1.0 - exp(-max(couleur, vec3(0.0)));
-	COLOR = vec4(pow(couleur, vec3(1.0 / 2.2)), 1.0);
+	couleur = pow(couleur, vec3(1.0 / 2.2));
+	// Tramage d'un demi-niveau : la sortie n'a que 256 niveaux par couleur, un dégradé lent y ferait des marches.
+	// Le noir pur (ombre, ciel vide) reste noir.
+	float trame = fract(52.9829189 * fract(dot(floor(UV / fwidth(UV)), vec2(0.06711056, 0.00583715)))) - 0.5;
+	couleur += step(1.0e-3, couleur) * trame / 255.0;
+	COLOR = vec4(couleur, 1.0);
 }

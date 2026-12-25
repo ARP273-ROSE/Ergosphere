@@ -122,7 +122,7 @@ Limites de réalisme qui restent, annoncées :
   disque mince y est hors de son domaine) ; TON 618 à 0,08 d'après une luminosité de seconde main (4·10⁴⁰ W).
 - Exposition unique pour le disque, les étoiles et la Voie lactée (corrigé le 05/12) : avant, les étoiles
   restaient visibles à côté d'un disque des milliards de fois plus lumineux.
-- Disque sans épaisseur ni turbulence ; émission isotrope (pas d'assombrissement vers le bord) ; au-delà du
+- Disque sans épaisseur ni turbulence ; au-delà du
   rayon où il tombe à 1 000 K le disque n'est plus montré du tout, alors qu'un gaz froid cacherait encore les
   étoiles : vu de plus loin que ce rayon, son contour sombre est net.
 - Étoiles : catalogue jusqu'à la magnitude 6,5, ciel du voisinage solaire ; amplification plafonnée à 60 ;
@@ -130,10 +130,33 @@ Limites de réalisme qui restent, annoncées :
 - Nuanceur en simple précision ; espace traité comme plat au-delà de 10⁶ GM/c².
 - Fin d'intégration : un rayon est rendu au ciel à r = max(200 ; 2,5 r du vaisseau) avec sa direction du
   moment ; la déviation qui lui reste vaut (2/r)·tan(ψ/2), soit au plus un pixel environ en 4K.
-- Dégradés très lents du disque : sortie sur 8 bits, d'où de fines marches visibles seulement en poussant le
-  contraste (×4).
+- Dégradés très lents du disque : sortie sur 8 bits, tramée d'un demi-niveau depuis le 25/12.
 
 Cadence mesurée sur carte graphique (RTX 5070 Ti, 3840×2160, pleine résolution interne, sans synchronisation
 verticale) : Cygnus X-1 à r = 300, 160 images par seconde ; M87* à r = 300, 176 ; Sagittarius A* à r = 12,
 47. Le cas lent est celui où l'ombre remplit l'écran : chaque rayon tourne longtemps près du trou avant de
 tomber ou de repartir jusqu'à r = 200. Aucun pixel parasite, aucune couture dans les trois cas.
+
+## Audit de l'application de bureau (25/12, version 0.2.0)
+
+Fonctionnement, image et physique relus dans le code, puis jugés sur des captures (Sgr A*, Cygnus X-1, M87*, étoile à
+neutrons, Soleil, voyage, visite, lentille, français et anglais, 1280×720 à 1920×1080).
+
+| Constat | Suite |
+|---|---|
+| ← et → poussaient « de côté » : rien ne disait que l'une freine et l'autre accélère | poussée le long du mouvement calculé par le cœur |
+| Poussée de départ égale à celle du sur-place : trois secondes suffisaient à être éjecté | un dixième, et une orbite en quarante secondes |
+| Aucune idée de la suite : on découvrait la chute en tombant | trajectoire prévue, verdict, potentiel effectif |
+| « Le nez pointe toujours vers l'astre », mais l'astre paraissait à 18° du centre à 0,3 c (aberration) | la vue regarde l'astre là où on le voit |
+| Instruments affichés pendant la visite guidée | masqués |
+| Ligne d'aide de 250 caractères, illisible devant un disque | boutons, et aide complète sur F1 |
+| Halos, dégradés et transparences dans les schémas, étoiles visibles à travers les textes | aplats et panneaux opaques |
+| Puissances écrites « 10^-7 » | exposants |
+| Disque isotrope | assombrissement de Chandrasekhar, angle exact |
+| Consigne « freinez au point bas » : un freinage continu fait tomber (vu en faisant piloter un test) | leçon 3 précisée : seulement autour du point bas |
+
+Contrôles : ombre de 174 px pour 174,6 ; sur place, moteurs et courbure s'annulent à 10⁻¹⁰ près autour d'un trou noir de
+rotation 0,998 ; formule radiale et vitesse mesurée égales à cinq chiffres en vol, jusque dans l'ergosphère.
+
+Restent : piloter hors du plan de l'orbite en mode assisté ; leçons autour d'un trou noir en rotation ; disque sans
+épaisseur ; cadence sur carte graphique à remesurer avec la vue recentrée (aucun rayon de plus n'est calculé).

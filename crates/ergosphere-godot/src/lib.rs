@@ -10,10 +10,14 @@ use ergosphere_coeur::catalogue::{self, ASTRES, Astre, DESTINATIONS, Genre};
 use ergosphere_coeur::croisiere::Croisiere;
 use ergosphere_coeur::hote::Hote;
 use ergosphere_coeur::metrique::Kerr;
+use ergosphere_coeur::potentiel::Constantes;
 use ergosphere_coeur::restreinte;
 use ergosphere_coeur::unites::{C, T_FOND_COSMOLOGIQUE};
-use ergosphere_coeur::vaisseau::{Commande, Etat, Sort, mesurer};
-use ergosphere_coeur::{couleur, diffus, disque, energie};
+use ergosphere_coeur::vaisseau::{
+    Commande, Etat, Issue, Prevision, Sort, constantes, direction_apparente, mesurer, prevoir,
+    sens_du_mouvement,
+};
+use ergosphere_coeur::{couleur, diffus, disque, ecole, energie};
 use godot::prelude::*;
 
 /// Point d'entrée de l'extension : seul endroit de la liaison où `unsafe` apparaît.
@@ -61,6 +65,26 @@ struct Partie {
     x0: [f64; 4],
     /// Voyage en ligne droite loin de toute masse : formules fermées (voir `croisiere.rs`).
     croisiere: Option<Croisiere>,
+    /// Dernière trajectoire prévue moteurs coupés ([`ErgosphereSimulation::prevoir`]).
+    prevision: Option<Prevision>,
+    /// Quadri-accélération des moteurs quand ils tiennent le vaisseau sur place ; `None` : la poussée commandée.
+    tenue: Option<[f64; 4]>,
+}
+
+impl Partie {
+    /// Le vaisseau vole-t-il encore, hors voyage au pilote automatique ?
+    fn pilotable(&self) -> bool {
+        self.sort == Sort::EnVol && self.croisiere.is_none()
+    }
+
+    fn constantes(&self) -> Constantes {
+        let (energie, moment_z, carter) = constantes(&self.metrique, &self.etat);
+        Constantes { a: self.metrique.a(), energie, moment_z, carter }
+    }
+}
+
+fn vecteur(d: [f64; 3]) -> Vector3 {
+    Vector3::new(d[0] as f32, d[1] as f32, d[2] as f32)
 }
 
 #[godot_api]
@@ -224,8 +248,122 @@ impl ErgosphereSimulation {
             disque_interne: m.isco(true),
             x0: etat.x,
             croisiere: None,
+            prevision: None,
+            tenue: None,
         });
         true
+    }
+
+    /// Sens du mouvement dans le repère de bord (x droite, y haut, z avant), unitaire ; nul si le vaisseau est immobile.
+    #[func]
+    fn sens(&self) -> Vector3 {
+        self.partie
+            .as_ref()
+            .and_then(|p| sens_du_mouvement(&p.metrique, &p.etat))
+            .map_or(Vector3::ZERO, vecteur)
+    }
+
+    /// Direction du repère de bord où l'on voit l'astre, aberration comprise : c'est là que regarde le pilotage assisté.
+    #[func]
+    fn direction_astre(&self) -> Vector3 {
+        self.partie
+            .as_ref()
+            .map_or(Vector3::new(0.0, 0.0, 1.0), |p| vecteur(direction_apparente(&p.metrique, &p.etat)))
+    }
+
+    /// Met le vaisseau sur l'orbite circulaire qui passe par sa position (impulsion idéale, comptée dans la
+    /// propulsion dépensée). Faux si aucune n'y existe.
+    #[func]
+    fn orbite(&mut self) -> bool {
+        let Some(p) = self.partie.as_mut().filter(|p| p.pilotable()) else { return false };
+        let Some(cible) = p.etat.u_orbite(&p.metrique) else { return false };
+        p.tenue = None;
+        p.etat.rejoindre(&p.metrique, &cible);
+        p.etat.viser_centre(&p.metrique);
+        true
+    }
+
+    /// Reste immobile pendant `duree_s` secondes de bord, moteurs réglés pour compenser exactement la gravitation.
+    /// Renvoie 0 si c'est fait, 3 là où nul ne peut rester immobile (sous l'horizon, dans l'ergosphère).
+    #[func]
+    fn sur_place(&mut self, duree_s: f64) -> i64 {
+        let Some(p) = self.partie.as_mut().filter(|p| p.pilotable()) else { return 3 };
+        let duree = if duree_s.is_finite() { duree_s.max(0.0) / p.astre.echelle().temps() } else { 0.0 };
+        p.tenue = p.etat.tenir_sur_place(&p.metrique, duree);
+        if p.tenue.is_none() {
+            return 3;
+        }
+        p.etat.viser_centre(&p.metrique);
+        0
+    }
+
+    /// Trajectoire que suivra le vaisseau moteurs coupés : `points` (Kerr-Schild), `issue` (0 orbite liée, 1 surface,
+    /// 2 horizon, 3 fuite, 4 indécise), `r_min`, `r_max` et `duree_s` (temps de bord couvert). Vide si le vol est fini.
+    #[func]
+    fn prevoir(&mut self, n: i64) -> VarDictionary {
+        let Some(p) = self.partie.as_mut() else { return VarDictionary::new() };
+        if !p.pilotable() {
+            p.prevision = None;
+            return VarDictionary::new();
+        }
+        let v = prevoir(&p.metrique, &p.etat, p.astre.rayon_geometrique(), n.clamp(2, 2000) as usize);
+        let points: Vec<Vector3> = v.points.iter().map(|q| vecteur(*q)).collect();
+        let issue = match v.issue {
+            Issue::Orbite => 0,
+            Issue::Surface => 1,
+            Issue::Horizon => 2,
+            Issue::Evasion => 3,
+            Issue::Indecise => 4,
+        };
+        let d = vdict! {
+            "points" => &PackedVector3Array::from(points.as_slice()), "issue" => issue,
+            "r_min" => v.r_min, "r_max" => v.r_max, "duree_s" => v.duree * p.astre.echelle().temps(),
+        };
+        p.prevision = Some(v);
+        d
+    }
+
+    /// Potentiel effectif pour le tracé : `n` valeurs V₊(r) de `r_min` à `r_max`, régulières en ln r, puis `bas` et
+    /// `haut` (rayons de rebroussement, NaN s'il n'y en a pas), `energie`, `moment_z`, `carter`, et (dr/dτ)² donné par
+    /// la `formule` et `mesure` sur la trajectoire.
+    #[func]
+    fn colline(&self, r_min: f64, r_max: f64, n: i64) -> VarDictionary {
+        let Some(p) = self.partie.as_ref().filter(|p| p.croisiere.is_none()) else {
+            return VarDictionary::new();
+        };
+        if !(r_min > 0.0 && r_max > r_min && r_max.is_finite()) {
+            return VarDictionary::new();
+        }
+        let c = p.constantes();
+        let n = n.clamp(2, 2000);
+        let v: Vec<f64> =
+            (0..n).map(|k| c.potentiel(r_min * (r_max / r_min).powf(k as f64 / (n - 1) as f64))).collect();
+        let x = p.etat.x;
+        let r = p.metrique.r(&x);
+        let g = p.metrique.grad_r(&x);
+        let ur = g[0] * p.etat.u[1] + g[1] * p.etat.u[2] + g[2] * p.etat.u[3];
+        let (bas, haut) = if r > p.metrique.horizon() { c.bornes(r) } else { (None, None) };
+        vdict! {
+            "v" => &PackedFloat64Array::from(v.as_slice()), "bas" => ou_nan(bas), "haut" => ou_nan(haut),
+            "energie" => c.energie, "moment_z" => c.moment_z, "carter" => c.carter,
+            "formule" => c.vitesse_radiale2(r, x[3] / r), "mesure" => ur * ur,
+        }
+    }
+
+    /// Avancement (0 à 1) de la leçon de pilotage numéro `lecon` (à partir de 0), d'après la dernière trajectoire
+    /// prévue. `angle` : angle parcouru autour de l'astre (radians) ; `immobile` : secondes réelles passées sur place.
+    #[func]
+    fn avancement(&self, lecon: i64, angle: f64, immobile: f64) -> f64 {
+        let Some(p) = &self.partie else { return 0.0 };
+        let s = ecole::Situation {
+            r: p.metrique.r(&p.etat.x),
+            horizon: p.metrique.horizon(),
+            energie: p.constantes().energie,
+            prevision: p.prevision.as_ref(),
+            angle,
+            immobile,
+        };
+        usize::try_from(lecon).map_or(0.0, |k| ecole::avancement(k, &s))
     }
 
     /// Passe en croisière rectiligne : cap sur l'avant du vaisseau, départ à l'arrêt. À n'appeler que
@@ -287,6 +425,7 @@ impl ErgosphereSimulation {
     #[func]
     fn avancer(&mut self, duree_s: f64, acceleration: f64, direction: Vector3) -> i64 {
         let Some(p) = &mut self.partie else { return 0 };
+        p.tenue = None;
         if p.sort == Sort::EnVol && duree_s.is_finite() && duree_s > 0.0 {
             let ech = p.astre.echelle();
             if let Some(c) = &mut p.croisiere {
@@ -415,6 +554,9 @@ impl ErgosphereSimulation {
                     *mk += alpha * di / n * e.e[i][k];
                 }
             }
+        }
+        if let Some(tenue) = p.tenue {
+            moteurs = tenue;
         }
         // Ricci R_αβ = g^{μν} R_μανβ : nul dans le vide (équations d'Einstein).
         let ricci_max = m.ricci_max(&x);

@@ -4,14 +4,14 @@ version = 4
 
 [[package]]
 name = "ergosphere-coeur"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "ergosphere-godot"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ergosphere-coeur",
  "godot",
@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "ergosphere-outils"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ergosphere-coeur",
  "serde",
@@ -28,7 +28,7 @@ dependencies = [
 
 [[package]]
 name = "ergosphere-web"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ergosphere-coeur",
 ]

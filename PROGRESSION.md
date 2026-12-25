@@ -310,6 +310,16 @@ Windows n'a jamais été lancé** (seules ses dépendances ont été contrôlée
 Cœur : `constantes` (E, L_z, constante de Carter), `sens_du_mouvement`, `prevoir` (trajectoire de chute libre à
 l'avance, issue : orbite, surface, horizon, fuite) ; 21 essais de physique. Module navigateur : `prevoir`, `prevu`,
 valeurs 40–44, disposition 3. Outil `visite` : `table_inverse`. Servent à l'école de pilotage de la page web.
-**À faire dans le jeu (Godot)** : reprendre ces trois fonctions pour la trajectoire prévue, le potentiel effectif et
-des leçons de pilotage ; commandes « accélérer / freiner » selon le mouvement. Toujours à faire avant une version :
-reposer le kit (`installer.iss`, `tests/test_kit.py`).
+
+## 25/12/2026 — version 0.2.0 : école de pilotage dans l'application de bureau
+
+- Demande : porter dans l'application tout ce qui existe sur la page web, après audit complet (fonctionnement, image,
+  physique), et publier. Constats et suites : `docs/AUDIT.md`, dernière partie. Détail des nouveautés : `JOURNAL.md`.
+- Cœur : `potentiel.rs` (équation radiale de Carter, V₊, points de rebroussement), `ecole.rs` (huit buts, essayés par un
+  élève simulé), `vaisseau::direction_apparente`, `disque::assombrissement`.
+- Jeu : `ecole.gd`, `reperes.gd`, `formules.gd` (composition mathématique sortie de `equations.gd`), `schemas.gd` vue 2.
+- Essais sans clavier : `--ecole=N`, `--poussee=freiner|accelerer`, `--frappe=S,B,G` (une touche toutes les cinq
+  images), `--schema=3`, `--aide`, avec `--capture=`.
+- Le nuanceur a changé (assombrissement du disque, tramage) : la copie de Coupole Web n'a pas été réexportée.
+- Pistes : pousser hors du plan de l'orbite en mode assisté, leçons autour d'un trou noir en rotation, cadence à
+  remesurer sur carte graphique.

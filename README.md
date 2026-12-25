@@ -12,6 +12,8 @@ ou d'un trou noir, et tout ce qu'on voit et tout ce qu'affichent les instruments
 - **Aux instruments** : horloge de bord et horloge lointaine (calculée, et telle qu'on la voit),
   vitesses locales, poussée nécessaire pour rester sur place, forces de marée de la tête aux
   pieds, énergie pour repartir — comparée à une centrale, à la production mondiale, au Soleil.
+- **École de pilotage** : huit leçons, de « ne touchez à rien » à « franchir l'horizon », avec la
+  trajectoire prévue, le potentiel effectif et l'équation du mouvement vérifiée en direct.
 - **Calculateur de voyage** : combien de temps à bord pour rejoindre Andromède à 1 g, et à quel prix.
 
 La physique passe avant tout : ce qui est exact, ce qui est approché et la façon dont chaque

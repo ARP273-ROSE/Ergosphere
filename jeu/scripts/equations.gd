@@ -53,13 +53,12 @@ const T := {
 var _e := {}
 var _police: Font
 var _gras: Font
-var _maths: Font          # Latin Modern Math, la police mathématique de LaTeX
+var _formules := Formules.new()
 
 
 func _ready() -> void:
 	_police = load("res://polices/SourceSans3-Regular.otf")
 	_gras = load("res://polices/SourceSans3-Semibold.otf")
-	_maths = load("res://polices/latinmodern-math.otf")
 	custom_minimum_size = Vector2(LARGEUR, 900)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -89,134 +88,14 @@ static func _n(v: float, signe := true) -> String:
 	return ("−" if v < 0.0 else ("+" if signe else "")) + s
 
 
-# ───────────────────────────── composition des formules ─────────────────────────────
-# Petite composition mathématique dans la police de LaTeX (Latin Modern Math) : lettres en italique mathématique,
-# indices `_{…}`, exposants `^{…}` (superposés quand ils se suivent), fractions `\frac{…}{…}`, mots droits
-# `\text{…}`.  Une boîte : largeur `l`, hauteur `h` au-dessus de la ligne de base, profondeur `p` en dessous, et
-# ses tracés `t` : [x, y, texte, taille] ou [x1, y1, x2, y2] (barre de fraction).
-
-## Lettres latines et grecques en italique mathématique (plans Unicode mathématiques), comme le fait LaTeX.
-static func _italique(texte: String) -> String:
-	var r := ""
-	for i in texte.length():
-		var c := texte.unicode_at(i)
-		if c == 0x68:
-			c = 0x210E                       # h : constante de Planck, seule lettre hors du bloc
-		elif c >= 0x61 and c <= 0x7A:
-			c += 0x1D44E - 0x61
-		elif c >= 0x41 and c <= 0x5A:
-			c += 0x1D434 - 0x41
-		elif c >= 0x3B1 and c <= 0x3C9:
-			c += 0x1D6FC - 0x3B1
-		elif c == 0x2202:
-			c = 0x1D715
-		r += String.chr(c)
-	return r
-
-
-## Groupe entre accolades commençant à `i` (sur l'accolade ouvrante) : [contenu, indice après la fermante].
-static func _groupe(texte: String, i: int) -> Array:
-	var niveau := 0
-	var j := i
-	while j < texte.length():
-		if texte[j] == "{":
-			niveau += 1
-		elif texte[j] == "}":
-			niveau -= 1
-			if niveau == 0:
-				break
-		j += 1
-	return [texte.substr(i + 1, j - i - 1), j + 1]
-
-
-func _boite(texte: String, taille: float, maths: bool) -> Dictionary:
-	var police := _maths if maths else _police
-	var b := {"l": 0.0, "h": taille * 0.72, "p": taille * 0.22, "t": []}
-	var i := 0
-	var n := texte.length()
-	var courant := ""
-	while i <= n:
-		var c := texte[i] if i < n else ""
-		var commande := ""
-		if c == "\\" and texte.substr(i, 6) == "\\frac{":
-			commande = "frac"
-		elif c == "\\" and texte.substr(i, 6) == "\\text{":
-			commande = "text"
-		elif (c == "_" or c == "^") and i + 1 < n and texte[i + 1] == "{":
-			commande = "indice"
-		if i < n and commande == "":
-			courant += c
-			i += 1
-			continue
-		if courant != "":
-			var s := _italique(courant) if maths else courant
-			b["t"].append([b["l"], 0.0, s, taille, police])
-			b["l"] += police.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(taille)).x
-			courant = ""
-		if i >= n:
-			break
-		if commande == "text":
-			var g := _groupe(texte, i + 5)
-			b["t"].append([b["l"], 0.0, g[0], taille, _maths])
-			b["l"] += _maths.get_string_size(g[0], HORIZONTAL_ALIGNMENT_LEFT, -1, int(taille)).x
-			i = g[1]
-		elif commande == "frac":
-			var g1 := _groupe(texte, i + 5)
-			var g2 := _groupe(texte, g1[1])
-			var num := _boite(g1[0], taille * 0.86, maths)
-			var den := _boite(g2[0], taille * 0.86, maths)
-			var large := maxf(num["l"], den["l"]) + taille * 0.3
-			var axe := taille * 0.27                      # hauteur de la barre au-dessus de la ligne de base
-			var x0: float = b["l"] + taille * 0.08
-			_poser(b, num, x0 + (large - num["l"]) * 0.5, -(axe + taille * 0.16 + num["p"]))
-			_poser(b, den, x0 + (large - den["l"]) * 0.5, -(axe - taille * 0.14 - den["h"]))
-			b["t"].append([x0, -axe, x0 + large, -axe])
-			b["h"] = maxf(b["h"], axe + taille * 0.16 + num["p"] + num["h"])
-			b["p"] = maxf(b["p"], -axe + taille * 0.14 + den["h"] + den["p"])
-			b["l"] = x0 + large + taille * 0.08
-			i = g2[1]
-		else:
-			# indice, exposant, ou les deux à la suite : superposés à la même abscisse
-			var large := 0.0
-			while i + 1 < n and (texte[i] == "_" or texte[i] == "^") and texte[i + 1] == "{":
-				var bas := texte[i] == "_"
-				var g := _groupe(texte, i + 1)
-				var petit := _boite(g[0], taille * 0.7, maths)
-				_poser(b, petit, b["l"] + (-taille * 0.05 if bas else taille * 0.02), taille * 0.2 if bas else -taille * 0.4)
-				large = maxf(large, petit["l"] - (taille * 0.07 if bas else 0.0))
-				if bas:
-					b["p"] = maxf(b["p"], taille * 0.2 + petit["p"])
-				else:
-					b["h"] = maxf(b["h"], taille * 0.4 + petit["h"])
-				i = g[1]
-			b["l"] += large + taille * 0.05
-	return b
-
-
-## Pose la boîte `e` dans `b`, décalée de (dx, dy).
-static func _poser(b: Dictionary, e: Dictionary, dx: float, dy: float) -> void:
-	for t in e["t"]:
-		if t.size() == 5:
-			b["t"].append([t[0] + dx, t[1] + dy, t[2], t[3], t[4]])
-		else:
-			b["t"].append([t[0] + dx, t[1] + dy, t[2] + dx, t[3] + dy])
-
-
-## Écrit une formule, ligne de base en `pos` ; rend l'abscisse de fin.  `maths` faux : texte courant (notes), avec
-## indices et exposants mais sans italique mathématique.
+## Écrit une formule, ligne de base en `pos` ; rend l'abscisse de fin (voir formules.gd).
 func _f(pos: Vector2, texte: String, couleur := CLAIR, taille := 19.0, maths := true) -> float:
-	var b := _boite(texte, taille, maths)
-	for t in b["t"]:
-		if t.size() == 5:
-			draw_string(t[4], pos + Vector2(t[0], t[1]), t[2], HORIZONTAL_ALIGNMENT_LEFT, -1, int(t[3]), couleur)
-		else:
-			draw_line(pos + Vector2(t[0], t[1]), pos + Vector2(t[2], t[3]), couleur, maxf(1.0, taille * 0.055))
-	return pos.x + b["l"]
+	return _formules.ecrire(self, pos, texte, couleur, taille, maths)
 
 
 ## Formule alignée à droite sur l'abscisse `x_fin`.
 func _f_droite(x_fin: float, y: float, texte: String, couleur := CLAIR, taille := 19.0) -> void:
-	_f(Vector2(x_fin - _boite(texte, taille, true)["l"], y), texte, couleur, taille)
+	_f(Vector2(x_fin - _formules.largeur(texte, taille), y), texte, couleur, taille)
 
 
 ## Titre de carte, avec le renvoi au cours à droite ; rend l'ordonnée suivante.
@@ -247,7 +126,7 @@ func _draw() -> void:
 	var y := 18.0
 	draw_string(_gras, Vector2(0, y), _t("titre"), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, CLAIR)
 	y += 20.0
-	draw_string(_police, Vector2(0, y), _t("unites") + "   ·   r = " + _n(_e["r"], false).replace("^{", "").replace("}", ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GRIS)
+	draw_string(_police, Vector2(0, y), _t("unites") + "   ·   r = " + Formules.en_ligne(_n(_e["r"], false)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, GRIS)
 	y += 16.0
 
 	# 1 · métrique
@@ -280,7 +159,7 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array([Vector2(bx + 7.0 * s, haut + 4), Vector2(bx, haut + 4), Vector2(bx, y + 8), Vector2(bx + 7.0 * s, y + 8)]), CLAIR, 1.5)
 	y += 34.0
 	if g[0] < 0.0:
-		y = _explication(y, _t("e1") % _n(sqrt(-g[0]), false).replace("^{", "").replace("}", ""))
+		y = _explication(y, _t("e1") % Formules.en_ligne(_n(sqrt(-g[0]), false)))
 	else:
 		y = _explication(y, _t("e1") % "—" + " " + _t("e1b"))
 
@@ -296,7 +175,7 @@ func _draw() -> void:
 	fx = _f(Vector2(fx, y), _n(_e["norme"]), AMBRE)
 	_f(Vector2(fx + 18, y), "(" + _t("toujours") + ")", GRIS, 13, false)
 	y += 26.0
-	y = _explication(y, _t("e2") % _n(u[0], false).replace("^{", "").replace("}", ""))
+	y = _explication(y, _t("e2") % Formules.en_ligne(_n(u[0], false)))
 
 	# 3 · géodésique
 	y = _carte(y, "t3", "7a, 9a")

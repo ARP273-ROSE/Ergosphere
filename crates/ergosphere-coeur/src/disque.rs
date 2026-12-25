@@ -91,6 +91,13 @@ pub fn table(masse_kg: f64, a: f64, taux: f64, r_ext: f64, n: usize) -> (Vec<f32
     (t.into_iter().map(|v| v as f32).collect(), maxi)
 }
 
+/// Assombrissement vers le bord d'un disque dont l'atmosphère diffuse la lumière (électrons libres, cas des parties
+/// chaudes) : luminance dans la direction qui fait avec la normale un angle de cosinus `mu`, rapportée à la
+/// luminance isotrope de même flux. Loi de Chandrasekhar, I ∝ 1 + 2,06 μ (1950, table XXIV, à 3 % près).
+pub fn assombrissement(mu: f64) -> f64 {
+    (1.0 + 2.06 * mu.clamp(0.0, 1.0)) / (1.0 + 2.06 * 2.0 / 3.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -160,5 +167,15 @@ mod tests {
         assert!((temperature(10.0 * 1.988_41e30, 0.5, 0.1, r) / T_INVISIBLE - 1.0).abs() < 1e-6);
         assert!(r > 1e4, "{r}");
         assert!((f64::from(t.iter().copied().fold(0.0f32, f32::max)) - maxi).abs() < 1.0);
+    }
+
+    #[test]
+    fn l_assombrissement_conserve_le_flux() {
+        // ∫ I μ dμ = 1/2, comme pour une émission isotrope
+        let n = 10_000;
+        let f: f64 =
+            (0..n).map(|k| (f64::from(k) + 0.5) / f64::from(n)).map(|mu| assombrissement(mu) * mu).sum();
+        assert!((f / f64::from(n) - 0.5).abs() < 1e-7);
+        assert!(assombrissement(1.0) > 1.28 && assombrissement(0.0) < 0.43);
     }
 }

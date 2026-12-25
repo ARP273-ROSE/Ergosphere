@@ -60,6 +60,12 @@ const T := {
 	"s_genre_lumiere": ["genre lumière", "lightlike"],
 	"s_genre_espace": ["genre espace : inaccessible", "spacelike: out of reach"],
 	"s_dessus": ["Trajectoire vue de dessus", "Trajectory seen from above"],
+	"s_prevue": ["trajectoire prévue, moteurs coupés", "path ahead, engines off"],
+	"s_potentiel": ["Potentiel effectif : la ligne E ne passe pas sous la courbe", "Effective potential: the E line cannot go under the curve"],
+	"s_potentiel_dedans": ["sous l'horizon, plus de cuvette : tout mène au centre", "below the horizon, no well left: everything leads to the centre"],
+	"s_eq_schw": ["(\\frac{dr}{dτ})^{2} = E^{2} − (1 − \\frac{2GM}{rc^{2}})(1 + \\frac{L^{2}}{r^{2}c^{2}})", "(\\frac{dr}{dτ})^{2} = E^{2} − (1 − \\frac{2GM}{rc^{2}})(1 + \\frac{L^{2}}{r^{2}c^{2}})"],
+	"s_eq_kerr": ["Σ^{2} (\\frac{dr}{dτ})^{2} = [E(r^{2} + a^{2}) − aL_{z}]^{2} − Δ[r^{2} + (L_{z} − aE)^{2} + Q]", "Σ^{2} (\\frac{dr}{dτ})^{2} = [E(r^{2} + a^{2}) − aL_{z}]^{2} − Δ[r^{2} + (L_{z} − aE)^{2} + Q]"],
+	"s_eq_verifie": ["(dr/dτ)² en unités de c² — formule : %s · trajectoire : %s", "(dr/dτ)² in units of c² — formula: %s · path: %s"],
 	"s_isco": ["dernière orbite stable", "last stable orbit"],
 	"s_photons": ["orbite de la lumière", "photon orbit"],
 	"s_ergo": ["ergosphère", "ergosphere"],
@@ -116,7 +122,6 @@ const T := {
 	"infos_plus": ["H : tous les instruments · Q : équations en direct · G : schémas · F2/F3 : taille", "H: all instruments · Q: live equations · G: diagrams · F2/F3: size"],
 	"cockpit_avant": ["AVANT", "FRONT"],
 	"cockpit_arriere": ["ARRIÈRE", "REAR"],
-	"pilote_assiste": ["PILOTAGE ASSISTÉ — le nez du vaisseau pointe toujours vers l'astre", "ASSISTED FLIGHT — the ship's nose always points at the body"],
 	"pilote_libre": ["PILOTAGE LIBRE (C : regarder l'astre · F : pilotage assisté)", "FREE FLIGHT (C: face the body · F: assisted flight)"],
 	"vue_avant": ["vue vers l'avant du vaisseau", "looking ahead of the ship"],
 	"pilote_approche": ["vous vous APPROCHEZ", "you are getting CLOSER"],
@@ -125,10 +130,42 @@ const T := {
 	"pilote_moteur_coupe": ["moteurs coupés", "engines off"],
 	"pilote_moteur_vers": ["moteurs : poussée vers l'astre", "engines: thrust towards the body"],
 	"pilote_moteur_oppose": ["moteurs : poussée à l'opposé de l'astre", "engines: thrust away from the body"],
-	"pilote_moteur_cote": ["moteurs : poussée de côté", "engines: sideways thrust"],
-	"aide_assiste": [
-		"↑ : pousser vers l'astre · ↓ : pousser à l'opposé · ← → : pousser de côté · PgHaut/PgBas : poussée ×10 · , et . : temps · D : disque · O/P : exposition · H : instruments · Q : équations · G : schémas · V : vue arrière · K : cockpit · F : pilotage libre · R : recommencer · Échap : quitter",
-		"↑: thrust towards the body · ↓: thrust away · ← →: sideways thrust · PgUp/PgDn: thrust ×10 · , and . : time · D: disc · O/P: exposure · H: instruments · Q: equations · G: diagrams · V: rear view · K: cockpit · F: free flight · R: restart · Esc: quit",
+	"pilote_moteur_accelere": ["moteurs : vous accélérez (dans le sens du mouvement)", "engines: speeding up (along the motion)"],
+	"pilote_moteur_freine": ["moteurs : vous freinez (contre le sens du mouvement)", "engines: braking (against the motion)"],
+	"pilote_moteur_tenue": ["moteurs : ils compensent exactement la gravitation", "engines: exactly cancelling gravity"],
+	"pilote_immobile": ["vous êtes IMMOBILE", "you are HOVERING"],
+	"verdict_cercle": ["Moteurs coupés : orbite circulaire à r = %s GM/c²", "Engines off: circular orbit at r = %s GM/c²"],
+	"verdict_orbite": ["Moteurs coupés : vous restez en orbite, entre r = %s et r = %s GM/c²", "Engines off: you stay in orbit, between r = %s and r = %s GM/c²"],
+	"verdict_fuite": ["Moteurs coupés : vous partez à l'infini", "Engines off: you leave for infinity"],
+	"verdict_horizon": ["Moteurs coupés : vous franchissez l'horizon dans %s de temps de bord", "Engines off: you cross the horizon in %s of on-board time"],
+	"verdict_surface": ["Moteurs coupés : vous touchez la surface dans %s de temps de bord", "Engines off: you hit the surface in %s of on-board time"],
+	"avis_orbite": ["Vitesse corrigée d'un coup : vous êtes sur l'orbite circulaire qui passe ici", "Speed corrected at once: you are on the circular orbit through this point"],
+	"avis_orbite_impossible": ["Pas d'orbite circulaire ici : en deçà de l'orbite de la lumière, même la lumière ne peut pas tourner en rond", "No circular orbit here: inside the photon orbit, not even light can go round"],
+	"avis_orbite_plan": ["Autour d'un trou noir en rotation, l'orbite circulaire n'existe que dans le plan équatorial : vous n'y êtes pas", "Around a spinning black hole, circular orbits only exist in the equatorial plane: you are not in it"],
+	"avis_sur_place_impossible": ["Impossible de rester sur place ici : l'espace entraîne tout", "Hovering is impossible here: space drags everything along"],
+	"repere_cap": ["cap", "heading"],
+	"repere_arriere": ["arrière", "behind"],
+	"b_freiner": ["← freiner", "← brake"],
+	"b_accelerer": ["→ accélérer", "→ speed up"],
+	"b_vers": ["↑ vers l'astre", "↑ to the body"],
+	"b_oppose": ["↓ s'éloigner", "↓ away"],
+	"b_orbite": ["B orbite ici", "B orbit here"],
+	"b_sur_place": ["S sur place", "S hover"],
+	"b_poussee_moins": ["PgBas poussée ÷10", "PgDn thrust ÷10"],
+	"b_poussee_plus": ["PgHaut ×10", "PgUp ×10"],
+	"b_temps_moins": [", temps −", ", time −"],
+	"b_temps_plus": [". temps +", ". time +"],
+	"b_recommencer": ["R recommencer", "R restart"],
+	"b_ecole": ["L école", "L school"],
+	"b_aide": ["F1 aide", "F1 help"],
+	"poste_trajet": ["r = [b]%s GM/c²[/b] = %s", "r = [b]%s GM/c²[/b] = %s"],
+	"poste_horloges": ["À bord [b]%s[/b] · au loin [b]%s[/b] (une seconde de bord vaut %s s lointaines)", "On board [b]%s[/b] · far away [b]%s[/b] (one second on board is %s far-away seconds)"],
+	"poste_horloges_horizon": ["À bord [b]%s[/b] · au loin, plus d'heure", "On board [b]%s[/b] · far away, no time left"],
+	"poste_poussee": ["Poussée réglée [b]%s g[/b] · rester sur place ici : %s", "Thrust setting [b]%s g[/b] · hovering here: %s"],
+	"poste_energie": ["Énergie E = [b]%s[/b] · propulsion dépensée [b]%s c[/b]", "Energy E = [b]%s[/b] · propulsion spent [b]%s c[/b]"],
+	"aide_complete": [
+		"PILOTAGE ASSISTÉ (par défaut) — la vue suit l'astre\n→ accélérer : pousser dans le sens du mouvement, l'orbite s'élargit\n← freiner : pousser contre le mouvement, l'orbite se resserre\n↑ pousser vers l'astre · ↓ à l'opposé\nB se mettre en orbite circulaire ici · S rester sur place\nPgHaut / PgBas poussée × 10 / ÷ 10 · « . » / « , » temps plus rapide / plus lent\nR recommencer · L école de pilotage · F pilotage libre\n\nAFFICHAGE\nG schémas (pilotage, espace-temps, aucun) · H instruments (essentiel, tout, aucun)\nQ équations en direct · N niveau du cours · F2 / F3 taille des textes · K habitacle\n\nIMAGE\nV vue arrière · O / P exposition · D disque · T disque à 9 000 K · M Voie lactée\n\nF1 fermer cette aide · Échap quitter",
+		"ASSISTED FLIGHT (default) — the view follows the body\n→ speed up: thrust along the motion, the orbit widens\n← brake: thrust against the motion, the orbit tightens\n↑ thrust towards the body · ↓ away from it\nB go into a circular orbit here · S hover\nPgUp / PgDn thrust × 10 / ÷ 10 · “.” / “,” time faster / slower\nR restart · L flight school · F free flight\n\nDISPLAY\nG diagrams (piloting, spacetime, none) · H instruments (essential, all, none)\nQ live equations · N lesson level · F2 / F3 text size · K cockpit\n\nPICTURE\nV rear view · O / P exposure · D disc · T disc at 9,000 K · M Milky Way\n\nF1 close this help · Esc quit",
 	],
 	"aide": [
 		"Flèches : orienter · A/E : roulis · Espace : pousser · X : freiner · PgHaut/PgBas : poussée ×10 · , et . : temps · V : vue arrière · T, D : disque · O/P : exposition · M : Voie lactée · G : schémas · N : niveau du cours · H : instruments · R : recommencer · Échap : quitter",
@@ -187,9 +224,9 @@ static func nombre(v: float) -> String:
 		s = "0"
 	elif a >= 1.0e5 or a < 1.0e-3:
 		var e := int(floor(log(a) / log(10.0)))
-		if a / pow(10.0, e) >= 9.995:   # l'arrondi du logarithme ne doit pas donner « 10,00·10^11 »
+		if a / pow(10.0, e) >= 9.995:   # l'arrondi du logarithme ne doit pas donner « 10,00·10¹¹ »
 			e += 1
-		s = "%.2f·10^%d" % [v / pow(10.0, e), e]
+		s = "%.2f·10%s" % [v / pow(10.0, e), exposant(e)]
 	elif a >= 100.0:
 		s = "%.0f" % v
 	elif a >= 10.0:
@@ -199,6 +236,31 @@ static func nombre(v: float) -> String:
 	else:
 		s = "%.4f" % v
 	return s.replace(".", ",") if langue == 0 else s
+
+## Nombre à cinq décimales pour comparer deux calculs ; en dessous du bruit d'arrondi, zéro.
+static func fin(v: float) -> String:
+	if is_nan(v):
+		return "—"
+	if absf(v) < 5.0e-10:
+		return "0"
+	if absf(v) < 1.0e-3 or absf(v) >= 1.0e4:
+		return nombre(v).replace("-", "−")
+	var s := "%.5f" % absf(v)
+	return ("−" if v < 0.0 else "") + (s.replace(".", ",") if langue == 0 else s)
+
+## Graduation : 2, 30, 6000, 3·10⁵.
+static func compact(v: float) -> String:
+	if v >= 1.0e4:
+		var e := int(roundf(floorf(log(v) / log(10.0) + 1.0e-9)))
+		return "%d·10%s" % [roundi(v / pow(10.0, e)), exposant(e)]
+	return nombre(v) if v < 1.0 else str(roundi(v))
+
+## Entier en caractères supérieurs : 10⁻⁷ et non 10^-7.
+static func exposant(e: int) -> String:
+	var r := "⁻" if e < 0 else ""
+	for c in str(absi(e)):
+		r += "⁰¹²³⁴⁵⁶⁷⁸⁹"[int(c)]
+	return r
 
 static func duree(s: float) -> String:
 	if is_nan(s) or is_inf(s):
