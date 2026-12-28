@@ -1,5 +1,9 @@
 # Journal
 
+## 0.2.1 — mises à jour bloquées sur certains Windows (28/12/2026)
+
+- Mises à jour bloquées sur certains Windows : un vieux certificat périmé du magasin de Windows faisait échouer la recherche, et l'application se disait « à jour ». Les certificats périmés sont écartés, des racines de secours sont livrées avec l'application (la vérification reste toujours active), et un échec s'affiche « Impossible de vérifier », avec un bouton vers la page de téléchargement. Si ton ancienne version ne propose rien, installe celle-ci une fois à la main.
+
 ## 0.2.0 — école de pilotage et trajectoire prévue (25/12/2026)
 
 - **École de pilotage** (touche L, ou bouton du lanceur) : huit leçons, chacune avec un but vérifié par le cœur sur l'état réel du vol (freiner pour descendre, arrondir l'orbite, monter, rester sur place, dernière orbite stable, s'échapper, franchir l'horizon). Un test pilote le vaisseau et réussit les leçons par le geste qu'elles indiquent.

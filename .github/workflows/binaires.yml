@@ -24,6 +24,10 @@ on:
         description: "ESSAI : tout construire et vérifier sans rien publier"
         type: boolean
         default: true
+      brouillon:
+        description: "Publier en BROUILLON : à vérifier avant de le rendre visible (« essai » décoché)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -216,6 +220,7 @@ jobs:
     with:
       version: ${{ needs.exporter.outputs.version }}
       essai: ${{ github.event_name == 'workflow_dispatch' && inputs.essai == true }}
+      brouillon: ${{ github.event_name == 'workflow_dispatch' && inputs.brouillon == true }}
     secrets: inherit
 
   # La publication met à plat tous les artefacts de la fabrication : exécutables nus et bibliothèques se
